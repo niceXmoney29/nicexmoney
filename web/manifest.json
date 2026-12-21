@@ -1,0 +1,18 @@
+{
+  "name": "nice X money — অনলাইনে আয় করুন",
+  "short_name": "nice X money",
+  "description": "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ এবং রেফার করে আয় করার প্ল্যাটফর্ম।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff1f5",
+  "theme_color": "#e11d48",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

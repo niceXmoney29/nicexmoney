@@ -1,0 +1,6 @@
+{
+  "name": "nice X money",
+  "description": "Bilingual online earning, task-based packages, bKash/Nagad deposit & withdrawal, referral, and admin management platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

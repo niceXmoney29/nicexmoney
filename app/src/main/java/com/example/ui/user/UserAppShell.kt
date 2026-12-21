@@ -1,0 +1,913 @@
+package com.example.ui.user
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Mail
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.SupportAgent
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.model.EarningPackage
+import com.example.data.model.MicroJob
+import com.example.data.model.MicroJobCategory
+import com.example.data.model.MicroJobSubmission
+import com.example.data.model.PaymentMethod
+import com.example.data.model.SponsoredAd
+import com.example.data.model.UserPackage
+import com.example.data.model.UserProfile
+import com.example.data.repository.DefaultCatalog
+import com.example.i18n.AppLanguage
+import com.example.i18n.LocalStrings
+import com.example.ui.components.ActionSuccessDialog
+import com.example.ui.components.AppBrandLogoBadge
+import com.example.ui.components.FloatingBottomNavBar
+import com.example.ui.components.FloatingCheckInFab
+import com.example.ui.components.FloatingHelplineFab
+import com.example.ui.components.FloatingNavItem
+import com.example.ui.components.HelplineDialog
+import com.example.ui.components.HistoryCheckmarkBadge
+import com.example.ui.components.LanguageToggleChip
+import com.example.ui.components.LocalTopFeedback
+import com.example.ui.components.OfficialTelegramWelcomeDialog
+import com.example.ui.components.OnlineStatusPill
+import com.example.ui.components.SkyGradientBrush
+import com.example.ui.components.formatBdt
+import com.example.ui.components.formatTimestamp
+import com.example.ui.theme.EmeraldSuccess
+import com.example.ui.theme.MenuBlue
+import com.example.ui.theme.MenuPurple
+import com.example.ui.theme.MenuTeal
+import com.example.ui.theme.SkyCanvasTop
+import com.example.ui.theme.TextMuted
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
+
+enum class UserTab {
+    DASHBOARD,
+    MY_PRODUCTS,
+    PRODUCTS,
+    TEAM,
+    PROFILE,
+    WALLET,
+    TRANSACTIONS,
+    WATCH_ADS,
+    CAPTCHA,
+    MOBILE_RECHARGE,
+    MY_JOBS,
+    CATEGORY_HISTORY
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun UserAppShell(
+    viewModel: UserViewModel,
+    profile: UserProfile,
+    currentLanguage: AppLanguage,
+    isOnline: Boolean,
+    onToggleLanguage: () -> Unit,
+    onLogout: () -> Unit,
+    isAdmin: Boolean = false,
+    onSwitchToAdminPanel: () -> Unit = {},
+    isReadOnlyInspect: Boolean = false,
+    onExitInspect: () -> Unit = {},
+    justRegisteredWelcome: Boolean = false,
+    onDismissWelcomeBonus: () -> Unit = {},
+    autoShowTelegramPopup: Boolean = false
+) {
+    val strings = LocalStrings.current
+    val topFeedback = LocalTopFeedback.current
+
+    var currentUserTab by remember(profile.userId, isReadOnlyInspect) { mutableStateOf(UserTab.DASHBOARD) }
+    var walletInitialTab by remember(profile.userId, isReadOnlyInspect) { mutableIntStateOf(0) }
+    var walletNavTick by remember(profile.userId, isReadOnlyInspect) { mutableIntStateOf(0) }
+    var selectedHistoryCategory by remember(profile.userId, isReadOnlyInspect) { mutableStateOf(HistoryCategory.WITHDRAW) }
+    var historyNavTick by remember(profile.userId, isReadOnlyInspect) { mutableIntStateOf(0) }
+    val tabStateHolder = rememberSaveableStateHolder()
+
+    var hasShownSessionTelegramPopup by rememberSaveable(profile.userId) { mutableStateOf(false) }
+    var showTelegramPopup by remember { mutableStateOf(false) }
+    var showCheckInDialog by remember { mutableStateOf(false) }
+    var showHelplineDialog by remember { mutableStateOf(false) }
+    var showInboxDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(profile.userId, autoShowTelegramPopup, justRegisteredWelcome, isReadOnlyInspect) {
+        if (!isReadOnlyInspect && autoShowTelegramPopup && !justRegisteredWelcome && !hasShownSessionTelegramPopup) {
+            hasShownSessionTelegramPopup = true
+            showTelegramPopup = true
+        }
+    }
+
+    if (currentUserTab != UserTab.DASHBOARD) {
+        BackHandler { currentUserTab = UserTab.DASHBOARD }
+    } else if (isReadOnlyInspect) {
+        BackHandler { onExitInspect() }
+    }
+
+    val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
+    val notices by viewModel.activeNotices.collectAsStateWithLifecycle()
+    val packages by viewModel.packages.collectAsStateWithLifecycle()
+    val packagesPublishedInDb by viewModel.packagesPublishedInDb.collectAsStateWithLifecycle()
+    val userPackages by viewModel.userPackages.collectAsStateWithLifecycle()
+    val taskSubmissions by viewModel.taskSubmissions.collectAsStateWithLifecycle()
+    val deposits by viewModel.deposits.collectAsStateWithLifecycle()
+    val withdrawals by viewModel.withdrawals.collectAsStateWithLifecycle()
+    val referrals by viewModel.referrals.collectAsStateWithLifecycle()
+    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+    val userMessages by viewModel.userMessages.collectAsStateWithLifecycle()
+    val sponsoredAds by viewModel.sponsoredAds.collectAsStateWithLifecycle()
+    val myAdClaims by viewModel.myAdClaims.collectAsStateWithLifecycle()
+    val watchedAdIds by viewModel.watchedAdIds.collectAsStateWithLifecycle()
+    val myPostedAds by viewModel.myPostedAds.collectAsStateWithLifecycle()
+    val homeBanners by viewModel.homeBanners.collectAsStateWithLifecycle()
+    val activeMicroJobs by viewModel.activeMicroJobs.collectAsStateWithLifecycle()
+    val myPostedJobs by viewModel.myPostedJobs.collectAsStateWithLifecycle()
+    val myJobSubmissions by viewModel.myJobSubmissions.collectAsStateWithLifecycle()
+    val myPostedJobSubmissions by viewModel.myPostedJobSubmissions.collectAsStateWithLifecycle()
+
+    val notifyReadOnly: () -> Unit = remember(strings.adminInspectReadOnlyMsg) {
+        { topFeedback(strings.adminInspectReadOnlyMsg, false) }
+    }
+    val readOnlyException = remember(strings.adminInspectReadOnlyMsg) {
+        IllegalStateException(strings.adminInspectReadOnlyMsg)
+    }
+
+    val handlePurchasePackage: (EarningPackage, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { pkg, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.purchasePackage(pkg, onDone)
+                }
+            }
+        }
+    val handleCollectDaily: (UserPackage, (Result<Long>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { userPackage, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.collectDailyReward(userPackage, onDone)
+                }
+            }
+        }
+    val handleSubmitTaskProof: (UserProfile, UserPackage, String, String, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { user, userPackage, title, proof, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.submitTaskProof(user, userPackage, title, proof, onDone)
+                }
+            }
+        }
+    val handleSubmitDeposit: (
+        UserProfile,
+        PaymentMethod,
+        String,
+        String,
+        Long,
+        String,
+        String,
+        String?,
+        (Result<Unit>) -> Unit
+    ) -> Unit = remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+        { user, method, paymentNum, senderNum, amount, trxId, note, img, onDone ->
+            if (isReadOnlyInspect) {
+                notifyReadOnly()
+                onDone(Result.failure(readOnlyException))
+            } else {
+                viewModel.submitDeposit(user, method, paymentNum, senderNum, amount, trxId, note, img, onDone)
+            }
+        }
+    }
+    val handleSubmitWithdraw: (UserProfile, PaymentMethod, String, Long, String, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { user, method, accountNum, amount, pin, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.submitWithdrawal(user, method, accountNum, amount, pin, onDone)
+                }
+            }
+        }
+    val handleSubmitMobileRecharge: (UserProfile, String, String, String, Long, String, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { user, opCode, opName, phone, amount, pin, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.submitMobileRecharge(user, opCode, opName, phone, amount, pin, onDone)
+                }
+            }
+        }
+    val handleSubmitCaptchaSolve: ((Result<Long>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.submitCaptchaSolve(onDone)
+                }
+            }
+        }
+    val handleSubmitAdWatch: (SponsoredAd, (Result<Long>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { ad, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.submitAdWatch(ad, onDone)
+                }
+            }
+        }
+    val handlePostSponsoredAd: (UserProfile, String, String, String, Long, Long, Long, (Result<String>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { user, title, desc, url, dur, coins, views, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.postSponsoredAd(user, title, desc, url, dur, coins, views, onDone)
+                }
+            }
+        }
+    val handleClaimCaptchaBonus: ((Result<Long>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.claimCaptchaBonus(onDone)
+                }
+            }
+        }
+    val handleConvertCoins: ((Result<Long>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.convertTypingCoins(onDone)
+                }
+            }
+        }
+    val handleUpdateProfile: (String, String, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { name, phone, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.updateProfile(name, phone, onDone)
+                }
+            }
+        }
+    val handleResetPin: (String, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { newPin, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.updatePin(newPin, onDone)
+                }
+            }
+        }
+    val handleSubmitJobWork: (UserProfile, MicroJob, String, List<String>, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { user, job, proof, imgs, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.submitMicroJobWork(user, job, proof, imgs, onDone)
+                }
+            }
+        }
+    val handlePostNewJob: (UserProfile, MicroJobCategory, String, String, String?, Long, Long, List<String>, String?, (Result<String>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { user, cat, title, desc, url, reward, spots, proofSteps, sampleImg, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.postMicroJob(user, cat, title, desc, url, reward, spots, proofSteps, sampleImg, onDone)
+                }
+            }
+        }
+    val handleReviewPostedJobSubmission: (MicroJobSubmission, Boolean, String, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { submission, approve, note, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.reviewPostedJobSubmission(submission, approve, note, onDone)
+                }
+            }
+        }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(SkyGradientBrush)) {
+        val useRail = maxWidth >= 600.dp
+
+        val userNavItems = remember(strings) {
+            listOf(
+                FloatingNavItem(UserTab.DASHBOARD, strings.navDashboard, Icons.Default.GridView, "nav_dashboard"),
+                FloatingNavItem(UserTab.MY_PRODUCTS, strings.navMyProducts, Icons.Default.ShoppingBag, "nav_my_products"),
+                FloatingNavItem(UserTab.PRODUCTS, strings.navPackages, Icons.Default.Inventory2, "nav_packages"),
+                FloatingNavItem(UserTab.TEAM, strings.navReferrals, Icons.Default.CardGiftcard, "nav_referrals"),
+                FloatingNavItem(UserTab.PROFILE, strings.navProfile, Icons.Default.AccountBox, "nav_profile")
+            )
+        }
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                contentWindowInsets = WindowInsets.safeDrawing,
+                topBar = {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = SkyCanvasTop.copy(alpha = 0.85f),
+                            titleContentColor = Color.White
+                        ),
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppBrandLogoBadge(sizeDp = 36)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = if (isReadOnlyInspect) "${strings.adminInspectBannerBadge} • ${profile.name}" else strings.appName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    OnlineStatusPill(isOnline = isOnline)
+                                }
+                            }
+                        },
+                        actions = {
+                            val unreadMsgCount = remember(userMessages) { userMessages.count { !it.read } }
+                            if (userMessages.isNotEmpty()) {
+                                Surface(
+                                    onClick = { showInboxDialog = true },
+                                    shape = RoundedCornerShape(50),
+                                    color = if (unreadMsgCount > 0) Color(0xFFEC0058) else Color.White.copy(alpha = 0.94f),
+                                    border = BorderStroke(1.dp, Color.White),
+                                    modifier = Modifier.padding(end = 6.dp).testTag("topbar_inbox_button")
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Mail,
+                                            contentDescription = strings.adminInboxTitle,
+                                            tint = if (unreadMsgCount > 0) Color.White else MenuPurple,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        if (unreadMsgCount > 0) {
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(
+                                                text = unreadMsgCount.toString(),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (!isReadOnlyInspect) {
+                                Surface(
+                                    onClick = { showHelplineDialog = true },
+                                    shape = RoundedCornerShape(50),
+                                    color = Color.White.copy(alpha = 0.94f),
+                                    border = BorderStroke(1.dp, Color.White),
+                                    modifier = Modifier.padding(end = 6.dp).testTag("topbar_helpline_button")
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.SupportAgent,
+                                            contentDescription = strings.menuHelpline,
+                                            tint = MenuTeal,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = strings.menuHelpline,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MenuTeal,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (isReadOnlyInspect) {
+                                Surface(
+                                    onClick = onExitInspect,
+                                    shape = RoundedCornerShape(50),
+                                    color = EmeraldSuccess,
+                                    border = BorderStroke(1.dp, Color.White),
+                                    modifier = Modifier.padding(end = 6.dp).testTag("exit_user_inspect_btn")
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = strings.exitUserInspectBtn,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = strings.exitUserInspectBtn,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            } else if (isAdmin) {
+                                Surface(
+                                    onClick = onSwitchToAdminPanel,
+                                    shape = RoundedCornerShape(50),
+                                    color = Color.White,
+                                    border = BorderStroke(1.dp, Color.White),
+                                    modifier = Modifier.padding(end = 6.dp).testTag("admin_mode_toggle")
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.AdminPanelSettings,
+                                            contentDescription = strings.adminPanel,
+                                            tint = MenuBlue,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = strings.adminPanel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MenuBlue,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+
+                            LanguageToggleChip(
+                                currentLanguage = currentLanguage,
+                                onToggle = onToggleLanguage,
+                                modifier = Modifier.padding(end = 10.dp)
+                            )
+                        }
+                    )
+                }
+            ) { innerPadding ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    if (useRail) {
+                        NavigationRail(
+                            containerColor = Color.White,
+                            modifier = Modifier.fillMaxHeight()
+                        ) {
+                            userNavItems.forEach { item ->
+                                val isSelected = currentUserTab == item.tab
+                                NavigationRailItem(
+                                    selected = isSelected,
+                                    onClick = { currentUserTab = item.tab },
+                                    icon = { Icon(item.icon, contentDescription = item.label) },
+                                    label = { Text(item.label) }
+                                )
+                            }
+                        }
+                    }
+
+                    Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                        if (isReadOnlyInspect) {
+                            Surface(
+                                color = Color(0xFF0F172A).copy(alpha = 0.88f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("admin_inspect_banner")
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Visibility,
+                                        contentDescription = strings.adminInspectBannerBadge,
+                                        tint = Color(0xFF38BDF8),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = "${strings.adminInspectBannerBadge}: ${profile.name} (${profile.phone})",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            val openDeposit: () -> Unit = remember {
+                                {
+                                    walletInitialTab = 0
+                                    walletNavTick++
+                                    currentUserTab = UserTab.WALLET
+                                }
+                            }
+                            val openWithdraw: () -> Unit = remember {
+                                {
+                                    walletInitialTab = 1
+                                    walletNavTick++
+                                    currentUserTab = UserTab.WALLET
+                                }
+                            }
+                            val openHistoryCategory: (HistoryCategory) -> Unit = remember {
+                                { category ->
+                                    selectedHistoryCategory = category
+                                    historyNavTick++
+                                    currentUserTab = UserTab.CATEGORY_HISTORY
+                                }
+                            }
+                            val goDashboard: () -> Unit = remember { { currentUserTab = UserTab.DASHBOARD } }
+                            val goMyProducts: () -> Unit = remember { { currentUserTab = UserTab.MY_PRODUCTS } }
+                            val goPackages: () -> Unit = remember { { currentUserTab = UserTab.PRODUCTS } }
+                            val goTeam: () -> Unit = remember { { currentUserTab = UserTab.TEAM } }
+                            val goProfile: () -> Unit = remember { { currentUserTab = UserTab.PROFILE } }
+                            val goTransactions: () -> Unit = remember { { currentUserTab = UserTab.TRANSACTIONS } }
+                            val goWatchAds: () -> Unit = remember { { currentUserTab = UserTab.WATCH_ADS } }
+                            val goCaptcha: () -> Unit = remember { { currentUserTab = UserTab.CAPTCHA } }
+                            val goRecharge: () -> Unit = remember { { currentUserTab = UserTab.MOBILE_RECHARGE } }
+                            val goMyJobs: () -> Unit = remember { { currentUserTab = UserTab.MY_JOBS } }
+                            val openHelpline: () -> Unit = remember { { showHelplineDialog = true } }
+                            val openTelegram: () -> Unit = remember { { showTelegramPopup = true } }
+                            val todayCaptcha = remember(profile.captchaLastDate, profile.adWatchLastDate) { viewModel.todayCaptchaDate() }
+
+                            Crossfade(
+                                targetState = currentUserTab,
+                                animationSpec = tween(durationMillis = 90),
+                                label = "user_tab_crossfade"
+                            ) { activeTab ->
+                                tabStateHolder.SaveableStateProvider(key = "user_${profile.userId}_${isReadOnlyInspect}_${activeTab.name}") {
+                                    when (activeTab) {
+                                        UserTab.DASHBOARD -> UserDashboardScreen(
+                                            profile = profile,
+                                            notices = notices,
+                                            transactions = transactions,
+                                            onGoDeposit = openDeposit,
+                                            onGoWithdraw = openWithdraw,
+                                            onGoMyProducts = goMyProducts,
+                                            onGoPackages = goPackages,
+                                            onGoReferrals = goTeam,
+                                            onViewAllTransactions = goTransactions,
+                                            onOpenHelpline = openHelpline,
+                                            onGoWatchAds = goWatchAds,
+                                            onGoCaptcha = goCaptcha,
+                                            onGoMobileRecharge = goRecharge,
+                                            onGoMyJobs = goMyJobs,
+                                            onOpenHistoryCategory = openHistoryCategory,
+                                            todayCaptchaDate = todayCaptcha,
+                                            referralCommissionPercent = appConfig.referralCommissionPercent,
+                                            userMessages = userMessages,
+                                            onMarkMessageRead = { msgId ->
+                                                if (isReadOnlyInspect) notifyReadOnly()
+                                                else viewModel.markMessageRead(msgId)
+                                            },
+                                            sponsoredAds = sponsoredAds,
+                                            watchedAdIds = watchedAdIds,
+                                            homeBanners = homeBanners,
+                                            activeJobsCount = activeMicroJobs.count { it.remainingSpots > 0L },
+                                            pendingJobApprovalsCount = myPostedJobSubmissions.count { it.status == "PENDING" }
+                                        )
+                                        UserTab.MY_PRODUCTS -> MyProductsScreen(
+                                            profile = profile,
+                                            userPackages = userPackages,
+                                            taskSubmissions = taskSubmissions,
+                                            onCollectDaily = handleCollectDaily,
+                                            onSubmitTaskProof = handleSubmitTaskProof,
+                                            onGoBrowseProducts = goPackages
+                                        )
+                                        UserTab.PRODUCTS -> ProductsCatalogScreen(
+                                            profile = profile,
+                                            packages = packages,
+                                            packagesPublishedInDb = packagesPublishedInDb,
+                                            onPurchasePackage = handlePurchasePackage,
+                                            onGoDeposit = openDeposit,
+                                            userPackages = userPackages,
+                                            onCollectDaily = handleCollectDaily,
+                                            onSubmitTaskProof = handleSubmitTaskProof
+                                        )
+                                        UserTab.TEAM -> ReferralScreen(
+                                            profile = profile,
+                                            referrals = referrals,
+                                            commissionPercent = appConfig.referralCommissionPercent
+                                        )
+                                        UserTab.PROFILE -> ProfileSecurityScreen(
+                                            profile = profile,
+                                            currentLanguage = currentLanguage,
+                                            onToggleLanguage = onToggleLanguage,
+                                            onGoDeposit = openDeposit,
+                                            onGoWithdraw = openWithdraw,
+                                            onGoInviteLink = goTeam,
+                                            onGoWithdrawHistory = remember { { openHistoryCategory(HistoryCategory.WITHDRAW) } },
+                                            onGoWithdrawTimelineHistory = remember { { openHistoryCategory(HistoryCategory.WITHDRAW_TIMELINE) } },
+                                            onGoDepositHistory = remember { { openHistoryCategory(HistoryCategory.DEPOSIT) } },
+                                            onGoMobileRechargeHistory = remember { { openHistoryCategory(HistoryCategory.MOBILE_RECHARGE) } },
+                                            onGoWorkHistory = remember { { openHistoryCategory(HistoryCategory.WORK) } },
+                                            onShowTelegramPopup = openTelegram,
+                                            onOpenHelpline = openHelpline,
+                                            onGoWatchAds = goWatchAds,
+                                            onGoCaptcha = goCaptcha,
+                                            onGoMobileRecharge = goRecharge,
+                                            onUpdateProfile = handleUpdateProfile,
+                                            onResetPin = handleResetPin,
+                                            onLogout = if (isReadOnlyInspect) onExitInspect else onLogout
+                                        )
+                                        UserTab.WALLET -> WalletScreen(
+                                            initialTab = walletInitialTab,
+                                            tabSelectionTick = walletNavTick,
+                                            profile = profile,
+                                            appConfig = appConfig,
+                                            deposits = deposits,
+                                            withdrawals = withdrawals,
+                                            onBack = goProfile,
+                                            onSubmitDeposit = handleSubmitDeposit,
+                                            onSubmitWithdraw = handleSubmitWithdraw
+                                        )
+                                        UserTab.TRANSACTIONS -> TransactionHistoryScreen(
+                                            transactions = transactions,
+                                            onBack = goDashboard
+                                        )
+                                        UserTab.WATCH_ADS -> WatchAdsScreen(
+                                            profile = profile,
+                                            ads = sponsoredAds,
+                                            watchedAdIds = watchedAdIds,
+                                            myAdClaims = myAdClaims,
+                                            myPostedAds = myPostedAds,
+                                            onBack = goDashboard,
+                                            onGoDeposit = openDeposit,
+                                            onSubmitAdWatch = handleSubmitAdWatch,
+                                            onPostNewAd = handlePostSponsoredAd
+                                        )
+                                        UserTab.CAPTCHA -> CaptchaTypingScreen(
+                                            profile = profile,
+                                            todayDate = todayCaptcha,
+                                            onBack = goDashboard,
+                                            onSubmitSolve = handleSubmitCaptchaSolve,
+                                            onClaimDailyBonus = handleClaimCaptchaBonus,
+                                            onConvertCoins = handleConvertCoins
+                                        )
+                                        UserTab.MOBILE_RECHARGE -> MobileRechargeScreen(
+                                            profile = profile,
+                                            withdrawals = withdrawals,
+                                            onBack = goDashboard,
+                                            onSubmitRecharge = handleSubmitMobileRecharge
+                                        )
+                                        UserTab.MY_JOBS -> MyJobsScreen(
+                                            profile = profile,
+                                            activeJobs = activeMicroJobs,
+                                            mySubmissions = myJobSubmissions,
+                                            myPostedJobs = myPostedJobs,
+                                            creatorJobSubmissions = myPostedJobSubmissions,
+                                            onBack = goDashboard,
+                                            onGoDeposit = openDeposit,
+                                            onSubmitJobWork = handleSubmitJobWork,
+                                            onPostNewJob = handlePostNewJob,
+                                            onReviewPostedJobSubmission = handleReviewPostedJobSubmission
+                                        )
+                                        UserTab.CATEGORY_HISTORY -> CategoryHistoryScreen(
+                                            initialCategory = selectedHistoryCategory,
+                                            selectionTick = historyNavTick,
+                                            deposits = deposits,
+                                            withdrawals = withdrawals,
+                                            taskSubmissions = taskSubmissions,
+                                            transactions = transactions,
+                                            onBack = goDashboard
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!useRail) {
+                val activeHighlightTab = when (currentUserTab) {
+                    UserTab.WALLET, UserTab.CATEGORY_HISTORY -> UserTab.PROFILE
+                    UserTab.TRANSACTIONS, UserTab.WATCH_ADS, UserTab.CAPTCHA, UserTab.MOBILE_RECHARGE, UserTab.MY_JOBS -> UserTab.DASHBOARD
+                    else -> currentUserTab
+                }
+                FloatingBottomNavBar(
+                    items = userNavItems,
+                    selectedTab = activeHighlightTab,
+                    onSelect = { currentUserTab = it },
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .testTag("side_floating_actions_column")
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(
+                            end = 12.dp,
+                            bottom = if (useRail) 20.dp else 94.dp
+                        )
+                ) {
+                    FloatingCheckInFab(
+                        label = strings.checkinFabLabel,
+                        onClick = { showCheckInDialog = true }
+                    )
+                    FloatingHelplineFab(
+                        label = strings.menuHelpline,
+                        onClick = { showHelplineDialog = true }
+                    )
+                }
+            }
+        }
+    }
+
+    if (!isReadOnlyInspect && justRegisteredWelcome) {
+        ActionSuccessDialog(
+            title = strings.welcomeDialogTitle,
+            subtitle = strings.welcomeDialogSubtitle,
+            amountText = "+${formatBdt(DefaultCatalog.WELCOME_BONUS_AMOUNT)}",
+            onDismiss = onDismissWelcomeBonus
+        )
+    } else if (showTelegramPopup) {
+        OfficialTelegramWelcomeDialog(
+            onDismiss = { showTelegramPopup = false }
+        )
+    }
+
+    if (showInboxDialog) {
+        AlertDialog(
+            onDismissRequest = { showInboxDialog = false },
+            title = { Text(strings.adminInboxTitle, fontWeight = FontWeight.Bold) },
+            text = {
+                if (userMessages.isEmpty()) {
+                    Text(strings.adminNoMessagesYet, color = TextSecondary)
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        userMessages.take(8).forEach { msg ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (!msg.read) Color(0xFFF5F3FF) else Color(0xFFF8FAFC),
+                                border = BorderStroke(1.dp, if (!msg.read) MenuPurple else Color(0xFFE2E8F0)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = msg.title,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = TextPrimary,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        if (!msg.read) {
+                                            TextButton(onClick = {
+                                                if (isReadOnlyInspect) {
+                                                    notifyReadOnly()
+                                                } else {
+                                                    viewModel.markMessageRead(msg.id)
+                                                    topFeedback(strings.readBadgeLabel, true)
+                                                }
+                                            }) {
+                                                Text(strings.markAsReadBtn, color = EmeraldSuccess, fontWeight = FontWeight.Bold)
+                                            }
+                                        } else {
+                                            HistoryCheckmarkBadge("COMPLETED")
+                                        }
+                                    }
+                                    Text(msg.body, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                    Text(formatTimestamp(msg.createdAt), style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showInboxDialog = false }) { Text(strings.okBtn) }
+            }
+        )
+    }
+
+    if (showHelplineDialog) {
+        HelplineDialog(
+            onDismiss = { showHelplineDialog = false }
+        )
+    }
+
+    if (showCheckInDialog) {
+        DailyCheckInDialog(
+            profile = profile,
+            userPackages = userPackages,
+            onCollectDaily = handleCollectDaily,
+            onGoMyProducts = { currentUserTab = UserTab.MY_PRODUCTS },
+            onGoBrowseProducts = { currentUserTab = UserTab.PRODUCTS },
+            onDismiss = { showCheckInDialog = false }
+        )
+    }
+}
+

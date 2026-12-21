@@ -1,0 +1,650 @@
+// nice X money — Full Website Admin Panel module
+import {
+  doc,
+  getDoc,
+  writeBatch,
+  updateDoc,
+  deleteDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const JOB_CATS = ["FACEBOOK", "TIKTOK", "YOUTUBE", "SIGNUP", "TELEGRAM", "WHATSAPP", "OTHER"];
+const AD_REWARDS = [
+  { label: "৳0.10", coins: 100 },
+  { label: "৳0.20", coins: 200 },
+  { label: "৳0.50", coins: 500 },
+  { label: "৳0.60", coins: 600 },
+  { label: "৳1.00", coins: 1000 },
+  { label: "৳2.00", coins: 2000 }
+];
+
+export function renderAdminView(state, helpers) {
+  const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt } = helpers;
+  const tab = state.adminTab || "updates";
+  const wp = state.webPublic || {};
+  const ac = state.appConfig || {};
+
+  const pendingDeposits = (state.adminDeposits || []).filter((d) => d.status === "PENDING");
+  const pendingWithdraws = (state.adminWithdrawals || []).filter((w) => w.status === "PENDING");
+  const pendingJobs = (state.adminJobs || []).filter((j) => j.status === "PENDING");
+  const activeAds = (state.sponsoredAds || []).filter((a) => a.active !== false);
+
+  const tabs = [
+    { id: "updates", label: "🌐 ওয়েবসাইট আপডেট" },
+    { id: "overview", label: "📊 ওভারভিউ" },
+    { id: "finance", label: `💰 লেনদেন (${pendingDeposits.length + pendingWithdraws.length})` },
+    { id: "jobs", label: `💼 জবস (${pendingJobs.length})` },
+    { id: "content", label: "📢 নোটিশ ও অ্যাড" },
+    { id: "users", label: `👥 ইউজার (${(state.adminUsers || []).length})` }
+  ];
+
+  let body = "";
+  if (tab === "updates") {
+    body = `
+      <div class="section-card">
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">🌐 লাইভ ওয়েবসাইট আপডেট (রিয়েল-টাইম)</h3>
+        <p class="field-hint" style="margin-bottom:8px;">এখান থেকে সেভ করলেই Google/Chrome থেকে আসা সব ভিজিটরের কাছে সাথে সাথে আপডেট পৌঁছে যাবে — আলাদা করে হোস্টিংয়ে আপলোড করতে হবে না।</p>
+
+        <label class="form-label">উপরের বোনাস ব্যাজ (Hero Badge)</label>
+        <input type="text" id="adm-hero-badge" class="plain-input" value="${escapeHtml(wp.webHeroBadge || ac.webHeroBadge || "🎁 নতুন অ্যাকাউন্টে ৳১০০ ওয়েলকাম বোনাস")}" />
+
+        <label class="form-label">প্রধান শিরোনাম (Hero Title)</label>
+        <input type="text" id="adm-hero-title" class="plain-input" value="${escapeHtml(wp.webHeroTitle || ac.webHeroTitle || "আপনার ইনকামের যাত্রা!")}" />
+
+        <label class="form-label">বর্ণনা (Hero Subtitle)</label>
+        <textarea id="adm-hero-subtitle" class="plain-textarea">${escapeHtml(wp.webHeroSubtitle || ac.webHeroSubtitle || "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ, রেফার এবং আরও অনেক সুযোগ — সবকিছু এক জায়গায়।")}</textarea>
+
+        <label class="form-label">উপরের লাইভ আপডেট নোটিশ বার (খালি রাখলে লুকানো থাকবে)</label>
+        <input type="text" id="adm-ticker" class="plain-input" placeholder="যেমন: নতুন মাইক্রো জব ও অ্যাড যোগ হয়েছে!" value="${escapeHtml(wp.webTickerMessage || ac.webTickerMessage || "")}" />
+
+        <label class="form-label">ওয়েবসাইট ভার্সন ট্যাগ</label>
+        <input type="text" id="adm-version" class="plain-input" value="${escapeHtml(wp.webVersion || ac.webVersion || "v1.0.0")}" />
+      </div>
+
+      <div class="section-card">
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">🔔 টেলিগ্রাম পপআপ ও সাপোর্ট</h3>
+        <label class="form-label">পপআপ শিরোনাম</label>
+        <input type="text" id="adm-popup-title" class="plain-input" value="${escapeHtml(wp.popupTitle || ac.popupTitle || "জরুরী নোটিশ")}" />
+        <label class="form-label">পপআপ মেসেজ</label>
+        <textarea id="adm-popup-msg" class="plain-textarea">${escapeHtml(wp.popupMessage || ac.popupMessage || "সব নতুন কাজ, আপডেট এবং পেমেন্ট প্রুফ সবার আগে পেতে আমাদের অফিসিয়াল টেলিগ্রাম চ্যানেলে জয়েন হন!")}</textarea>
+        <label class="form-label">পপআপ বাটনের লেখা</label>
+        <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(wp.popupButtonText || ac.popupButtonText || "✈️ আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন")}" />
+        <label class="form-label">টেলিগ্রাম লিংক</label>
+        <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/shopxmoneyn")}" />
+        <label class="form-label">imo হেল্প লাইন নম্বর</label>
+        <input type="tel" id="adm-helpline" class="plain-input" value="${escapeHtml(wp.helplineNumber || ac.helplineNumber || "01954421577")}" />
+      </div>
+
+      <div class="section-card">
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">🛠️ মেইনটেন্যান্স ও ফিচার কন্ট্রোল</h3>
+        <label class="toggle-row">
+          <span>মেইনটেন্যান্স মোড (চালু করলে সাধারণ ইউজাররা আপডেট স্ক্রিন দেখবে)</span>
+          <input type="checkbox" id="adm-maint-mode" ${(wp.maintenanceMode || ac.maintenanceMode) ? "checked" : ""} />
+        </label>
+        <label class="form-label">মেইনটেন্যান্স মেসেজ</label>
+        <textarea id="adm-maint-msg" class="plain-textarea">${escapeHtml(wp.maintenanceMessage || ac.maintenanceMessage || "আমরা নতুন ফিচার যোগ করছি। কিছুক্ষণ পর আবার চেষ্টা করুন।")}</textarea>
+
+        <label class="toggle-row">
+          <span>মাই জবস (My Jobs) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-jobs" ${(wp.enableMyJobs ?? ac.enableMyJobs ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>অ্যাড দেখা (Watch Ads) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-ads" ${(wp.enableWatchAds ?? ac.enableWatchAds ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>ক্যাপচা টাইপিং (Captcha) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-captcha" ${(wp.enableCaptcha ?? ac.enableCaptcha ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>প্যাকেজ সমূহ (Packages) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-pkgs" ${(wp.enablePackages ?? ac.enablePackages ?? true) ? "checked" : ""} />
+        </label>
+      </div>
+
+      <div class="section-card">
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">💳 পেমেন্ট ও অ্যাপ সেটিংস</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="form-label">bKash নম্বর</label>
+            <input type="tel" id="adm-bkash" class="plain-input" value="${escapeHtml(ac.bkashNumber || "01954421577")}" />
+          </div>
+          <div>
+            <label class="form-label">Nagad নম্বর</label>
+            <input type="tel" id="adm-nagad" class="plain-input" value="${escapeHtml(ac.nagadNumber || "01954421577")}" />
+          </div>
+          <div>
+            <label class="form-label">মিনিমাম ডিপোজিট</label>
+            <input type="number" id="adm-min-dep" class="plain-input" value="${Number(ac.minDeposit || 100)}" />
+          </div>
+          <div>
+            <label class="form-label">মিনিমাম উত্তোলন</label>
+            <input type="number" id="adm-min-wd" class="plain-input" value="${Number(ac.minWithdraw || 50)}" />
+          </div>
+          <div>
+            <label class="form-label">রেফার কমিশন (%)</label>
+            <input type="number" id="adm-ref-pct" class="plain-input" min="0" max="50" value="${Number(ac.referralCommissionPercent ?? 10)}" />
+          </div>
+          <div>
+            <label class="form-label">ম্যাক্স ডিপোজিট</label>
+            <input type="number" id="adm-max-dep" class="plain-input" value="${Number(ac.maxDeposit || 100000)}" />
+          </div>
+        </div>
+        <label class="form-label">Android অ্যাপ ডাউনলোড লিংক</label>
+        <input type="url" id="adm-apk-url" class="plain-input" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
+
+        <button type="button" id="adm-save-live-btn" class="primary-btn">🚀 লাইভ আপডেট প্রকাশ করুন</button>
+      </div>
+    `;
+  } else if (tab === "overview") {
+    body = `
+      <div class="admin-kpi-grid">
+        <div class="admin-kpi"><span>মোট ইউজার</span><strong>${(state.adminUsers || []).length}</strong></div>
+        <div class="admin-kpi warn"><span>পেন্ডিং ডিপোজিট</span><strong>${pendingDeposits.length}</strong></div>
+        <div class="admin-kpi rose"><span>পেন্ডিং উত্তোলন/রিচার্জ</span><strong>${pendingWithdraws.length}</strong></div>
+        <div class="admin-kpi warn"><span>পেন্ডিং মাই জবস</span><strong>${pendingJobs.length}</strong></div>
+        <div class="admin-kpi green"><span>অ্যাক্টিভ অ্যাড</span><strong>${activeAds.length}</strong></div>
+        <div class="admin-kpi"><span>মোট নোটিশ</span><strong>${(state.notices || []).length}</strong></div>
+      </div>
+      <div class="section-card">
+        <p style="font-size:0.9rem;color:#334155;line-height:1.55;">
+          <strong>টিপস:</strong> "ওয়েবসাইট আপডেট" ট্যাব থেকে যেকোনো লেখা, ব্যানার, ভার্সন, টেলিগ্রাম পপআপ, মেইনটেন্যান্স মোড বা পেমেন্ট নম্বর সেভ করলে সেটি একই সাথে <strong>ওয়েবসাইট এবং অ্যান্ড্রয়েড অ্যাপ</strong> দুটোতেই রিয়েল-টাইমে আপডেট হয়ে যাবে।
+        </p>
+      </div>
+    `;
+  } else if (tab === "finance") {
+    body = `
+      <div class="section-row-head"><h2>পেন্ডিং ডিপোজিট (${pendingDeposits.length})</h2></div>
+      ${pendingDeposits.length ? pendingDeposits.map((d) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${escapeHtml(d.userName)} • ${escapeHtml(d.method)}</strong>
+            <span class="reward-pill">৳${Number(d.amount || 0)}</span>
+          </div>
+          <div class="spots-text" style="margin-top:4px;">Sender: ${escapeHtml(d.senderNumber)} • TrxID: ${escapeHtml(d.transactionId)}</div>
+          <div class="btn-row">
+            <button type="button" class="btn-success" data-adm-dep="${escapeHtml(d.id)}" data-adm-act="APPROVED">✅ অনুমোদন</button>
+            <button type="button" class="btn-danger" data-adm-dep="${escapeHtml(d.id)}" data-adm-act="REJECTED">❌ বাতিল</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">কোনো পেন্ডিং ডিপোজিট নেই।</div>`}
+
+      <div class="section-row-head"><h2>পেন্ডিং উত্তোলন ও রিচার্জ (${pendingWithdraws.length})</h2></div>
+      ${pendingWithdraws.length ? pendingWithdraws.map((w) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${escapeHtml(w.userName)} • ${escapeHtml(String(w.method || "").replace("RECHARGE_", "রিচার্জ "))}</strong>
+            <span class="reward-pill">৳${Number(w.amount || 0)}</span>
+          </div>
+          <div class="spots-text" style="margin-top:4px;">নম্বর: ${escapeHtml(w.accountNumber)}</div>
+          <div class="btn-row">
+            <button type="button" class="btn-success" data-adm-wd="${escapeHtml(w.id)}" data-adm-act="COMPLETED">✅ পেমেন্ট সম্পন্ন</button>
+            <button type="button" class="btn-danger" data-adm-wd="${escapeHtml(w.id)}" data-adm-act="REJECTED">❌ বাতিল ও রিফান্ড</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">কোনো পেন্ডিং উত্তোলন বা রিচার্জ নেই।</div>`}
+    `;
+  } else if (tab === "jobs") {
+    body = `
+      <div class="section-card">
+        <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:6px;">➕ নতুন অ্যাডমিন মাই জব তৈরি করুন</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="adm-job-cat" class="plain-select">${JOB_CATS.map((c) => `<option value="${c}">${c}</option>`).join("")}</select>
+          <input type="number" id="adm-job-reward" class="plain-input" placeholder="রেট (৳)" min="1" value="5" />
+        </div>
+        <input type="text" id="adm-job-title" class="plain-input" style="margin-top:8px;" placeholder="কাজের শিরোনাম" />
+        <textarea id="adm-job-desc" class="plain-textarea" style="margin-top:8px;" placeholder="কাজের নিয়মাবলি..."></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <input type="number" id="adm-job-spots" class="plain-input" placeholder="মোট স্পট" min="1" value="100" />
+          <input type="url" id="adm-job-url" class="plain-input" placeholder="https:// লিংক (ঐচ্ছিক)" />
+        </div>
+        <button type="button" id="adm-job-create-btn" class="primary-btn">কাজ প্রকাশ করুন</button>
+      </div>
+
+      <div class="section-row-head"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
+      ${(state.adminJobs || []).slice(0, 40).map((j) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <strong>${escapeHtml(j.title)}</strong>
+              <div class="spots-text">${escapeHtml(j.creatorName)} • ৳${Number(j.rewardPerSpot || 0)} • ${Number(j.completedSpots || 0)}/${Number(j.totalSpots || 0)}</div>
+            </div>
+            ${statusPillHtml(j.status)}
+          </div>
+          <div class="btn-row">
+            ${j.status !== "ACTIVE" ? `<button type="button" class="btn-success" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="ACTIVE">✅ চালু</button>` : `<button type="button" class="btn-outline btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="PAUSED">⏸ পজ</button>`}
+            ${j.status === "PENDING" ? `<button type="button" class="btn-danger" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="REJECTED">❌ বাতিল</button>` : ""}
+          </div>
+        </div>
+      `).join("") || `<div class="empty-state">কোনো জব নেই।</div>`}
+    `;
+  } else if (tab === "content") {
+    body = `
+      <div class="section-card">
+        <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:6px;">📢 নতুন নোটিশ প্রকাশ করুন</h3>
+        <input type="text" id="adm-nt-title" class="plain-input" placeholder="নোটিশের শিরোনাম (বাংলা)" />
+        <textarea id="adm-nt-msg" class="plain-textarea" style="margin-top:8px;" placeholder="নোটিশের মেসেজ (বাংলা)..."></textarea>
+        <button type="button" id="adm-nt-publish-btn" class="primary-btn">নোটিশ প্রকাশ করুন</button>
+      </div>
+      ${(state.notices || []).map((n) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${escapeHtml(n.titleBn || n.titleEn)}</strong>
+            ${statusPillHtml(n.active ? "ACTIVE" : "REJECTED")}
+          </div>
+          <p class="tx-desc" style="margin-top:4px;">${escapeHtml(n.messageBn || n.messageEn)}</p>
+          <div class="btn-row">
+            <button type="button" class="btn-outline btn-sm" data-adm-nt-toggle="${escapeHtml(n.id)}">${n.active ? "লুকান" : "চালু করুন"}</button>
+            <button type="button" class="btn-danger btn-sm" data-adm-nt-del="${escapeHtml(n.id)}">মুছুন</button>
+          </div>
+        </div>
+      `).join("")}
+
+      <div class="section-card" style="margin-top:14px;">
+        <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:6px;">📺 নতুন অ্যাড প্রকাশ করুন (সরাসরি টাকায়)</h3>
+        <input type="text" id="adm-ad-title" class="plain-input" placeholder="অ্যাডের শিরোনাম" />
+        <textarea id="adm-ad-desc" class="plain-textarea" style="margin-top:8px;" placeholder="বিবরণ..."></textarea>
+        <input type="url" id="adm-ad-url" class="plain-input" style="margin-top:8px;" placeholder="https://..." />
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
+          <select id="adm-ad-reward" class="plain-select">${AD_REWARDS.map((o) => `<option value="${o.coins}">${o.label}</option>`).join("")}</select>
+          <input type="number" id="adm-ad-dur" class="plain-input" min="5" max="60" value="30" placeholder="সেঃ" />
+          <input type="number" id="adm-ad-views" class="plain-input" min="1" value="200" placeholder="ভিউ" />
+        </div>
+        <button type="button" id="adm-ad-create-btn" class="primary-btn">অ্যাড প্রকাশ করুন</button>
+      </div>
+      ${(state.sponsoredAds || []).map((a) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${escapeHtml(a.title)}</strong>
+            ${statusPillHtml(a.active !== false ? "ACTIVE" : "PAUSED")}
+          </div>
+          <div class="spots-text">রেট: ${formatPoishaAsBdt(Math.floor(Number(a.rewardCoins || 100) / 10))} • ভিউ: ${Number(a.completedViews || 0)}/${Number(a.targetViews || 200)}</div>
+          <div class="btn-row">
+            <button type="button" class="btn-danger btn-sm" data-adm-ad-del="${escapeHtml(a.id)}">মুছুন</button>
+          </div>
+        </div>
+      `).join("")}
+    `;
+  } else if (tab === "users") {
+    const q = (state.adminUserSearch || "").trim().toLowerCase();
+    const users = (state.adminUsers || []).filter((u) =>
+      !q || `${u.name || ""} ${u.email || ""} ${u.phone || ""} ${u.referralCode || ""}`.toLowerCase().includes(q)
+    );
+    body = `
+      <input type="search" id="adm-user-search" class="plain-input" style="margin-bottom:10px;" placeholder="নাম, ইমেইল বা ফোন দিয়ে খুঁজুন..." value="${escapeHtml(state.adminUserSearch || "")}" />
+      ${users.slice(0, 50).map((u) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="min-width:0;">
+              <strong>${escapeHtml(u.name || "User")}</strong>
+              <div class="tx-desc">${escapeHtml(u.email || "")} • ${escapeHtml(u.phone || "")}</div>
+            </div>
+            <div class="tx-status-col">
+              <strong style="color:var(--blue);">${formatWalletBdt(u.balance || 0, u.balancePoisha || 0)}</strong>
+              ${statusPillHtml(u.status || "ACTIVE")}
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-outline btn-sm" data-adm-utoggle="${escapeHtml(u.id)}">${u.status === "ACTIVE" ? "সাসপেন্ড" : "সক্রিয় করুন"}</button>
+            <button type="button" class="btn-success btn-sm" data-adm-uadd="${escapeHtml(u.id)}">+৳ ব্যালেন্স</button>
+          </div>
+        </div>
+      `).join("") || `<div class="empty-state">কোনো ইউজার পাওয়া যায়নি।</div>`}
+    `;
+  }
+
+  return `
+    <div class="admin-hero">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h2 style="font-size:1.2rem;font-weight:800;">🛡️ nice X money অ্যাডমিন প্যানেল</h2>
+          <div style="font-size:0.82rem;opacity:0.85;">এখান থেকে ওয়েবসাইট ও অ্যাপের সব লাইভ আপডেট দিন</div>
+        </div>
+        <button type="button" class="top-pill" id="adm-exit-btn">← ফিরে যান</button>
+      </div>
+    </div>
+    <div class="admin-tabs-scroll">
+      ${tabs.map((t) => `<button type="button" class="admin-tab-btn ${tab === t.id ? "active" : ""}" data-adm-tab="${t.id}">${t.label}</button>`).join("")}
+    </div>
+    ${body}
+  `;
+}
+
+export function bindAdminEvents(root, ctx) {
+  const { db, state, showToast, renderApp, goTab, makeId, safeUrl, openModal, closeModal } = ctx;
+
+  root.querySelector("#adm-exit-btn")?.addEventListener("click", () => goTab("home"));
+  root.querySelectorAll("[data-adm-tab]").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.adminTab = b.dataset.admTab;
+      renderApp();
+    });
+  });
+
+  // Save live website & payment updates atomically to BOTH app_config/settings and web_public/live
+  root.querySelector("#adm-save-live-btn")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const minDep = Math.max(10, parseInt(root.querySelector("#adm-min-dep").value || "100", 10));
+    const maxDep = Math.max(minDep, parseInt(root.querySelector("#adm-max-dep").value || "100000", 10));
+    const minWd = Math.max(10, parseInt(root.querySelector("#adm-min-wd").value || "50", 10));
+    const refPct = Math.min(50, Math.max(0, parseInt(root.querySelector("#adm-ref-pct").value || "10", 10)));
+    const apkRaw = root.querySelector("#adm-apk-url").value.trim();
+    const apkUrl = safeUrl(apkRaw) || "https://nicexmoney.netlify.app/";
+    const bkash = root.querySelector("#adm-bkash").value.trim();
+    const nagad = root.querySelector("#adm-nagad").value.trim();
+    if (bkash.length < 6 || nagad.length < 6) {
+      return showToast("সঠিক bKash ও Nagad নম্বর দিন।", true);
+    }
+
+    const webFields = {
+      webHeroBadge: root.querySelector("#adm-hero-badge").value.trim().slice(0, 160),
+      webHeroTitle: root.querySelector("#adm-hero-title").value.trim().slice(0, 160),
+      webHeroSubtitle: root.querySelector("#adm-hero-subtitle").value.trim().slice(0, 400),
+      webTickerMessage: root.querySelector("#adm-ticker").value.trim().slice(0, 400),
+      webVersion: root.querySelector("#adm-version").value.trim().slice(0, 40) || "v1.0.0",
+      popupTitle: root.querySelector("#adm-popup-title").value.trim().slice(0, 120),
+      popupMessage: root.querySelector("#adm-popup-msg").value.trim().slice(0, 500),
+      popupButtonText: root.querySelector("#adm-popup-btn").value.trim().slice(0, 100),
+      telegramUrl: safeUrl(root.querySelector("#adm-tg-url").value.trim()) || "https://t.me/shopxmoneyn",
+      helplineNumber: root.querySelector("#adm-helpline").value.trim().slice(0, 30) || "01954421577",
+      appDownloadUrl: apkUrl,
+      maintenanceMode: root.querySelector("#adm-maint-mode").checked,
+      maintenanceMessage: root.querySelector("#adm-maint-msg").value.trim().slice(0, 400),
+      enableMyJobs: root.querySelector("#adm-en-jobs").checked,
+      enableWatchAds: root.querySelector("#adm-en-ads").checked,
+      enableCaptcha: root.querySelector("#adm-en-captcha").checked,
+      enablePackages: root.querySelector("#adm-en-pkgs").checked,
+      updatedAt: serverTimestamp()
+    };
+
+    const appConfigData = {
+      ...webFields,
+      bkashNumber: bkash.slice(0, 20),
+      nagadNumber: nagad.slice(0, 20),
+      minDeposit: minDep,
+      maxDeposit: maxDep,
+      minWithdraw: minWd,
+      referralCommissionPercent: refPct
+    };
+
+    btn.disabled = true;
+    try {
+      const batch = writeBatch(db);
+      batch.set(doc(db, "app_config", "settings"), appConfigData, { merge: true });
+      batch.set(doc(db, "web_public", "live"), webFields, { merge: true });
+      await batch.commit();
+      showToast("🚀 লাইভ আপডেট সফলভাবে ওয়েবসাইট ও অ্যাপে প্রকাশ হয়েছে!");
+    } catch (err) {
+      showToast(err?.message || "আপডেট সেভ করা যায়নি।", true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Approve / Reject Deposit
+  root.querySelectorAll("[data-adm-dep]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const depId = btn.dataset.admDep;
+      const act = btn.dataset.admAct;
+      const dep = (state.adminDeposits || []).find((d) => d.id === depId);
+      if (!dep) return;
+      btn.disabled = true;
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "deposits", depId), { status: act, updatedAt: serverTimestamp() });
+        if (act === "APPROVED") {
+          const usnap = await getDoc(doc(db, "users", dep.userId));
+          if (usnap.exists()) {
+            const u = usnap.data();
+            batch.update(doc(db, "users", dep.userId), {
+              balance: Number(u.balance || 0) + Number(dep.amount || 0),
+              totalDeposit: Number(u.totalDeposit || 0) + Number(dep.amount || 0),
+              updatedAt: serverTimestamp()
+            });
+          }
+        }
+        batch.set(doc(db, "transactions", `dep_${depId}`), {
+          status: act,
+          description: act === "APPROVED" ? "Approved by admin" : "Rejected by admin",
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        await batch.commit();
+        showToast(act === "APPROVED" ? "ডিপোজিট অনুমোদিত হয়েছে!" : "ডিপোজিট বাতিল করা হয়েছে।");
+      } catch (err) {
+        showToast(err?.message || "ব্যর্থ হয়েছে।", true);
+        btn.disabled = false;
+      }
+    });
+  });
+
+  // Complete / Reject Withdrawal or Recharge
+  root.querySelectorAll("[data-adm-wd]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const wdId = btn.dataset.admWd;
+      const act = btn.dataset.admAct;
+      const wd = (state.adminWithdrawals || []).find((w) => w.id === wdId);
+      if (!wd) return;
+      btn.disabled = true;
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "withdrawals", wdId), { status: act, updatedAt: serverTimestamp() });
+        if (act === "REJECTED") {
+          const usnap = await getDoc(doc(db, "users", wd.userId));
+          if (usnap.exists()) {
+            const u = usnap.data();
+            batch.update(doc(db, "users", wd.userId), {
+              balance: Number(u.balance || 0) + Number(wd.amount || 0),
+              totalWithdraw: Math.max(0, Number(u.totalWithdraw || 0) - Number(wd.amount || 0)),
+              updatedAt: serverTimestamp()
+            });
+          }
+        }
+        const txMatch = (state.adminTransactions || []).find((t) => t.referenceId === wdId);
+        if (txMatch) {
+          batch.update(doc(db, "transactions", txMatch.id), {
+            status: act,
+            description: act === "COMPLETED" ? "Payment completed" : "Refunded by admin",
+            updatedAt: serverTimestamp()
+          });
+        }
+        await batch.commit();
+        showToast(act === "COMPLETED" ? "পেমেন্ট সম্পন্ন!" : "বাতিল ও টাকা রিফান্ড হয়েছে।");
+      } catch (err) {
+        showToast(err?.message || "ব্যর্থ হয়েছে।", true);
+        btn.disabled = false;
+      }
+    });
+  });
+
+  // Create Admin Micro Job
+  root.querySelector("#adm-job-create-btn")?.addEventListener("click", async (e) => {
+    const title = root.querySelector("#adm-job-title").value.trim();
+    const desc = root.querySelector("#adm-job-desc").value.trim();
+    const cat = root.querySelector("#adm-job-cat").value;
+    const reward = parseInt(root.querySelector("#adm-job-reward").value || "0", 10);
+    const spots = parseInt(root.querySelector("#adm-job-spots").value || "0", 10);
+    const url = safeUrl(root.querySelector("#adm-job-url").value.trim());
+    if (title.length < 2 || desc.length < 4 || reward < 1 || spots < 1) {
+      return showToast("সব তথ্য সঠিকভাবে দিন।", true);
+    }
+    e.currentTarget.disabled = true;
+    try {
+      const jobId = makeId("ajob");
+      const data = {
+        creatorUid: state.user.uid,
+        creatorName: "Admin",
+        creatorRole: "ADMIN",
+        category: cat,
+        title: title.slice(0, 120),
+        description: desc.slice(0, 800),
+        rewardPerSpot: reward,
+        totalSpots: spots,
+        completedSpots: 0,
+        totalBudget: reward * spots,
+        status: "ACTIVE",
+        proofSteps: ["কাজটি সম্পন্ন করে স্ক্রিনশট দিন"],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      if (url) data.actionUrl = url;
+      await setDoc(doc(db, "micro_jobs", jobId), data);
+      showToast("নতুন অ্যাডমিন জব চালু হয়েছে!");
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || "জব তৈরি করা যায়নি।", true);
+      e.currentTarget.disabled = false;
+    }
+  });
+
+  // Toggle / Approve / Reject Micro Job
+  root.querySelectorAll("[data-adm-job]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await updateDoc(doc(db, "micro_jobs", btn.dataset.admJob), {
+          status: btn.dataset.admJstat,
+          updatedAt: serverTimestamp()
+        });
+        showToast("জবের স্ট্যাটাস আপডেট হয়েছে!");
+      } catch (err) {
+        showToast(err?.message || "আপডেট ব্যর্থ।", true);
+      }
+    });
+  });
+
+  // Publish / Toggle / Delete Notice
+  root.querySelector("#adm-nt-publish-btn")?.addEventListener("click", async (e) => {
+    const title = root.querySelector("#adm-nt-title").value.trim();
+    const msg = root.querySelector("#adm-nt-msg").value.trim();
+    if (!title || !msg) return showToast("শিরোনাম ও মেসেজ লিখুন।", true);
+    e.currentTarget.disabled = true;
+    try {
+      await setDoc(doc(db, "notices", makeId("nt")), {
+        titleBn: title.slice(0, 150),
+        titleEn: title.slice(0, 150),
+        messageBn: msg.slice(0, 600),
+        messageEn: msg.slice(0, 600),
+        active: true,
+        priority: 10,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      showToast("নোটিশ প্রকাশিত হয়েছে!");
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || "ব্যর্থ।", true);
+      e.currentTarget.disabled = false;
+    }
+  });
+  root.querySelectorAll("[data-adm-nt-toggle]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const n = (state.notices || []).find((x) => x.id === btn.dataset.admNtToggle);
+      if (!n) return;
+      try {
+        await updateDoc(doc(db, "notices", n.id), { active: !n.active, updatedAt: serverTimestamp() });
+        showToast("নোটিশ আপডেট হয়েছে!");
+      } catch (err) { showToast(err?.message || "ব্যর্থ।", true); }
+    });
+  });
+  root.querySelectorAll("[data-adm-nt-del]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try { await deleteDoc(doc(db, "notices", btn.dataset.admNtDel)); showToast("নোটিশ মুছে ফেলা হয়েছে।"); }
+      catch (err) { showToast(err?.message || "ব্যর্থ।", true); }
+    });
+  });
+
+  // Create / Delete Admin Sponsored Ad
+  root.querySelector("#adm-ad-create-btn")?.addEventListener("click", async (e) => {
+    const title = root.querySelector("#adm-ad-title").value.trim();
+    const desc = root.querySelector("#adm-ad-desc").value.trim();
+    const url = safeUrl(root.querySelector("#adm-ad-url").value.trim());
+    const rc = parseInt(root.querySelector("#adm-ad-reward").value, 10);
+    const dur = Math.min(60, Math.max(5, parseInt(root.querySelector("#adm-ad-dur").value || "30", 10)));
+    const views = Math.max(1, parseInt(root.querySelector("#adm-ad-views").value || "200", 10));
+    if (!title || !desc) return showToast("শিরোনাম ও বিবরণ লিখুন।", true);
+    e.currentTarget.disabled = true;
+    try {
+      const data = {
+        creatorUid: state.user.uid,
+        creatorName: "Admin",
+        creatorRole: "ADMIN",
+        title: title.slice(0, 120),
+        description: desc.slice(0, 400),
+        rewardCoins: rc,
+        durationSeconds: dur,
+        targetViews: views,
+        completedViews: 0,
+        totalBudget: Math.ceil((rc * views) / 1000),
+        status: "ACTIVE",
+        sortOrder: 10,
+        active: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      if (url) data.actionUrl = url;
+      await setDoc(doc(db, "sponsored_ads", makeId("ad")), data);
+      showToast("নতুন অ্যাড প্রকাশিত হয়েছে!");
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || "ব্যর্থ।", true);
+      e.currentTarget.disabled = false;
+    }
+  });
+  root.querySelectorAll("[data-adm-ad-del]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try { await deleteDoc(doc(db, "sponsored_ads", btn.dataset.admAdDel)); showToast("অ্যাড মুছে ফেলা হয়েছে।"); }
+      catch (err) { showToast(err?.message || "ব্যর্থ।", true); }
+    });
+  });
+
+  // Users search / toggle / adjust balance
+  const uSearch = root.querySelector("#adm-user-search");
+  if (uSearch) {
+    uSearch.addEventListener("input", (e) => {
+      state.adminUserSearch = e.target.value;
+      const pos = e.target.selectionStart;
+      renderApp();
+      const next = document.getElementById("adm-user-search");
+      if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
+    });
+  }
+  root.querySelectorAll("[data-adm-utoggle]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const u = (state.adminUsers || []).find((x) => x.id === btn.dataset.admUtoggle);
+      if (!u) return;
+      try {
+        await updateDoc(doc(db, "users", u.id), {
+          status: u.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE",
+          updatedAt: serverTimestamp()
+        });
+        showToast("ইউজার স্ট্যাটাস আপডেট হয়েছে!");
+      } catch (err) { showToast(err?.message || "ব্যর্থ।", true); }
+    });
+  });
+  root.querySelectorAll("[data-adm-uadd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const u = (state.adminUsers || []).find((x) => x.id === btn.dataset.admUadd);
+      if (!u) return;
+      openModal(`
+        <div class="modal-header"><strong>ব্যালেন্স অ্যাড: ${ctx.escapeHtml(u.name)}</strong><button type="button" class="modal-close-btn" data-close-modal>✕</button></div>
+        <label class="form-label">যোগ করার পরিমাণ (৳)</label>
+        <input type="number" id="adm-bal-delta" class="plain-input" value="100" min="1" />
+        <button type="button" id="adm-bal-confirm" class="primary-btn">যোগ করুন</button>
+      `, (m) => {
+        m.querySelector("#adm-bal-confirm").addEventListener("click", async () => {
+          const add = parseInt(m.querySelector("#adm-bal-delta").value || "0", 10);
+          if (!Number.isInteger(add) || add < 1) return showToast("সঠিক পরিমাণ দিন।", true);
+          try {
+            await updateDoc(doc(db, "users", u.id), {
+              balance: Number(u.balance || 0) + add,
+              totalIncome: Number(u.totalIncome || 0) + add,
+              updatedAt: serverTimestamp()
+            });
+            closeModal();
+            showToast(`৳${add} যোগ করা হয়েছে!`);
+          } catch (err) { showToast(err?.message || "ব্যর্থ।", true); }
+        });
+      });
+    });
+  });
+}

@@ -1,0 +1,429 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID of the admin." },
+        "email": { "type": "string", "description": "Verified admin email." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global platform configuration including official bKash/Nagad payment number and limits.",
+      "type": "object",
+      "properties": {
+        "bkashNumber": { "type": "string", "description": "Official bKash payment number." },
+        "nagadNumber": { "type": "string", "description": "Official Nagad payment number." },
+        "minDeposit": { "type": "integer", "description": "Minimum deposit in BDT." },
+        "maxDeposit": { "type": "integer", "description": "Maximum deposit in BDT." },
+        "minWithdraw": { "type": "integer", "description": "Minimum withdrawal in BDT." },
+        "referralCommissionPercent": { "type": "integer", "description": "Commission percentage on verified referral activity." },
+        "appDownloadUrl": { "type": "string", "description": "Official app download / Uptodown store URL." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["bkashNumber", "nagadNumber", "minDeposit", "maxDeposit", "minWithdraw", "referralCommissionPercent", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Platform announcement or notice displayed on the user dashboard.",
+      "type": "object",
+      "properties": {
+        "titleBn": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "messageBn": { "type": "string" },
+        "messageEn": { "type": "string" },
+        "active": { "type": "boolean" },
+        "priority": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleBn", "titleEn", "messageBn", "messageEn", "active", "priority", "createdAt", "updatedAt"]
+    },
+    "EarningPackage": {
+      "title": "EarningPackage",
+      "description": "Task-based earning package where rewards are tied to verified tasks or sales activity.",
+      "type": "object",
+      "properties": {
+        "nameBn": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "descriptionBn": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "workDetailsBn": { "type": "string" },
+        "workDetailsEn": { "type": "string" },
+        "price": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "dailyTaskLimit": { "type": "integer" },
+        "rewardPerTask": { "type": "integer" },
+        "dailyCollectAmount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameBn", "nameEn", "descriptionBn", "descriptionEn", "workDetailsBn", "workDetailsEn", "price", "durationDays", "dailyTaskLimit", "rewardPerTask", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Public-safe lookup mapping a referral code to its owner UID and display name without exposing PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "code": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "code", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account profile, wallet counters, and security status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "phoneVerified": { "type": "boolean" },
+        "referralCode": { "type": "string" },
+        "referredByCode": { "type": "string" },
+        "referredByUid": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "balance": { "type": "integer" },
+        "balancePoisha": { "type": "integer" },
+        "totalIncome": { "type": "integer" },
+        "totalIncomePoisha": { "type": "integer" },
+        "totalDeposit": { "type": "integer" },
+        "totalWithdraw": { "type": "integer" },
+        "referralCount": { "type": "integer" },
+        "activePackagesCount": { "type": "integer" },
+        "lastPurchaseId": { "type": "string" },
+        "lastCollectId": { "type": "string" },
+        "adWatchDailyCount": { "type": "integer" },
+        "adWatchLastDate": { "type": "string" },
+        "lastAdWatchClaimId": { "type": "string" },
+        "lastJobPostId": { "type": "string" },
+        "lastJobEarnId": { "type": "string" },
+        "lastAdPostId": { "type": "string" },
+        "pinHash": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "email", "phone", "phoneVerified", "referralCode", "role", "status", "balance", "totalIncome", "totalDeposit", "totalWithdraw", "referralCount", "activePackagesCount", "createdAt", "updatedAt"]
+    },
+    "UserPackage": {
+      "title": "UserPackage",
+      "description": "Purchased package owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "packageId": { "type": "string" },
+        "packageNameBn": { "type": "string" },
+        "packageNameEn": { "type": "string" },
+        "price": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "dailyTaskLimit": { "type": "integer" },
+        "rewardPerTask": { "type": "integer" },
+        "dailyCollectAmount": { "type": "integer" },
+        "tasksCompleted": { "type": "integer" },
+        "collectedDays": { "type": "integer" },
+        "earnedAmount": { "type": "integer" },
+        "lastCollectedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED", "EXPIRED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "packageId", "packageNameBn", "packageNameEn", "price", "durationDays", "dailyTaskLimit", "rewardPerTask", "tasksCompleted", "earnedAmount", "status", "createdAt", "updatedAt"]
+    },
+    "TaskSubmission": {
+      "title": "TaskSubmission",
+      "description": "Verified work or sales activity proof submitted for an active package.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userPackageId": { "type": "string" },
+        "packageId": { "type": "string" },
+        "packageName": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "workProof": { "type": "string" },
+        "rewardAmount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "userPackageId", "packageId", "packageName", "taskTitle", "workProof", "rewardAmount", "status", "createdAt", "updatedAt"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "bKash or Nagad deposit request requiring admin verification before balance credit.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userPhone": { "type": "string" },
+        "method": { "type": "string", "enum": ["BKASH", "NAGAD"] },
+        "paymentNumber": { "type": "string" },
+        "senderNumber": { "type": "string" },
+        "amount": { "type": "integer" },
+        "transactionId": { "type": "string" },
+        "proofNote": { "type": "string" },
+        "proofImageBase64": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "userPhone", "method", "paymentNumber", "senderNumber", "amount", "transactionId", "proofNote", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "bKash or Nagad withdrawal request reviewed and completed by admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "method": { "type": "string", "enum": ["BKASH", "NAGAD"] },
+        "accountNumber": { "type": "string" },
+        "amount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "method", "accountNumber", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Referral registration and verified commission tracking.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string" },
+        "referrerCode": { "type": "string" },
+        "referredUid": { "type": "string" },
+        "referredName": { "type": "string" },
+        "commissionAmount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "VERIFIED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referrerCode", "referredUid", "referredName", "commissionAmount", "status", "createdAt", "updatedAt"]
+    },
+    "TransactionEntry": {
+      "title": "TransactionEntry",
+      "description": "Unified transaction history entry across deposits, withdrawals, packages, earnings, and referrals.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["DEPOSIT", "WITHDRAW", "PACKAGE", "EARNING", "REFERRAL"] },
+        "amount": { "type": "integer" },
+        "amountPoisha": { "type": "integer" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "method": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "COMPLETED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "title", "description", "method", "referenceId", "status", "createdAt", "updatedAt"]
+    },
+    "UserMessage": {
+      "title": "UserMessage",
+      "description": "Direct administrative message sent to an individual user account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "senderAdminUid": { "type": "string" },
+        "senderEmail": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "senderAdminUid", "senderEmail", "title", "body", "read", "createdAt", "updatedAt"]
+    },
+    "SponsoredAd": {
+      "title": "SponsoredAd",
+      "description": "Admin or user-funded sponsored ad queued for users to watch once per ad and auto-removed once target views complete.",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorRole": { "type": "string", "enum": ["ADMIN", "USER"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "rewardCoins": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "actionUrl": { "type": "string" },
+        "targetViews": { "type": "integer" },
+        "completedViews": { "type": "integer" },
+        "totalBudget": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED", "COMPLETED"] },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "rewardCoins", "durationSeconds", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "AdWatchClaim": {
+      "title": "AdWatchClaim",
+      "description": "Per-user per-ad claim record preventing repeated unlimited claims for the same ad.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "adId": { "type": "string" },
+        "adTitle": { "type": "string" },
+        "rewardCoins": { "type": "integer" },
+        "watchDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "adId", "adTitle", "rewardCoins", "watchDate", "createdAt"]
+    },
+    "HomeBanner": {
+      "title": "HomeBanner",
+      "description": "Admin-managed top thumbnail banner displayed at the top of the user home page.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "actionUrl": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "MicroJob": {
+      "title": "MicroJob",
+      "description": "User-funded or admin-published micro-job campaign (Facebook, TikTok, YouTube, Sign Up, etc.).",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorRole": { "type": "string", "enum": ["ADMIN", "USER"] },
+        "category": { "type": "string", "enum": ["FACEBOOK", "TIKTOK", "YOUTUBE", "SIGNUP", "TELEGRAM", "WHATSAPP", "OTHER"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "actionUrl": { "type": "string" },
+        "rewardPerSpot": { "type": "integer" },
+        "totalSpots": { "type": "integer" },
+        "completedSpots": { "type": "integer" },
+        "totalBudget": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "PAUSED", "COMPLETED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "proofSteps": { "type": "array", "items": { "type": "string" } },
+        "sampleImageBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorUid", "creatorName", "creatorRole", "category", "title", "description", "rewardPerSpot", "totalSpots", "completedSpots", "totalBudget", "status", "createdAt", "updatedAt"]
+    },
+    "MicroJobSubmission": {
+      "title": "MicroJobSubmission",
+      "description": "Worker proof submission for a micro-job reviewed and paid out by admin.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "jobCreatorUid": { "type": "string" },
+        "category": { "type": "string", "enum": ["FACEBOOK", "TIKTOK", "YOUTUBE", "SIGNUP", "TELEGRAM", "WHATSAPP", "OTHER"] },
+        "workerUid": { "type": "string" },
+        "workerName": { "type": "string" },
+        "workProof": { "type": "string" },
+        "proofImageBase64": { "type": "string" },
+        "proofImagesBase64": { "type": "array", "items": { "type": "string" } },
+        "rewardAmount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "jobTitle", "category", "workerUid", "workerName", "workProof", "rewardAmount", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role documents."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global platform configuration."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Platform notices."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/EarningPackage" },
+      "description": "Official earning packages."
+    },
+    "/referral_codes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCode" },
+      "description": "Public-safe referral code lookup."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account profiles and wallet balances."
+    },
+    "/user_packages/{purchaseId}": {
+      "schema": { "$ref": "#/entities/UserPackage" },
+      "description": "Purchased user packages."
+    },
+    "/task_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/TaskSubmission" },
+      "description": "User task/work submissions."
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/DepositRequest" },
+      "description": "User deposit requests."
+    },
+    "/withdrawals/{withdrawId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "User withdrawal requests."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "User referral records."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/TransactionEntry" },
+      "description": "Unified transaction history."
+    },
+    "/user_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/UserMessage" },
+      "description": "Direct admin messages addressed to individual user accounts."
+    },
+    "/sponsored_ads/{adId}": {
+      "schema": { "$ref": "#/entities/SponsoredAd" },
+      "description": "Admin-managed sponsored ad queue items."
+    },
+    "/ad_watch_claims/{claimId}": {
+      "schema": { "$ref": "#/entities/AdWatchClaim" },
+      "description": "One-time claim ledger binding each user and sponsored ad."
+    },
+    "/home_banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/HomeBanner" },
+      "description": "Admin-managed home page top thumbnail banners."
+    },
+    "/micro_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/MicroJob" },
+      "description": "Micro-job tasks published by admin or posted by users using deposited balance."
+    },
+    "/micro_job_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/MicroJobSubmission" },
+      "description": "Worker proof submissions for micro-jobs."
+    }
+  }
+}
