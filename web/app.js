@@ -64,12 +64,12 @@ const JOB_ICONS = {
 };
 
 const OPERATORS = [
-  { id: "RECHARGE_GP", label: "Grameenphone", img: "assets/op_gp.jpg" },
-  { id: "RECHARGE_BL", label: "Banglalink", img: "assets/op_bl.jpg" },
-  { id: "RECHARGE_ROBI", label: "Robi", img: "assets/op_robi.jpg" },
-  { id: "RECHARGE_CIRKLE", label: "Skitto", img: "assets/op_cirkle.jpg" },
-  { id: "RECHARGE_AIRTEL", label: "Airtel", img: "assets/op_airtel.jpg" },
-  { id: "RECHARGE_TELETALK", label: "Teletalk", img: "assets/op_teletalk.jpg" }
+  { id: "RECHARGE_GP", label: "Grameenphone", labelBn: "গ্রামীণফোন", img: "assets/op_gp.jpg" },
+  { id: "RECHARGE_BL", label: "Banglalink", labelBn: "বাংলালিংক", img: "assets/op_bl.jpg" },
+  { id: "RECHARGE_ROBI", label: "Robi", labelBn: "রবি", img: "assets/op_robi.jpg" },
+  { id: "RECHARGE_CIRKLE", label: "Cirkle", labelBn: "সার্কেল", img: "assets/op_cirkle.jpg" },
+  { id: "RECHARGE_AIRTEL", label: "Airtel", labelBn: "এয়ারটেল", img: "assets/op_airtel.jpg" },
+  { id: "RECHARGE_TELETALK", label: "Teletalk", labelBn: "টেলিটক", img: "assets/op_teletalk.jpg" }
 ];
 
 const AD_REWARD_OPTIONS = [
@@ -160,8 +160,19 @@ const state = {
   depositMethod: "BKASH",
   withdrawMethod: "BKASH",
   rechargeOp: "RECHARGE_GP",
+  rechargeAmount: "20",
+  rechargePhone: "",
+  depAmountDraft: "",
+  depSenderDraft: "",
+  depTrxDraft: "",
+  wdAmountDraft: "",
+  wdPinDraft: "",
+  rcPinDraft: "",
+  showWdPin: false,
+  showRcPin: false,
   depositProofBase64: null,
   captchaCode: "",
+  captchaGlyphs: [],
   pendingReferralCode: "",
   isAdmin: false,
   adminTab: "updates",
@@ -283,8 +294,9 @@ function safeUrl(u) {
 
 function safeDataImage(src) {
   const s = String(src || "").trim();
-  if (s.startsWith("data:image/jpeg;base64,") || s.startsWith("data:image/png;base64,")) return s;
-  if (/^[A-Za-z0-9+/=]+$/.test(s) && s.length > 40) return "data:image/jpeg;base64," + s;
+  if (s.startsWith("data:image/jpeg;base64,") || s.startsWith("data:image/png;base64,") || s.startsWith("data:image/webp;base64,")) return s;
+  const compact = s.replace(/\s+/g, "");
+  if (/^[A-Za-z0-9+/=]+$/.test(compact) && compact.length > 40) return "data:image/jpeg;base64," + compact;
   return "";
 }
 
@@ -367,13 +379,18 @@ function mapAuthError(err) {
 }
 
 function generateCaptcha() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let out = "";
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const glyphs = [];
   for (let i = 0; i < 6; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
+    glyphs.push({
+      ch: chars[Math.floor(Math.random() * chars.length)],
+      angle: Math.random() * 20 - 10,
+      yOff: Math.random() * 0.14 - 0.07
+    });
   }
-  state.captchaCode = out;
-  return out;
+  state.captchaGlyphs = glyphs;
+  state.captchaCode = glyphs.map((g) => g.ch).join("");
+  return state.captchaCode;
 }
 
 function compressImageToBase64(file, maxBase64Len = 85000) {
@@ -1139,6 +1156,15 @@ function renderApp() {
 
   container.innerHTML = html;
   bindAppEvents(container);
+  if (state.activeTab === "home" && !state.subView) {
+    startBannerAutoSlide();
+  } else if (bannerSlideTimer) {
+    clearInterval(bannerSlideTimer);
+    bannerSlideTimer = null;
+  }
+  syncDhakaClock();
+  const cCanvas = container.querySelector("#captcha-draw-canvas");
+  if (cCanvas) drawCaptchaCanvas(cCanvas);
 }
 
 function txRowHtml(tx) {
@@ -1163,6 +1189,252 @@ function txRowHtml(tx) {
   `;
 }
 
+// ---------- Live Carousel, Clock, E-Wallet, Success Dialog & Captcha Canvas Helpers ----------
+let bannerSlideTimer = null;
+let dhakaClockTimer = null;
+
+function getActiveBanners(tgUrl) {
+  const mapped = (state.homeBanners || []).map((b) => {
+    const b64 = b.imageBase64 ? safeDataImage(b.imageBase64) : "";
+    const dataImg = b.imageData ? safeDataImage(b.imageData) : "";
+    const imgUrl = b.imageUrl ? safeUrl(b.imageUrl) : "";
+    const src = b64 || dataImg || imgUrl || "";
+    return {
+      id: b.id || makeId("ban"),
+      title: String(b.title || "").trim(),
+      src,
+      href: safeUrl(b.actionUrl || b.linkUrl || tgUrl)
+    };
+  }).filter((b) => Boolean(b.src));
+  if (mapped.length) return mapped;
+  return [{ id: "default_hero", title: "", src: "assets/hero-banner.jpg", href: tgUrl }];
+}
+
+function syncBannerCarouselDom() {
+  const track = document.querySelector(".apk-banner-track");
+  if (!track) return;
+  const slides = track.querySelectorAll(".apk-banner-slide").length;
+  if (slides <= 1) return;
+  const idx = ((state.bannerIdx % slides) + slides) % slides;
+  state.bannerIdx = idx;
+  track.style.transform = `translateX(-${idx * 100}%)`;
+  document.querySelectorAll(".apk-banner-dot").forEach((dot, i) => {
+    dot.classList.toggle("active", i === idx);
+  });
+}
+
+function startBannerAutoSlide() {
+  if (bannerSlideTimer) {
+    clearInterval(bannerSlideTimer);
+    bannerSlideTimer = null;
+  }
+  const track = document.querySelector(".apk-banner-track");
+  if (!track) return;
+  const slides = track.querySelectorAll(".apk-banner-slide").length;
+  if (slides <= 1) return;
+  bannerSlideTimer = setInterval(() => {
+    if (state.activeTab !== "home" || state.subView) return;
+    const t = document.querySelector(".apk-banner-track");
+    if (!t) return;
+    const n = t.querySelectorAll(".apk-banner-slide").length;
+    if (n <= 1) return;
+    state.bannerIdx = (state.bannerIdx + 1) % n;
+    syncBannerCarouselDom();
+  }, 4000);
+}
+
+function currentDhakaClockStr() {
+  try {
+    return new Date().toLocaleTimeString("en-US", {
+      timeZone: "Asia/Dhaka",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    });
+  } catch {
+    return new Date().toLocaleTimeString("en-US", { hour12: true });
+  }
+}
+
+function syncDhakaClock() {
+  if (dhakaClockTimer) {
+    clearInterval(dhakaClockTimer);
+    dhakaClockTimer = null;
+  }
+  const el = document.getElementById("wallet-live-clock");
+  if (!el) return;
+  el.textContent = currentDhakaClockStr();
+  dhakaClockTimer = setInterval(() => {
+    const target = document.getElementById("wallet-live-clock");
+    if (!target) {
+      clearInterval(dhakaClockTimer);
+      dhakaClockTimer = null;
+      return;
+    }
+    target.textContent = currentDhakaClockStr();
+  }, 1000);
+}
+
+function getLinkedEwallet(method) {
+  if (!state.user) return "";
+  try {
+    return (localStorage.getItem(`nxm_ewallet_${state.user.uid}_${method}`) || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+function setLinkedEwallet(method, num) {
+  if (!state.user) return;
+  try {
+    localStorage.setItem(`nxm_ewallet_${state.user.uid}_${method}`, String(num || "").trim());
+  } catch {}
+}
+
+function showAddEwalletModal(method) {
+  const isBn = state.lang !== "en";
+  const mLabel = method === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
+  const current = getLinkedEwallet(method) || state.profile?.phone || "";
+  openModal(`
+    <div class="modal-header">
+      <h3 style="font-size:1.06rem;font-weight:900;">${isBn ? `ই-ওয়ালেট যোগ করুন (${mLabel})` : `Link E-Wallet (${mLabel})`}</h3>
+      <button type="button" class="modal-close-btn" data-close-modal>✕</button>
+    </div>
+    <p style="font-size:0.84rem;color:#64748B;margin:0 0 10px;">${isBn ? `আপনার ${mLabel} অ্যাকাউন্ট নম্বর লিখুন` : `Enter your ${mLabel} account number`}</p>
+    <input type="tel" id="ewallet-modal-input" class="plain-input" value="${escapeHtml(current)}" placeholder="01XXXXXXXXX" maxlength="15" />
+    <div class="btn-row" style="margin-top:12px;">
+      <button type="button" class="btn-outline" data-close-modal style="flex:1;">${isBn ? "বাতিল" : "Cancel"}</button>
+      <button type="button" id="ewallet-modal-save" class="apk-emerald-pill-btn" style="flex:1.4;min-height:46px;">${isBn ? "সেভ করুন" : "Save"}</button>
+    </div>
+  `, (root) => {
+    root.querySelector("#ewallet-modal-save")?.addEventListener("click", () => {
+      const cleaned = (root.querySelector("#ewallet-modal-input")?.value || "").replace(/\D/g, "").slice(0, 15);
+      if (cleaned.length < 6) {
+        showToast(isBn ? "সঠিক মোবাইল নম্বর দিন।" : "Enter a valid mobile number.", true);
+        return;
+      }
+      setLinkedEwallet(method, cleaned);
+      closeModal();
+      showToast(`${mLabel}: ${cleaned}`);
+      renderApp();
+    });
+  });
+}
+
+function showActionSuccessModal(title, subtitle, amountLabel) {
+  const isBn = state.lang !== "en";
+  openModal(`
+    <div class="apk-success-modal">
+      <div class="apk-success-circle">✓</div>
+      <h3 style="font-size:1.2rem;font-weight:900;color:#0F172A;margin:0 0 6px;">${escapeHtml(title)}</h3>
+      <p style="font-size:0.88rem;color:#475569;margin:0;line-height:1.45;">${escapeHtml(subtitle)}</p>
+      ${amountLabel ? `<div class="apk-success-amt-pill">${escapeHtml(amountLabel)}</div>` : ""}
+      <button type="button" class="apk-emerald-pill-btn" data-close-modal style="width:100%;margin-top:6px;">${isBn ? "ঠিক আছে" : "OK"}</button>
+    </div>
+  `);
+}
+
+function showRechargeHistoryModal() {
+  const isBn = state.lang !== "en";
+  const orders = state.withdrawals.filter((w) => String(w.method || "").startsWith("RECHARGE_")).slice(0, 15);
+  openModal(`
+    <div class="modal-header">
+      <h3 style="font-size:1.05rem;font-weight:900;">${isBn ? "মোবাইল রিচার্জ • অর্ডার হিস্টোরি" : "Mobile Recharge • Order History"}</h3>
+      <button type="button" class="modal-close-btn" data-close-modal>✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;">
+      ${orders.length ? orders.map((order) => {
+        const op = OPERATORS.find((o) => o.id === order.method);
+        const opName = op ? (isBn ? op.labelBn : op.label) : String(order.method).replace("RECHARGE_", "");
+        const done = ["APPROVED", "COMPLETED", "VERIFIED"].includes(String(order.status || "").toUpperCase());
+        return `
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <strong style="font-size:0.86rem;color:#0F172A;">${escapeHtml(opName)} • ${escapeHtml(order.accountNumber)}</strong>
+              <div style="font-size:0.72rem;color:#64748B;">${escapeHtml(formatTimestamp(order.createdAt))}</div>
+              ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">✓ ${isBn ? "রিচার্জ সফল হয়েছে" : "Recharge successful"}</div>` : ""}
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <strong style="color:#E11D48;font-size:0.9rem;">৳${Number(order.amount || 0)}</strong>
+              <div style="margin-top:3px;">${statusPillHtml(order.status)}</div>
+            </div>
+          </div>`;
+      }).join("") : `<div class="empty-state">${isBn ? "এখনো কোনো রিচার্জ অর্ডার নেই।" : "No recharge orders yet."}</div>`}
+    </div>
+    <button type="button" class="btn-outline" data-close-modal style="width:100%;margin-top:12px;">${isBn ? "বন্ধ করুন" : "Close"}</button>
+  `);
+}
+
+function drawCaptchaCanvas(canvas) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const w = 320;
+  const h = 112;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  ctx.fillStyle = "#161D2A";
+  ctx.fillRect(0, 0, w, h);
+
+  // Diagonal isometric grid
+  ctx.strokeStyle = "#283448";
+  ctx.lineWidth = 1.2;
+  const stepX = w / 6;
+  const stepY = h / 3;
+  for (let x = -stepX; x <= w + stepX; x += stepX) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x - stepX * 0.6, h);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - stepX * 0.6, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = stepY; y < h; y += stepY) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Subtle noise line
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.08, h * 0.72);
+  ctx.lineTo(w * 0.92, h * 0.28);
+  ctx.stroke();
+
+  const glyphs = state.captchaGlyphs.length
+    ? state.captchaGlyphs
+    : String(state.captchaCode || "").split("").map((ch) => ({ ch, angle: 0, yOff: 0 }));
+  const count = glyphs.length || 1;
+  const margin = w * 0.14;
+  const slotW = (w - margin * 2) / Math.max(1, count - 1);
+  const baseY = h * 0.66;
+
+  ctx.font = `italic 900 ${Math.round(h * 0.44)}px system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = "center";
+  glyphs.forEach((g, idx) => {
+    const cx = margin + idx * slotW;
+    const cy = baseY + (g.yOff || 0) * h;
+    ctx.save();
+    ctx.translate(cx, cy - h * 0.14);
+    ctx.rotate(((g.angle || 0) * Math.PI) / 180);
+    ctx.transform(1, 0, -0.22, 1, 0, 0);
+    ctx.fillStyle = "#EC4899";
+    ctx.fillText(g.ch, 3.5, h * 0.14 + 3.5);
+    ctx.fillStyle = "#FACC15";
+    ctx.fillText(g.ch, 0, h * 0.14);
+    ctx.restore();
+  });
+}
+
 // ---------- HOME DASHBOARD (EXACT APK SCREENSHOTS 2 & 3) ----------
 function renderHomeView() {
   const isBn = state.lang !== "en";
@@ -1179,18 +1451,20 @@ function renderHomeView() {
   const remAds = activeAds.filter((a) => !watchedSet.has(a.id)).length;
   const nextAdRewardCoins = activeAds.find((a) => !watchedSet.has(a.id))?.rewardCoins || 200;
   const solvedToday = p.captchaLastDate === todayDateStr() ? Number(p.captchaDailyCount || 0) : 0;
-  const banners = state.homeBanners.length
-    ? state.homeBanners
-    : [{ id: "default", imageData: "assets/hero-banner.jpg", linkUrl: tgUrl }];
-  const bIdx = state.bannerIdx % banners.length;
-  const activeBanner = banners[bIdx];
-  const bannerSrc = activeBanner.imageData?.startsWith("data:") ? safeDataImage(activeBanner.imageData) : (activeBanner.imageUrl || activeBanner.imageData || "assets/hero-banner.jpg");
+  const banners = getActiveBanners(tgUrl);
+  const bIdx = ((state.bannerIdx % banners.length) + banners.length) % banners.length;
 
   return `
     <div>
-      <a href="${escapeHtml(safeUrl(activeBanner.linkUrl || tgUrl))}" target="_blank" rel="noopener" class="apk-banner-card" style="display:block;">
-        <img src="${escapeHtml(bannerSrc)}" alt="nice X money Banner" class="apk-banner-img" />
-      </a>
+      <div class="apk-banner-viewport" id="apk-banner-viewport">
+        <div class="apk-banner-track" style="transform:translateX(-${bIdx * 100}%);">
+          ${banners.map((bn, idx) => `
+            <a href="${escapeHtml(bn.href || tgUrl)}" target="_blank" rel="noopener" class="apk-banner-slide" aria-label="${escapeHtml(bn.title || `Banner ${idx + 1}`)}">
+              <img src="${escapeHtml(bn.src)}" alt="${escapeHtml(bn.title || "nice X money Banner")}" class="apk-banner-img" />
+              ${bn.title ? `<div class="apk-banner-title-overlay">${escapeHtml(bn.title)}</div>` : ""}
+            </a>`).join("")}
+        </div>
+      </div>
       ${banners.length > 1 ? `
         <div class="apk-banner-dots">
           ${banners.map((_, i) => `<button type="button" class="apk-banner-dot ${i === bIdx ? "active" : ""}" data-banner-idx="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}
@@ -1845,171 +2119,411 @@ function renderAdHistoryView() {
   `;
 }
 
-// ---------- CAPTCHA TYPING (Coins stay strictly here!) ----------
+// ---------- CAPTCHA TYPING (Matches Screenshot 7) ----------
 function renderCaptchaView() {
+  const isBn = state.lang !== "en";
   const p = state.profile;
   const coins = Number(p.typingCoins || 0);
   const today = todayDateStr();
   const canBonus = (p.captchaLastBonusDate || "") < today;
-  const canConvertBdt = Math.floor(coins / 1000);
-  if (!state.captchaCode) generateCaptcha();
+  const solvedToday = p.captchaLastDate === today ? Number(p.captchaDailyCount || 0) : 0;
+  if (!state.captchaCode || !state.captchaGlyphs.length) generateCaptcha();
 
   return `
-    <div class="subview-header">
-      <button type="button" class="back-btn" data-nav-tab="home">← হোম</button>
-      <strong>ক্যাপচা টাইপিং</strong>
+    <div class="apk-captcha-top-row">
+      <button type="button" class="apk-back-pill glass" data-nav-tab="home">← ${isBn ? "হোম" : "Home"}</button>
+      <span class="apk-captcha-top-title">${isBn ? "ক্যাপচা টাইপিং" : "Captcha Typing"}</span>
     </div>
 
-    <div class="section-card" style="text-align:center;">
-      <div class="spots-text">মোট ক্যাপচা কয়েন</div>
-      <div style="font-size:2rem;font-weight:800;color:var(--purple);">${coins} কয়েন</div>
-      <div class="spots-text">১০০০ কয়েন = ৳১.০০</div>
-      <div class="btn-row" style="justify-content:center;">
-        <button type="button" class="btn-blue" id="captcha-bonus-btn" ${canBonus ? "" : "disabled"}>
-          ${canBonus ? "🎁 ডেইলি বোনাস (+২০০)" : "✅ আজকের বোনাস নেওয়া হয়েছে"}
-        </button>
-        <button type="button" class="btn-green-pill" id="captcha-convert-btn" ${canConvertBdt >= 1 ? "" : "disabled"}>
-          💱 কনভার্ট (${canConvertBdt >= 1 ? `৳${canConvertBdt}` : "৳০"})
-        </button>
+    <div class="apk-gold-banner">
+      <div>
+        <div class="apk-gold-label">${isBn ? "মোট টাইপিং কয়েন" : "TOTAL TYPING COINS"}</div>
+        <div class="apk-gold-coins">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.7-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" stroke="#F59E0B" stroke-width="1.8" fill="none"/></svg>
+          <span>${coins.toLocaleString("en-US")}</span>
+        </div>
       </div>
+      <button type="button" class="apk-convert-green-btn" id="captcha-convert-btn">
+        ⇄ ${isBn ? "কনভার্ট (১০০০=৳১)" : "Convert (1000=৳1)"}
+      </button>
     </div>
 
-    <div class="section-card">
-      <div class="spots-text">নিচের ক্যাপচাটি হুবহু লিখুন (+১০০ কয়েন):</div>
-      <div class="captcha-box">${escapeHtml(state.captchaCode)}</div>
-      <input type="text" id="captcha-input" class="plain-input" placeholder="ক্যাপচা কোড লিখুন..." autocomplete="off" />
-      <div class="btn-row">
-        <button type="button" class="primary-btn" id="captcha-submit-btn" style="flex:1;margin-top:0;">যাচাই করুন</button>
-        <button type="button" class="btn-outline" id="captcha-refresh-btn">🔄 নতুন</button>
+    <div class="apk-captcha-card">
+      <div class="apk-captcha-title">
+        <span>⌨</span>
+        <span>${isBn ? "ক্যাপচা লিখে আয়" : "Type & Earn"}</span>
+      </div>
+      <p class="apk-captcha-sub">${isBn ? "নিচের বক্সে দেখানো অক্ষরগুলো হুবহু টাইপ করুন এবং সাবমিট করে ১০০ কয়েন জিতে নিন!" : "Type the exact captcha shown below and submit to earn 100 coins!"}</p>
+
+      <div class="apk-captcha-box">
+        <canvas id="captcha-draw-canvas" class="apk-captcha-canvas"></canvas>
+        <button type="button" class="apk-captcha-refresh" id="captcha-refresh-btn" aria-label="Refresh captcha">↻</button>
+      </div>
+
+      <input type="text" id="captcha-input" class="apk-captcha-input" placeholder="${isBn ? "ক্যাপচা টাইপ করুন" : "Enter captcha"}" maxlength="8" autocomplete="off" />
+
+      <div class="apk-captcha-pill">
+        <span>📊</span>
+        <span>${isBn ? `আজকের সম্পন্ন: ${solvedToday} • আনলিমিটেড` : `Done today: ${solvedToday} • Unlimited`}</span>
+      </div>
+
+      <div class="apk-captcha-btn-row">
+        <button type="button" class="apk-captcha-submit-btn" id="captcha-submit-btn">
+          <span>➤</span>
+          <span>${isBn ? "সাবমিট ও<br/>১০০ কয়েন নিন" : "Submit &<br/>Get 100 Coins"}</span>
+        </button>
+        <button type="button" class="apk-captcha-bonus-btn" id="captcha-bonus-btn" ${canBonus ? "" : "disabled"}>
+          <span>🎁</span>
+          <span>${canBonus ? (isBn ? "দৈনিক<br/>বোনাস" : "Daily<br/>Bonus") : (isBn ? "নেওয়া<br/>হয়েছে" : "Claimed")}</span>
+        </button>
       </div>
     </div>
   `;
 }
 
-// ---------- DEPOSIT / WITHDRAW / RECHARGE ----------
-function renderDepositView() {
-  const m = state.depositMethod;
-  const num = m === "BKASH" ? state.appConfig.bkashNumber : state.appConfig.nagadNumber;
+// ---------- DEPOSIT / WITHDRAW / RECHARGE (EXACT APK SCREENSHOTS 1–6) ----------
+function walletMethodSelectorHtml(selectedMethod, dataAttr) {
   return `
-    <div class="subview-header">
-      <button type="button" class="back-btn" data-nav-tab="home">← হোম</button>
-      <strong>ডিপোজিট করুন</strong>
+    <div class="apk-method-row">
+      <button type="button" class="apk-method-tile ${selectedMethod === "BKASH" ? "selected" : ""}" ${dataAttr}="BKASH" aria-label="bKash">
+        <img src="assets/bkash.jpg" alt="bKash" />
+        ${selectedMethod === "BKASH" ? `<span class="apk-method-check">✓</span>` : `<span class="apk-method-bar bkash"></span>`}
+      </button>
+      <button type="button" class="apk-method-tile ${selectedMethod === "NAGAD" ? "selected" : ""}" ${dataAttr}="NAGAD" aria-label="Nagad">
+        <img src="assets/nagad.jpg" alt="Nagad" />
+        ${selectedMethod === "NAGAD" ? `<span class="apk-method-check">✓</span>` : `<span class="apk-method-bar nagad"></span>`}
+      </button>
     </div>
-    <div class="section-card">
-      <div class="logo-grid" style="grid-template-columns:1fr 1fr;">
-        <button type="button" class="logo-choice ${m === "BKASH" ? "active" : ""}" data-dep-method="BKASH">
-          <img src="assets/bkash.jpg" alt="bKash" /><span>bKash</span>
-        </button>
-        <button type="button" class="logo-choice ${m === "NAGAD" ? "active" : ""}" data-dep-method="NAGAD">
-          <img src="assets/nagad.jpg" alt="Nagad" /><span>Nagad</span>
-        </button>
-      </div>
-      <div class="copy-box">
-        <span>Send Money: ${escapeHtml(num)}</span>
-        <button type="button" class="btn-sm btn-outline" id="copy-dep-num-btn">কপি</button>
-      </div>
-      <label class="form-label">পরিমাণ (ন্যূনতম ৳${Number(state.appConfig.minDeposit || 100)})</label>
-      <input type="number" id="dep-amount" class="plain-input" placeholder="যেমন: 500" />
-      <label class="form-label">যে নম্বর থেকে পাঠিয়েছেন</label>
-      <input type="tel" id="dep-sender" class="plain-input" placeholder="01XXXXXXXXX" />
-      <label class="form-label">Transaction ID (TrxID)</label>
-      <input type="text" id="dep-trx" class="plain-input" placeholder="যেমন: 9X7AB123CD" />
-      <label class="form-label">পেমেন্ট স্ক্রিনশট (ঐচ্ছিক)</label>
-      <input type="file" id="dep-proof-file" accept="image/*" class="proof-file-input" />
-      <button type="button" id="dep-submit-btn" class="primary-btn">ডিপোজিট রিকোয়েস্ট পাঠান</button>
-    </div>
-    <div class="section-row-head"><h2>আমার ডিপোজিট</h2></div>
-    ${state.deposits.length ? state.deposits.map((d) => `
-      <div class="tx-card">
-        <div>
-          <div class="tx-title">${escapeHtml(d.method)} ডিপোজিট</div>
-          <div class="tx-desc">TrxID: ${escapeHtml(d.transactionId)} • ${escapeHtml(d.senderNumber)}</div>
-        </div>
-        <div class="tx-status-col">
-          <div class="tx-amount credit">৳${Number(d.amount || 0)}</div>
-          ${statusPillHtml(d.status)}
+  `;
+}
+
+function renderDepositView() {
+  const isBn = state.lang !== "en";
+  const m = state.depositMethod;
+  const num = m === "BKASH" ? (state.appConfig.bkashNumber || "") : (state.appConfig.nagadNumber || "");
+  const minDep = Number(state.appConfig.minDeposit || 500);
+  const maxDep = Number(state.appConfig.maxDeposit || 100000);
+  const balInt = Math.max(0, Math.floor(Number(state.profile.balance || 0)));
+  const senderVal = state.depSenderDraft !== "" ? state.depSenderDraft : (state.profile.phone || "");
+  const amountHint = isBn
+    ? `${minDep.toLocaleString("en-US")} থেকে ${maxDep.toLocaleString("en-US")} পর্যন্ত`
+    : `${minDep.toLocaleString("en-US")} to ${maxDep.toLocaleString("en-US")}`;
+
+  return `
+    <div class="apk-wallet-sheet">
+      <div class="apk-wallet-arch"></div>
+      <div class="apk-wallet-nav-row">
+        <button type="button" class="apk-back-pill" data-nav-tab="home">← ${isBn ? "হোম" : "Home"}</button>
+        <div class="apk-wallet-seg">
+          <button type="button" class="apk-wallet-seg-btn active" data-open-sub="deposit">${isBn ? "রিচার্জ" : "Deposit"}</button>
+          <button type="button" class="apk-wallet-seg-btn" data-open-sub="withdraw">${isBn ? "উত্তোলন" : "Withdraw"}</button>
         </div>
       </div>
-    `).join("") : `<div class="empty-state">কোনো ডিপোজিট হিস্টোরি নেই।</div>`}
+
+      <div class="apk-center-head">
+        <h2>${isBn ? "ডিপোজিট মেথড" : "Deposit Method"}</h2>
+        <p>${isBn ? "আপনার ওয়ালেট নির্বাচন করুন" : "Select your wallet"}</p>
+      </div>
+
+      ${walletMethodSelectorHtml(m, "data-dep-method")}
+
+      <div class="apk-emerald-hero">
+        <div class="apk-emerald-hero-label">${isBn ? "প্রধান ওয়ালেট ব্যালেন্স" : "Main Wallet Balance"}</div>
+        <div class="apk-emerald-hero-amt">৳ ${balInt.toLocaleString("en-US")}.00</div>
+        <div class="apk-emerald-hero-sub">${isBn ? "ডিপোজিটের সময়: ২৪ ঘণ্টা • তাৎক্ষণিক জমা যাচাই" : "Deposit Hours: 24/7 • Verified Send Money"}</div>
+        <div class="apk-emerald-hero-clock">${isBn ? "লাইভ সময়:" : "Live Time:"} <strong id="wallet-live-clock">${currentDhakaClockStr()}</strong></div>
+      </div>
+
+      <div class="apk-sub-head">${isBn ? "অফিসিয়াল পেমেন্ট নম্বর" : "Official Payment Number"}</div>
+
+      <div class="apk-white-card center">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+          <span class="apk-mini-logo-badge"><img src="assets/${m === "BKASH" ? "bkash.jpg" : "nagad.jpg"}" alt="${m}" /></span>
+          <span class="apk-pay-num-text ${m === "BKASH" ? "bkash" : "nagad"}">${escapeHtml(num || (isBn ? "নম্বর সেট করা হয়নি" : "Not set"))}</span>
+        </div>
+        <div style="font-size:0.82rem;color:#64748B;margin-top:-4px;">${isBn ? "অফিসিয়াল নম্বরে সেন্ড মানি করে নিচে তথ্য দিন" : "Send money to the official number & submit below"}</div>
+        <button type="button" class="apk-emerald-pill-btn" id="copy-dep-num-btn">
+          <span class="apk-emerald-pill-circle">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>
+          </span>
+          <span>${isBn ? "নম্বর কপি করুন" : "Copy Number"}</span>
+        </button>
+      </div>
+
+      <div class="apk-white-card">
+        <div class="apk-sky-field">
+          <span class="apk-sky-icon-box">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+          </span>
+          <input type="number" id="dep-amount" class="apk-sky-input" inputmode="numeric" value="${escapeHtml(state.depAmountDraft)}" placeholder="${escapeHtml(amountHint)}" />
+        </div>
+        <div class="apk-sky-field">
+          <span class="apk-sky-icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-5 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+          </span>
+          <input type="tel" id="dep-sender" class="apk-sky-input" value="${escapeHtml(senderVal)}" placeholder="${isBn ? "প্রেরক নম্বর (01XXXXXXXXX)" : "Sender Number (01XXXXXXXXX)"}" maxlength="15" />
+        </div>
+        <div class="apk-sky-field">
+          <span class="apk-sky-icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5zM19 19.09H5V4.91h14v14.18zM6 15h12v2H6zm0-4h12v2H6zm0-4h12v2H6z"/></svg>
+          </span>
+          <input type="text" id="dep-trx" class="apk-sky-input" value="${escapeHtml(state.depTrxDraft)}" placeholder="${isBn ? "ট্রানজেকশন আইডি (TrxID)" : "Transaction ID (TrxID)"}" maxlength="40" />
+        </div>
+
+        <label class="apk-attach-btn ${state.depositProofBase64 ? "attached" : ""}" for="dep-proof-file">
+          <span>${state.depositProofBase64 ? "✓" : "📎"}</span>
+          <span>${state.depositProofBase64 ? (isBn ? "স্ক্রিনশট সংযুক্ত হয়েছে" : "Screenshot attached") : (isBn ? "পেমেন্ট স্ক্রিনশট নির্বাচন করুন (ঐচ্ছিক)" : "Attach payment screenshot (optional)")}</span>
+        </label>
+        <input type="file" id="dep-proof-file" accept="image/*" style="display:none;" />
+
+        <div class="apk-amber-notice">
+          <span style="font-size:1rem;line-height:1.1;">🛡</span>
+          <span>${isBn ? "সতর্কতা: অ্যাডমিন পেমেন্ট তথ্য যাচাই করে অনুমোদন না করা পর্যন্ত ব্যালেন্স যোগ হবে না।" : "Security Notice: Balance is never credited until an admin verifies the payment."}</span>
+        </div>
+      </div>
+
+      <button type="button" id="dep-submit-btn" class="apk-crimson-cta" ${state.profile.status !== "ACTIVE" ? "disabled" : ""}>
+        ${isBn ? "রিচার্জ রিকোয়েস্ট জমা দিন" : "Submit Deposit Request"}
+      </button>
+
+      <div class="apk-sub-head left">${isBn ? "রিচার্জ হিস্টোরি" : "Deposit History"}</div>
+      ${state.deposits.length ? state.deposits.map((d) => {
+        const done = ["APPROVED", "COMPLETED", "VERIFIED"].includes(String(d.status || "").toUpperCase());
+        const mName = d.method === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
+        return `
+          <div class="apk-tl-card">
+            <div class="apk-tl-head">
+              <div style="min-width:0;flex:1;">
+                <strong style="font-size:0.92rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(mName)} • TrxID: ${escapeHtml(d.transactionId)}</strong>
+                <div style="font-size:0.76rem;color:#64748B;">${isBn ? "প্রেরক:" : "From:"} ${escapeHtml(d.senderNumber || "")}</div>
+                <div style="font-size:0.72rem;color:#94A3B8;">${escapeHtml(formatTimestamp(d.createdAt))}</div>
+                ${done ? `<div class="apk-success-chip-bar">✓ ${isBn ? "আপনার ডিপোজিট পুনরায় সফল হয়েছে" : "Deposit credited successfully"}</div>` : ""}
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="color:#16A34A;font-size:1rem;font-weight:900;">৳${Number(d.amount || 0)}</div>
+                <div style="margin-top:4px;">${statusPillHtml(d.status)}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join("") : `<div class="empty-state">${isBn ? "কোনো ডিপোজিট হিস্টোরি নেই।" : "No deposit history yet."}</div>`}
+    </div>
   `;
 }
 
 function renderWithdrawView() {
+  const isBn = state.lang !== "en";
   const m = state.withdrawMethod;
-  const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 50));
+  const mLabel = m === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
+  const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 200));
+  const balInt = Math.max(0, Math.floor(Number(state.profile.balance || 0)));
+  const linked = getLinkedEwallet(m);
+  const amountHint = isBn
+    ? `${minWd.toLocaleString("en-US")} থেকে 500,000 পর্যন্ত`
+    : `${minWd.toLocaleString("en-US")} to 500,000`;
+  const cashouts = state.withdrawals.filter((w) => !String(w.method || "").startsWith("RECHARGE_"));
+
   return `
-    <div class="subview-header">
-      <button type="button" class="back-btn" data-nav-tab="home">← হোম</button>
-      <strong>টাকা উত্তোলন</strong>
-    </div>
-    <div class="section-card">
-      <div class="spots-text">উত্তোলনযোগ্য ব্যালেন্স: <strong>${formatWalletBdt(state.profile.balance, state.profile.balancePoisha || 0)}</strong></div>
-      <div class="logo-grid" style="grid-template-columns:1fr 1fr;">
-        <button type="button" class="logo-choice ${m === "BKASH" ? "active" : ""}" data-wd-method="BKASH">
-          <img src="assets/bkash.jpg" alt="bKash" /><span>bKash</span>
-        </button>
-        <button type="button" class="logo-choice ${m === "NAGAD" ? "active" : ""}" data-wd-method="NAGAD">
-          <img src="assets/nagad.jpg" alt="Nagad" /><span>Nagad</span>
-        </button>
-      </div>
-      <label class="form-label">আপনার ${m === "BKASH" ? "bKash" : "Nagad"} নম্বর</label>
-      <input type="tel" id="wd-account" class="plain-input" placeholder="01XXXXXXXXX" />
-      <label class="form-label">পরিমাণ (ন্যূনতম ৳${minWd})</label>
-      <input type="number" id="wd-amount" class="plain-input" placeholder="যেমন: 200" />
-      <button type="button" id="wd-submit-btn" class="primary-btn">উত্তোলন রিকোয়েস্ট পাঠান</button>
-    </div>
-    <div class="section-row-head"><h2>উত্তোলন হিস্টোরি</h2></div>
-    ${state.withdrawals.filter((w) => !String(w.method).startsWith("RECHARGE_")).map((w) => `
-      <div class="tx-card">
-        <div>
-          <div class="tx-title">${escapeHtml(w.method)} Withdraw</div>
-          <div class="tx-desc">To: ${escapeHtml(w.accountNumber)}</div>
-        </div>
-        <div class="tx-status-col">
-          <div class="tx-amount debit">-৳${Number(w.amount || 0)}</div>
-          ${statusPillHtml(w.status)}
+    <div class="apk-wallet-sheet">
+      <div class="apk-wallet-arch"></div>
+      <div class="apk-wallet-nav-row">
+        <button type="button" class="apk-back-pill" data-nav-tab="home">← ${isBn ? "হোম" : "Home"}</button>
+        <div class="apk-wallet-seg">
+          <button type="button" class="apk-wallet-seg-btn" data-open-sub="deposit">${isBn ? "রিচার্জ" : "Deposit"}</button>
+          <button type="button" class="apk-wallet-seg-btn active" data-open-sub="withdraw">${isBn ? "উত্তোলন" : "Withdraw"}</button>
         </div>
       </div>
-    `).join("") || `<div class="empty-state">কোনো উত্তোলন হিস্টোরি নেই।</div>`}
+
+      <div class="apk-center-head">
+        <h2>${isBn ? "উত্তোলন মেথড" : "Withdraw Method"}</h2>
+        <p>${isBn ? "আপনার ওয়ালেট নির্বাচন করুন" : "Select your wallet"}</p>
+      </div>
+
+      ${walletMethodSelectorHtml(m, "data-wd-method")}
+
+      <div class="apk-emerald-hero">
+        <div class="apk-emerald-hero-label">${isBn ? "প্রধান ওয়ালেট ব্যালেন্স" : "Main Wallet Balance"}</div>
+        <div class="apk-emerald-hero-amt">৳ ${balInt.toLocaleString("en-US")}.00</div>
+        <div class="apk-emerald-hero-sub">${isBn ? "উত্তোলনের সময়: ২৪ ঘণ্টা • দৈনিক উত্তোলন: ৯৯৯ বার" : "Withdraw Hours: 24/7 • Daily Limit: 999 Times"}</div>
+        <div class="apk-emerald-hero-clock">${isBn ? "লাইভ সময়:" : "Live Time:"} <strong id="wallet-live-clock">${currentDhakaClockStr()}</strong></div>
+      </div>
+
+      <div class="apk-sub-head">${linked ? (isBn ? "সংযুক্ত ই-ওয়ালেট" : "Connected E-Wallet") : (isBn ? "কোন অ্যাকাউন্ট পাওয়া যায়নি" : "No Account Found")}</div>
+
+      <div class="apk-white-card center">
+        <div class="apk-ewallet-status-row ${linked ? "linked" : ""}">
+          ${linked
+            ? `<span class="apk-mini-logo-badge"><img src="assets/${m === "BKASH" ? "bkash.jpg" : "nagad.jpg"}" alt="${m}" /></span><span>${escapeHtml(mLabel)}: ${escapeHtml(linked)}</span>`
+            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="#475569"><path d="M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span>${isBn ? "এই মেথডের কোনো অ্যাকাউন্ট সংযুক্ত নেই" : "No account linked for this method"}</span>`}
+        </div>
+        <button type="button" class="apk-emerald-pill-btn" id="wd-add-ewallet-btn">
+          <span class="apk-emerald-pill-circle">${linked ? "✎" : "+"}</span>
+          <span>${linked ? (isBn ? "ই-ওয়ালেট পরিবর্তন করুন" : "Change E-Wallet") : (isBn ? "ই-ওয়ালেট যোগ করুন" : "Add E-Wallet")}</span>
+        </button>
+      </div>
+
+      <div class="apk-white-card">
+        <div class="apk-sky-field">
+          <span class="apk-sky-icon-box">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+          </span>
+          <input type="number" id="wd-amount" class="apk-sky-input" inputmode="numeric" value="${escapeHtml(state.wdAmountDraft)}" placeholder="${escapeHtml(amountHint)}" />
+        </div>
+        <div class="apk-sky-field">
+          <span class="apk-sky-icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM9 8V6a3 3 0 0 1 6 0v2H9z"/></svg>
+          </span>
+          <input type="${state.showWdPin ? "text" : "password"}" id="wd-pin" class="apk-sky-input" inputmode="numeric" maxlength="6" value="${escapeHtml(state.wdPinDraft)}" placeholder="${isBn ? "উইথড্র পাসওয়ার্ড লিখুন" : "Enter withdraw password"}" />
+          <button type="button" class="apk-eye-btn" id="wd-pin-eye-btn" aria-label="Toggle PIN visibility">${state.showWdPin ? "🙈" : "👁"}</button>
+        </div>
+      </div>
+
+      <button type="button" id="wd-submit-btn" class="apk-crimson-cta" ${state.profile.status !== "ACTIVE" ? "disabled" : ""}>
+        ${isBn ? "উত্তোলন রিকোয়েস্ট পাঠান" : "Submit Withdraw Request"}
+      </button>
+
+      <div class="apk-sub-head left">${isBn ? "উত্তোলন হিস্টোরি" : "Withdraw History"}</div>
+      ${cashouts.length ? cashouts.map((wd) => {
+        const tl = formatTimelineDetails(wd.createdAt || wd.updatedAt);
+        const wLabel = wd.method === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
+        const wImg = wd.method === "BKASH" ? "assets/bkash.jpg" : "assets/nagad.jpg";
+        const done = ["APPROVED", "COMPLETED", "VERIFIED"].includes(String(wd.status || "").toUpperCase());
+        return `
+          <div class="apk-tl-card">
+            <div class="apk-tl-head">
+              <div class="apk-tl-head-left">
+                <span class="apk-mini-logo-badge" style="width:42px;height:42px;"><img src="${wImg}" alt="${escapeHtml(wLabel)}" /></span>
+                <div style="min-width:0;">
+                  <strong style="font-size:0.94rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(wLabel)} • ${escapeHtml(wd.accountNumber)}</strong>
+                  <div style="font-size:0.76rem;color:#D97706;font-weight:700;">${escapeHtml(tl.rel)}</div>
+                </div>
+              </div>
+              <span class="apk-tl-amt-chip">৳${Number(wd.amount || 0)}</span>
+            </div>
+            <div class="apk-tl-grid-v2">
+              <div class="apk-tl-box"><span class="apk-tl-ico blue">↺</span><div style="min-width:0;"><small>${isBn ? "কখন উত্তোলন করেছেন" : "Requested"}</small><strong>${escapeHtml(tl.rel)}</strong></div></div>
+              <div class="apk-tl-box"><span class="apk-tl-ico amber">🕒</span><div style="min-width:0;"><small>${isBn ? "কোন সময়" : "Time"}</small><strong>${escapeHtml(tl.time)}</strong></div></div>
+              <div class="apk-tl-box"><span class="apk-tl-ico green">📅</span><div style="min-width:0;"><small>${isBn ? "কোন তারিখে" : "Date"}</small><strong>${escapeHtml(tl.date)}</strong></div></div>
+              <div class="apk-tl-box"><span class="apk-tl-ico indigo">📆</span><div style="min-width:0;"><small>${isBn ? "কোন দিনে" : "Day"}</small><strong>${escapeHtml(tl.day)}</strong></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+              ${done ? `<div class="apk-success-chip-bar" style="margin-top:0;">✓ ${isBn ? "আপনার উত্তোলন পুনরায় সফল হয়েছে" : "Withdrawal completed"}</div>` : `<span></span>`}
+              ${statusPillHtml(wd.status)}
+            </div>
+          </div>`;
+      }).join("") : `<div class="empty-state">${isBn ? "কোনো উত্তোলন হিস্টোরি নেই।" : "No withdraw history yet."}</div>`}
+    </div>
   `;
 }
 
 function renderRechargeView() {
+  const isBn = state.lang !== "en";
   const op = state.rechargeOp;
+  const selOp = OPERATORS.find((o) => o.id === op) || OPERATORS[0];
+  const selOpName = isBn ? selOp.labelBn : selOp.label;
+  const balInt = Math.max(0, Math.floor(Number(state.profile.balance || 0)));
+  const phoneVal = state.rechargePhone !== "" ? state.rechargePhone : (state.profile.phone || "");
+  const presets = ["20", "50", "100", "200", "500"];
+  const orders = state.withdrawals.filter((w) => String(w.method || "").startsWith("RECHARGE_"));
+
   return `
-    <div class="subview-header">
-      <button type="button" class="back-btn" data-nav-tab="home">← হোম</button>
-      <strong>মোবাইল রিচার্জ</strong>
-    </div>
-    <div class="section-card">
-      <div class="spots-text">ব্যালেন্স: <strong>${formatWalletBdt(state.profile.balance, state.profile.balancePoisha || 0)}</strong></div>
-      <div class="logo-grid">
+    <div class="apk-recharge-sheet">
+      <div class="apk-wallet-nav-row" style="padding-top:2px;">
+        <button type="button" class="apk-back-pill" data-nav-tab="home">← ${isBn ? "হোম" : "Home"}</button>
+        <span class="apk-recharge-title">${isBn ? "মোবাইল রিচার্জ" : "Mobile Recharge"}</span>
+      </div>
+
+      <div class="apk-magenta-hero">
+        <div class="apk-magenta-hero-label">${isBn ? "আপনার বর্তমান ব্যালেন্স" : "Your Current Balance"}</div>
+        <div class="apk-magenta-hero-amt">৳${balInt.toLocaleString("en-US")}.00</div>
+      </div>
+
+      <button type="button" class="apk-history-pill" id="rc-open-history-btn">
+        <span style="color:#E11D48;font-size:1.15rem;">↺</span>
+        <span>${isBn ? "অর্ডার হিস্টোরি দেখুন" : "View Order History"}</span>
+        <span style="color:#64748B;font-size:1.1rem;">›</span>
+      </button>
+
+      <div class="apk-center-head">
+        <h2>${isBn ? `অপারেটর <span style="color:#E11D48;">সিলেক্ট করুন</span>` : `Select <span style="color:#E11D48;">Operator</span>`}</h2>
+        <p>${isBn ? "যেকোনো সিমের সেরা অফার বেছে নিন" : "Choose the best offer for any SIM"}</p>
+      </div>
+
+      <div class="apk-op-grid">
         ${OPERATORS.map((o) => `
-          <button type="button" class="logo-choice ${op === o.id ? "active" : ""}" data-op-id="${o.id}">
-            <img src="${o.img}" alt="${escapeHtml(o.label)}" />
-            <span>${escapeHtml(o.label)}</span>
-          </button>
-        `).join("")}
+          <button type="button" class="apk-op-tile ${op === o.id ? "selected" : ""}" data-op-id="${o.id}">
+            <img src="${o.img}" alt="${escapeHtml(isBn ? o.labelBn : o.label)}" />
+            <span class="apk-op-name">${escapeHtml(isBn ? o.labelBn : o.label)}</span>
+            ${op === o.id ? `<span class="apk-op-check">✓</span>` : ""}
+          </button>`).join("")}
       </div>
-      <label class="form-label">মোবাইল নম্বর (১১ ডিজিট)</label>
-      <input type="tel" id="rc-number" class="plain-input" placeholder="01XXXXXXXXX" />
-      <label class="form-label">রিচার্জ পরিমাণ (৳২০ – ৳৫০০)</label>
-      <input type="number" id="rc-amount" class="plain-input" placeholder="যেমন: 50" />
-      <button type="button" id="rc-submit-btn" class="primary-btn">রিচার্জ রিকোয়েস্ট পাঠান</button>
+
+      <div class="apk-rc-form-card">
+        <div class="apk-rc-head">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span class="apk-mini-logo-badge"><img src="${selOp.img}" alt="${escapeHtml(selOpName)}" /></span>
+            <strong style="font-size:1.02rem;color:#0F172A;">${escapeHtml(selOpName)}</strong>
+          </div>
+          <span class="apk-rc-range-pill">৳20 – ৳500</span>
+        </div>
+
+        <div style="font-size:0.82rem;color:#64748B;margin-top:-4px;">${isBn ? "সর্বনিম্ন ৳২০ থেকে সর্বোচ্চ ৳৫০০ পর্যন্ত রিচার্জ করতে পারবেন" : "You can recharge from ৳20 up to ৳500"}</div>
+
+        <div class="apk-rc-float-field">
+          <span class="apk-rc-float-label">${isBn ? "রিচার্জ মোবাইল নম্বর (যেমন: 017XXXXXXXX)" : "Recharge Mobile Number"}</span>
+          <span style="color:#E11D48;font-size:1.15rem;">📱</span>
+          <input type="tel" id="rc-number" class="apk-sky-input" value="${escapeHtml(phoneVal)}" placeholder="01XXXXXXXXX" maxlength="15" />
+        </div>
+
+        <div class="apk-rc-presets">
+          ${presets.map((amt) => `
+            <button type="button" class="apk-rc-preset ${String(state.rechargeAmount) === amt ? "active" : ""}" data-rc-preset="${amt}">৳${amt}</button>
+          `).join("")}
+        </div>
+
+        <div class="apk-rc-float-field">
+          <span class="apk-rc-float-label">${isBn ? "রিচার্জের পরিমাণ (৳২০ – ৳৫০০)" : "Recharge Amount (৳20 – ৳500)"}</span>
+          <span style="color:#E11D48;font-size:1.15rem;">💵</span>
+          <input type="number" id="rc-amount" class="apk-sky-input" inputmode="numeric" value="${escapeHtml(state.rechargeAmount)}" placeholder="20" />
+        </div>
+
+        <div class="apk-rc-float-field">
+          <span style="color:#E11D48;font-size:1.15rem;">🔒</span>
+          <input type="${state.showRcPin ? "text" : "password"}" id="rc-pin" class="apk-sky-input" inputmode="numeric" maxlength="6" value="${escapeHtml(state.rcPinDraft)}" placeholder="${isBn ? "ওয়ালেট পিন দিন" : "Enter Wallet PIN"}" />
+          <button type="button" class="apk-eye-btn" id="rc-pin-eye-btn" aria-label="Toggle PIN visibility">${state.showRcPin ? "🙈" : "👁"}</button>
+        </div>
+
+        <button type="button" id="rc-submit-btn" class="apk-rc-cta" ${state.profile.status !== "ACTIVE" ? "disabled" : ""}>
+          ${isBn ? "মোবাইল রিচার্জ করুন" : "Submit Mobile Recharge"}
+        </button>
+      </div>
+
+      ${orders.length ? `
+        <div class="apk-sub-head left">${isBn ? "অর্ডার হিস্টোরি দেখুন" : "Recent Recharge Orders"}</div>
+        ${orders.slice(0, 5).map((order) => {
+          const ordOp = OPERATORS.find((o) => o.id === order.method);
+          const ordName = ordOp ? (isBn ? ordOp.labelBn : ordOp.label) : String(order.method).replace("RECHARGE_", "");
+          const ordImg = ordOp ? ordOp.img : "assets/op_gp.jpg";
+          const done = ["APPROVED", "COMPLETED", "VERIFIED"].includes(String(order.status || "").toUpperCase());
+          return `
+            <div class="apk-tl-card">
+              <div class="apk-tl-head">
+                <div class="apk-tl-head-left">
+                  <span class="apk-mini-logo-badge" style="width:40px;height:40px;"><img src="${ordImg}" alt="${escapeHtml(ordName)}" /></span>
+                  <div style="min-width:0;">
+                    <strong style="font-size:0.9rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ordName)} • ${escapeHtml(order.accountNumber)}</strong>
+                    <div style="font-size:0.74rem;color:#64748B;">${escapeHtml(formatTimestamp(order.createdAt))}</div>
+                    ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">✓ ${isBn ? "আপনার রিচার্জ সফল হয়েছে" : "Recharge successful"}</div>` : ""}
+                  </div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <strong style="color:#E11D48;font-size:0.95rem;">৳${Number(order.amount || 0)}</strong>
+                  <div style="margin-top:3px;">${statusPillHtml(order.status)}</div>
+                </div>
+              </div>
+            </div>`;
+        }).join("")}
+      ` : ""}
     </div>
-    <div class="section-row-head"><h2>রিচার্জ হিস্টোরি</h2></div>
-    ${state.withdrawals.filter((w) => String(w.method).startsWith("RECHARGE_")).map((w) => `
-      <div class="tx-card">
-        <div>
-          <div class="tx-title">${escapeHtml(w.method.replace("RECHARGE_", ""))} রিচার্জ</div>
-          <div class="tx-desc">To: ${escapeHtml(w.accountNumber)}</div>
-        </div>
-        <div class="tx-status-col">
-          <div class="tx-amount debit">-৳${Number(w.amount || 0)}</div>
-          ${statusPillHtml(w.status)}
-        </div>
-      </div>
-    `).join("") || `<div class="empty-state">কোনো রিচার্জ হিস্টোরি নেই।</div>`}
   `;
 }
 
@@ -2534,9 +3048,27 @@ function bindAppEvents(root) {
   root.querySelectorAll("[data-banner-idx]").forEach((dot) => {
     dot.addEventListener("click", () => {
       state.bannerIdx = parseInt(dot.dataset.bannerIdx, 10) || 0;
-      renderApp();
+      syncBannerCarouselDom();
+      startBannerAutoSlide();
     });
   });
+  const bannerViewport = root.querySelector("#apk-banner-viewport");
+  if (bannerViewport) {
+    let startX = 0;
+    bannerViewport.addEventListener("touchstart", (ev) => { startX = ev.touches[0]?.clientX || 0; }, { passive: true });
+    bannerViewport.addEventListener("touchend", (ev) => {
+      const endX = ev.changedTouches[0]?.clientX || 0;
+      const diff = endX - startX;
+      if (Math.abs(diff) > 36) {
+        const slides = bannerViewport.querySelectorAll(".apk-banner-slide").length;
+        if (slides > 1) {
+          state.bannerIdx = diff < 0 ? (state.bannerIdx + 1) % slides : (state.bannerIdx - 1 + slides) % slides;
+          syncBannerCarouselDom();
+          startBannerAutoSlide();
+        }
+      }
+    }, { passive: true });
+  }
   root.querySelectorAll("[data-pkg-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.packagesTab = btn.dataset.pkgTab;
@@ -2871,6 +3403,11 @@ function bindAppEvents(root) {
         updatedAt: serverTimestamp()
       });
       showToast("ডেইলি বোনাস +২০০ কয়েন যোগ হয়েছে!");
+      showActionSuccessModal(
+        state.lang !== "en" ? "দৈনিক বোনাস সফল" : "Daily Bonus Claimed",
+        state.lang !== "en" ? "আপনার টাইপিং কয়েনে বোনাস যোগ হয়েছে।" : "Bonus coins added to your typing wallet.",
+        "+200 Coins"
+      );
     } catch (err) {
       showToast(err?.message || "বোনাস নেওয়া যায়নি।", true);
     }
@@ -2904,42 +3441,58 @@ function bindAppEvents(root) {
       });
       await batch.commit();
       showToast(`৳${bdt} মূল ব্যালেন্সে যোগ হয়েছে!`);
+      showActionSuccessModal(
+        state.lang !== "en" ? "কনভার্ট সফল" : "Convert Successful",
+        state.lang !== "en" ? "কয়েন কনভার্ট হয়ে মূল ব্যালেন্সে যোগ হয়েছে।" : "Coins converted to your main wallet.",
+        `+৳${bdt}`
+      );
     } catch (err) {
       showToast(err?.message || "কনভার্ট করা যায়নি।", true);
     }
   });
 
   // Deposit
+  root.querySelector("#dep-amount")?.addEventListener("input", (e) => { state.depAmountDraft = e.target.value; });
+  root.querySelector("#dep-sender")?.addEventListener("input", (e) => { state.depSenderDraft = e.target.value; });
+  root.querySelector("#dep-trx")?.addEventListener("input", (e) => { state.depTrxDraft = e.target.value.toUpperCase(); });
   root.querySelectorAll("[data-dep-method]").forEach((btn) => {
     btn.addEventListener("click", () => { state.depositMethod = btn.dataset.depMethod; renderApp(); });
   });
   root.querySelector("#copy-dep-num-btn")?.addEventListener("click", () => {
     const num = state.depositMethod === "BKASH" ? state.appConfig.bkashNumber : state.appConfig.nagadNumber;
+    if (!num) return showToast(state.lang !== "en" ? "নম্বর সেট করা হয়নি।" : "No number configured.", true);
     navigator.clipboard?.writeText(num).catch(() => {});
-    showToast("নম্বর কপি হয়েছে!");
+    showToast(state.lang !== "en" ? "নম্বর কপি হয়েছে!" : "Number copied!");
   });
   root.querySelector("#dep-proof-file")?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      state.depositProofBase64 = await compressImageToBase64(file, 95000);
-      showToast("পেমেন্ট স্ক্রিনশট সংযুক্ত হয়েছে।");
+      state.depositProofBase64 = await compressImageToBase64(file, 85000);
+      showToast(state.lang !== "en" ? "পেমেন্ট স্ক্রিনশট সংযুক্ত হয়েছে।" : "Screenshot attached.");
+      renderApp();
     } catch (err) {
       showToast(err.message, true);
     }
   });
   root.querySelector("#dep-submit-btn")?.addEventListener("click", async (e) => {
-    const amount = parseInt(root.querySelector("#dep-amount").value, 10);
-    const sender = root.querySelector("#dep-sender").value.trim();
-    const trx = root.querySelector("#dep-trx").value.trim();
-    if (!Number.isInteger(amount) || amount < 100) return showToast("ন্যূনতম ৳১০০ ডিপোজিট করুন।", true);
-    if (sender.length < 6) return showToast("সঠিক প্রেরক নম্বর দিন।", true);
-    if (trx.length < 4) return showToast("সঠিক TrxID দিন।", true);
+    const isBn = state.lang !== "en";
+    const minDep = Math.max(50, Number(state.appConfig.minDeposit || 500));
+    const maxDep = Math.max(minDep, Number(state.appConfig.maxDeposit || 100000));
+    const amount = parseInt(root.querySelector("#dep-amount")?.value || "", 10);
+    const sender = (root.querySelector("#dep-sender")?.value || "").trim();
+    const trx = (root.querySelector("#dep-trx")?.value || "").trim().toUpperCase();
+    if (!Number.isInteger(amount) || amount < minDep || amount > maxDep) {
+      return showToast(isBn ? `সঠিক পরিমাণ লিখুন (৳${minDep}–৳${maxDep})।` : `Enter amount between ৳${minDep}–৳${maxDep}.`, true);
+    }
+    if (sender.length < 6) return showToast(isBn ? "সঠিক প্রেরক নম্বর দিন।" : "Enter valid sender number.", true);
+    if (trx.length < 4) return showToast(isBn ? "সঠিক TrxID দিন।" : "Enter valid TrxID.", true);
+    const payNum = state.depositMethod === "BKASH" ? state.appConfig.bkashNumber : state.appConfig.nagadNumber;
+    if (!payNum || payNum.length < 6) return showToast(isBn ? "অফিসিয়াল পেমেন্ট নম্বর বর্তমানে বন্ধ আছে।" : "Official payment number is unavailable.", true);
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
       const depId = makeId("dep");
-      const payNum = state.depositMethod === "BKASH" ? state.appConfig.bkashNumber : state.appConfig.nagadNumber;
       const depData = {
         userId: state.user.uid,
         userName: String(state.profile.name || "User").slice(0, 80),
@@ -2972,7 +3525,14 @@ function bindAppEvents(root) {
       });
       await batch.commit();
       state.depositProofBase64 = null;
-      showToast("ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে!");
+      state.depAmountDraft = "";
+      state.depTrxDraft = "";
+      const mLabel = state.depositMethod === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
+      showActionSuccessModal(
+        isBn ? "ডিপোজিট সফল" : "Deposit Requested",
+        isBn ? "অ্যাডমিন যাচাই করে অনুমোদন দিলে ব্যালেন্স যোগ হবে।" : "Balance will be credited once verified by admin.",
+        `${mLabel} • ৳${amount}`
+      );
       renderApp();
     } catch (err) {
       showToast(err?.message || "ডিপোজিট ব্যর্থ হয়েছে।", true);
@@ -2980,30 +3540,83 @@ function bindAppEvents(root) {
     }
   });
 
-  // Withdraw & Recharge
+  // Withdraw
+  root.querySelector("#wd-amount")?.addEventListener("input", (e) => { state.wdAmountDraft = e.target.value; });
+  root.querySelector("#wd-pin")?.addEventListener("input", (e) => { state.wdPinDraft = e.target.value.replace(/\D/g, "").slice(0, 6); });
+  root.querySelector("#wd-pin-eye-btn")?.addEventListener("click", () => { state.showWdPin = !state.showWdPin; renderApp(); });
+  root.querySelector("#wd-add-ewallet-btn")?.addEventListener("click", () => showAddEwalletModal(state.withdrawMethod));
   root.querySelectorAll("[data-wd-method]").forEach((btn) => {
     btn.addEventListener("click", () => { state.withdrawMethod = btn.dataset.wdMethod; renderApp(); });
   });
   root.querySelector("#wd-submit-btn")?.addEventListener("click", async (e) => {
-    const account = root.querySelector("#wd-account").value.trim();
-    const amount = parseInt(root.querySelector("#wd-amount").value, 10);
-    const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 50));
-    if (account.length < 6) return showToast("সঠিক নম্বর দিন।", true);
-    if (!Number.isInteger(amount) || amount < minWd) return showToast(`ন্যূনতম ৳${minWd} উত্তোলন করুন।`, true);
-    if (amount > Number(state.profile.balance || 0)) return showToast("পর্যাপ্ত ব্যালেন্স নেই।", true);
-    await submitWithdrawal(e.currentTarget, state.withdrawMethod, account, amount);
+    const isBn = state.lang !== "en";
+    const linked = getLinkedEwallet(state.withdrawMethod);
+    if (linked.length < 6) {
+      showToast(isBn ? "আগে আপনার ই-ওয়ালেট নম্বর যোগ করুন।" : "Please link your e-wallet number first.", true);
+      showAddEwalletModal(state.withdrawMethod);
+      return;
+    }
+    const amount = parseInt(root.querySelector("#wd-amount")?.value || "", 10);
+    const pin = (root.querySelector("#wd-pin")?.value || "").trim();
+    const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 200));
+    if (!Number.isInteger(amount) || amount < minWd) return showToast(isBn ? `ন্যূনতম ৳${minWd} উত্তোলন করুন।` : `Minimum withdraw is ৳${minWd}.`, true);
+    if (amount > Number(state.profile.balance || 0)) return showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই।" : "Insufficient balance.", true);
+    if (pin.length < 4) return showToast(isBn ? "সঠিক ওয়ালেট পিন লিখুন।" : "Enter valid wallet PIN.", true);
+    if (state.profile.pinHash) {
+      const hashed = await hashPinHex(pin);
+      if (hashed !== state.profile.pinHash) return showToast(isBn ? "ভুল ওয়ালেট পিন!" : "Incorrect Wallet PIN!", true);
+    }
+    const ok = await submitWithdrawal(e.currentTarget, state.withdrawMethod, linked, amount);
+    if (ok) {
+      state.wdAmountDraft = "";
+      state.wdPinDraft = "";
+      const mLabel = state.withdrawMethod === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
+      showActionSuccessModal(
+        isBn ? "উত্তোলন সফল" : "Withdraw Requested",
+        isBn ? "আপনার উত্তোলন রিকোয়েস্ট যাচাইয়ের জন্য পাঠানো হয়েছে।" : "Your withdrawal request has been submitted.",
+        `${mLabel} • ৳${amount}`
+      );
+      renderApp();
+    }
   });
 
+  // Mobile Recharge
+  root.querySelector("#rc-open-history-btn")?.addEventListener("click", showRechargeHistoryModal);
+  root.querySelector("#rc-number")?.addEventListener("input", (e) => { state.rechargePhone = e.target.value; });
+  root.querySelector("#rc-amount")?.addEventListener("input", (e) => { state.rechargeAmount = e.target.value; });
+  root.querySelector("#rc-pin")?.addEventListener("input", (e) => { state.rcPinDraft = e.target.value.replace(/\D/g, "").slice(0, 6); });
+  root.querySelector("#rc-pin-eye-btn")?.addEventListener("click", () => { state.showRcPin = !state.showRcPin; renderApp(); });
+  root.querySelectorAll("[data-rc-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => { state.rechargeAmount = btn.dataset.rcPreset; renderApp(); });
+  });
   root.querySelectorAll("[data-op-id]").forEach((btn) => {
     btn.addEventListener("click", () => { state.rechargeOp = btn.dataset.opId; renderApp(); });
   });
   root.querySelector("#rc-submit-btn")?.addEventListener("click", async (e) => {
-    const num = root.querySelector("#rc-number").value.trim();
-    const amount = parseInt(root.querySelector("#rc-amount").value, 10);
-    if (num.length < 10) return showToast("সঠিক মোবাইল নম্বর দিন।", true);
-    if (!Number.isInteger(amount) || amount < 20 || amount > 500) return showToast("৳২০ থেকে ৳৫০০ এর মধ্যে রিচার্জ করুন।", true);
-    if (amount > Number(state.profile.balance || 0)) return showToast("পর্যাপ্ত ব্যালেন্স নেই।", true);
-    await submitWithdrawal(e.currentTarget, state.rechargeOp, num, amount);
+    const isBn = state.lang !== "en";
+    const num = (root.querySelector("#rc-number")?.value || "").replace(/\D/g, "");
+    const amount = parseInt(root.querySelector("#rc-amount")?.value || "", 10);
+    const pin = (root.querySelector("#rc-pin")?.value || "").trim();
+    if (num.length < 10) return showToast(isBn ? "সঠিক মোবাইল নম্বর দিন।" : "Enter valid mobile number.", true);
+    if (!Number.isInteger(amount) || amount < 20 || amount > 500) return showToast(isBn ? "৳২০ থেকে ৳৫০০ এর মধ্যে রিচার্জ করুন।" : "Recharge between ৳20 and ৳500.", true);
+    if (amount > Number(state.profile.balance || 0)) return showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই।" : "Insufficient balance.", true);
+    if (pin.length < 4) return showToast(isBn ? "ওয়ালেট পিন দিন।" : "Enter Wallet PIN.", true);
+    if (state.profile.pinHash) {
+      const hashed = await hashPinHex(pin);
+      if (hashed !== state.profile.pinHash) return showToast(isBn ? "ভুল ওয়ালেট পিন!" : "Incorrect Wallet PIN!", true);
+    }
+    const ok = await submitWithdrawal(e.currentTarget, state.rechargeOp, num, amount);
+    if (ok) {
+      state.rcPinDraft = "";
+      const opObj = OPERATORS.find((o) => o.id === state.rechargeOp);
+      const opLabel = opObj ? (isBn ? opObj.labelBn : opObj.label) : state.rechargeOp.replace("RECHARGE_", "");
+      showActionSuccessModal(
+        isBn ? "রিচার্জ সফল" : "Recharge Requested",
+        isBn ? "আপনার রিচার্জ অর্ডার প্রক্রিয়াধীন রয়েছে।" : "Your recharge order is being processed.",
+        `${opLabel} • ${num} • ৳${amount}`
+      );
+      renderApp();
+    }
   });
 
   // Packages
@@ -3175,11 +3788,11 @@ async function submitWithdrawal(btn, method, account, amount) {
       updatedAt: serverTimestamp()
     });
     await batch.commit();
-    showToast("রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!");
-    renderApp();
+    return true;
   } catch (err) {
     showToast(err?.message || "রিকোয়েস্ট ব্যর্থ হয়েছে।", true);
     btn.disabled = false;
+    return false;
   }
 }
 
