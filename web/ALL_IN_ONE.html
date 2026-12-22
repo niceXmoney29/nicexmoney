@@ -6724,7 +6724,11 @@ function renderJobDetailView() {
         </div>
       </div>
       <p style="font-size:0.94rem;color:#334155;line-height:1.6;white-space:pre-line;">${escapeHtml(job.description)}</p>
-      ${sampleImg ? `<img src="${sampleImg}" alt="নমুনা স্ক্রিনশট" class="proof-preview" style="max-height:220px;margin-top:12px;" />` : ""}
+      ${sampleImg ? `
+        <div style="margin-top:12px;">
+          <div style="font-size:0.82rem;font-weight:700;color:#475569;margin-bottom:6px;">📸 কাজের নমুনা স্ক্রিনশট:</div>
+          <img src="${sampleImg}" alt="নমুনা স্ক্রিনশট" class="proof-preview" style="max-height:240px;width:100%;object-fit:contain;border-radius:12px;border:1px solid #E2E8F0;background:#F8FAFC;" />
+        </div>` : ""}
       ${actionUrl ? `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener" class="btn-blue" style="width:100%;margin-top:12px;">🔗 কাজের লিংক ওপেন করুন</a>` : ""}
     </div>
 
@@ -7721,11 +7725,29 @@ function openPostJobModal() {
     <input type="text" id="pj-step1" class="plain-input" value="কাজটি সম্পন্ন করে স্ক্রিনশট দিন" />
     <label class="form-label">প্রুফ নির্দেশনা ২ (ঐচ্ছিক)</label>
     <input type="text" id="pj-step2" class="plain-input" placeholder="ঐচ্ছিক" />
+    <label class="form-label" style="margin-top:12px;">কাজের স্ক্রিনশট / নমুনা ছবি <span style="color:#DC1C2E;font-weight:800;">(বাধ্যতামূলক *)</span></label>
+    <label class="apk-attach-btn" for="pj-sample-file" id="pj-sample-label" style="margin-top:4px;">
+      <span>📎</span>
+      <span>কাজের স্ক্রিনশট নির্বাচন করুন</span>
+    </label>
+    <input type="file" id="pj-sample-file" accept="image/*" style="display:none;" />
+    <div id="pj-sample-preview-wrap" class="hidden" style="margin-top:8px;position:relative;">
+      <img id="pj-sample-preview" alt="কাজের স্ক্রিনশট প্রিভিউ" style="width:100%;max-height:190px;object-fit:contain;border-radius:12px;border:1px solid #CBD5E1;background:#F8FAFC;" />
+      <button type="button" id="pj-sample-clear" style="position:absolute;top:6px;right:6px;min-width:34px;min-height:34px;border-radius:999px;border:none;background:rgba(220,28,46,0.92);color:#fff;font-weight:800;cursor:pointer;" aria-label="স্ক্রিনশট মুছুন">✕</button>
+    </div>
+    <p class="field-hint" style="margin-top:4px;">যারা কাজটি করবে তাদের বোঝার জন্য অবশ্যই একটি স্ক্রিনশট দিতে হবে।</p>
     <button type="button" id="pj-submit-btn" class="primary-btn">কাজ পোস্ট করুন</button>
   `, (root) => {
+    let sampleImageBase64 = "";
     const rwEl = root.querySelector("#pj-reward");
     const spEl = root.querySelector("#pj-spots");
     const pvEl = root.querySelector("#pj-budget-preview");
+    const sampleFileEl = root.querySelector("#pj-sample-file");
+    const sampleLblEl = root.querySelector("#pj-sample-label");
+    const previewWrapEl = root.querySelector("#pj-sample-preview-wrap");
+    const previewImgEl = root.querySelector("#pj-sample-preview");
+    const clearBtnEl = root.querySelector("#pj-sample-clear");
+
     const updateBudget = () => {
       const r = Math.max(0, parseInt(rwEl.value || "0", 10));
       const s = Math.max(0, parseInt(spEl.value || "0", 10));
@@ -7733,6 +7755,37 @@ function openPostJobModal() {
     };
     rwEl.addEventListener("input", updateBudget);
     spEl.addEventListener("input", updateBudget);
+
+    sampleFileEl?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        sampleLblEl.innerHTML = `<span>⏳</span><span>স্ক্রিনশট প্রসেস হচ্ছে...</span>`;
+        const b64 = await compressImageToBase64(file, 140000);
+        if (!b64) throw new Error("স্ক্রিনশট পড়া যায়নি।");
+        sampleImageBase64 = b64;
+        previewImgEl.src = `data:image/jpeg;base64,${b64}`;
+        previewWrapEl.classList.remove("hidden");
+        sampleLblEl.classList.add("attached");
+        sampleLblEl.innerHTML = `<span>✓</span><span>কাজের স্ক্রিনশট যুক্ত হয়েছে (পরিবর্তন করুন)</span>`;
+      } catch (err) {
+        sampleImageBase64 = "";
+        sampleFileEl.value = "";
+        previewWrapEl.classList.add("hidden");
+        sampleLblEl.classList.remove("attached");
+        sampleLblEl.innerHTML = `<span>📎</span><span>কাজের স্ক্রিনশট নির্বাচন করুন</span>`;
+        showToast(err?.message || "স্ক্রিনশট আপলোড করা যায়নি।", true);
+      }
+    });
+
+    clearBtnEl?.addEventListener("click", () => {
+      sampleImageBase64 = "";
+      sampleFileEl.value = "";
+      previewImgEl.removeAttribute("src");
+      previewWrapEl.classList.add("hidden");
+      sampleLblEl.classList.remove("attached");
+      sampleLblEl.innerHTML = `<span>📎</span><span>কাজের স্ক্রিনশট নির্বাচন করুন</span>`;
+    });
 
     root.querySelector("#pj-submit-btn").addEventListener("click", async (e) => {
       const btn = e.currentTarget;
@@ -7748,6 +7801,9 @@ function openPostJobModal() {
       if (title.length < 2 || desc.length < 4) return showToast("শিরোনাম ও বিস্তারিত সঠিকভাবে লিখুন।", true);
       if (!Number.isInteger(reward) || reward < 1 || !Number.isInteger(spots) || spots < 1) {
         return showToast("রেট ও স্পট কমপক্ষে ১ হতে হবে।", true);
+      }
+      if (!sampleImageBase64 || sampleImageBase64.length < 40) {
+        return showToast("কাজ পোস্ট করতে অবশ্যই একটি কাজের স্ক্রিনশট আপলোড করুন।", true);
       }
       const totalBudget = reward * spots;
       if (totalBudget > Number(state.profile.balance || 0)) {
@@ -7773,6 +7829,7 @@ function openPostJobModal() {
           totalBudget,
           status: "PENDING",
           proofSteps: proofSteps.length ? proofSteps : ["কাজ সম্পন্ন করে স্ক্রিনশট দিন"],
+          sampleImageBase64,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         };
