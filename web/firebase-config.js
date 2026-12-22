@@ -9,6 +9,7 @@ window.NICE_X_MONEY_CONFIG = {
   appId: "1:523665950254:web:nicexmoney",
   databaseId: "ai-studio-android-tamimear-da7cd380-bc21-4416-bbab-9bdc3a847758",
   publicUrl: "https://nicexmoney.netlify.app/",
+  inviteUrl: "https://nicexmoney.samimco520.workers.dev",
   telegramUrl: "https://t.me/shopxmoneyn",
   helplineNumber: "01954421577",
   welcomeBonus: 100

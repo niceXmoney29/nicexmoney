@@ -50,6 +50,23 @@
   </script>
 </head>
 <body>
+  <!-- Brief Logo Splash / Loading Screen on entry -->
+  <div id="app-splash" class="app-splash" role="status" aria-live="polite" aria-label="nice X money লোড হচ্ছে">
+    <div class="app-splash-inner">
+      <div class="app-splash-logo-ring">
+        <img src="assets/logo.png" alt="nice X money" class="app-splash-logo" />
+      </div>
+      <div class="app-splash-brand">
+        <span class="apk-heart-badge splash-heart" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16"><defs><linearGradient id="splashHeartGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF78B4"/><stop offset="100%" stop-color="#E11D48"/></linearGradient></defs><path fill="url(#splashHeartGrad)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </span>
+        <span class="app-splash-name">nice X money</span>
+      </div>
+      <div class="app-splash-bar"><span class="app-splash-bar-fill"></span></div>
+      <div class="app-splash-sub">লোড হচ্ছে...</div>
+    </div>
+  </div>
+
   <div id="toast" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
   <!-- Live Maintenance Overlay (shown to non-admin users when Admin enables Maintenance Mode) -->
@@ -262,10 +279,15 @@
   <div id="app-view" class="hidden">
     <header class="app-topbar apk-topbar">
       <div class="app-topbar-inner">
-        <div class="brand-lockup" style="gap:8px;min-width:0;flex:1;">
+        <div class="brand-lockup apk-brand-lockup" style="gap:8px;min-width:0;flex:1;">
           <img src="assets/logo.png" alt="nice X money" class="apk-topbar-logo" />
-          <div style="min-width:0;">
-            <strong class="apk-topbar-title">nice X money</strong>
+          <div class="apk-brand-meta">
+            <div class="apk-brand-heart-row">
+              <span class="apk-heart-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13"><defs><linearGradient id="apkHeartGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF5F9E"/><stop offset="100%" stop-color="#E11D48"/></linearGradient></defs><path fill="url(#apkHeartGrad)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </span>
+              <strong class="apk-topbar-title">nice X money</strong>
+            </div>
             <div class="apk-online-pill"><span class="apk-online-dot"></span><span id="top-online-label">অনলাইন</span></div>
           </div>
         </div>

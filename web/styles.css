@@ -1777,8 +1777,12 @@ body.app-mode {
 .apk-pill-inbox { background: #EC0058; color: #fff; border-color: #fff; }
 
 @media (max-width: 480px) {
-  .apk-topbar-title, .apk-online-pill { display: none; }
-  .apk-top-pill { padding: 6px 8px; font-size: 0.7rem; }
+  .apk-online-pill { display: none; }
+  .apk-topbar { padding: 7px 9px; }
+  .apk-topbar-logo { width: 34px; height: 34px; border-radius: 9px; }
+  .apk-brand-heart-row { padding: 3px 8px 3px 5px !important; gap: 4px !important; }
+  .apk-topbar-title { font-size: 0.78rem !important; }
+  .apk-top-pill { padding: 5px 7px; font-size: 0.66rem; min-height: 30px; gap: 3px; }
 }
 
 .apk-main {
@@ -3875,5 +3879,150 @@ body.app-mode {
   color: #15803D;
   font-size: 1rem;
   font-weight: 900;
+}
+
+/* ---------- Splash / Loading Overlay ---------- */
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #60A5FA 0%, #2563EB 52%, #1E3A8A 100%);
+  transition: opacity 0.42s ease, visibility 0.42s ease;
+}
+.app-splash.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.app-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+.app-splash-logo-ring {
+  width: 108px;
+  height: 108px;
+  border-radius: 28px;
+  padding: 4px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,143,190,0.85), rgba(255,255,255,0.95));
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.34), 0 0 0 8px rgba(255, 255, 255, 0.14);
+  animation: splashLogoFloat 1.5s ease-in-out infinite;
+}
+.app-splash-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  object-fit: cover;
+  display: block;
+}
+.app-splash-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(8px);
+}
+.app-splash-name {
+  color: #FFFFFF;
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+}
+.app-splash-bar {
+  width: 168px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+  overflow: hidden;
+  position: relative;
+}
+.app-splash-bar-fill {
+  position: absolute;
+  top: 0;
+  left: -45%;
+  width: 48%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFE4EF 0%, #FFFFFF 55%, #FF8FBE 100%);
+  animation: splashSlide 1.05s ease-in-out infinite;
+}
+.app-splash-sub {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+@keyframes splashLogoFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.03); }
+}
+@keyframes splashSlide {
+  0% { left: -48%; }
+  100% { left: 104%; }
+}
+
+/* ---------- Topbar Heart + App Name Badge ---------- */
+.apk-brand-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.apk-brand-heart-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 240, 246, 0.96) 100%);
+  border: 1px solid rgba(255, 114, 166, 0.45);
+  box-shadow: 0 3px 10px rgba(225, 29, 72, 0.14);
+  max-width: 100%;
+}
+.apk-brand-heart-row .apk-topbar-title {
+  background: linear-gradient(90deg, #E11D48 0%, #9333EA 55%, #2563EB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.1px;
+}
+.apk-heart-badge {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFE4EE 0%, #FFD1E1 100%);
+  border: 1px solid rgba(225, 29, 72, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.22);
+  animation: apkHeartPulse 1.6s ease-in-out infinite;
+}
+.apk-heart-badge.splash-heart {
+  width: 26px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(255, 114, 166, 0.55);
+}
+@keyframes apkHeartPulse {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.16); }
+  36% { transform: scale(1); }
+  54% { transform: scale(1.1); }
 }
 
