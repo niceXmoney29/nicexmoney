@@ -40,6 +40,9 @@ body {
   color: var(--ink);
   background: #f8fafc;
   -webkit-font-smoothing: antialiased;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body.app-mode {
@@ -862,96 +865,227 @@ img {
   gap: 6px;
 }
 
-/* ---------- Micro Job Feed Card (NO Pending Badge inside!) ---------- */
+/* ---------- Micro Job Feed (Screenshot-Matched Layout) ---------- */
+.mj-page-sheet {
+  margin: -12px -12px -20px;
+  padding: 14px 14px 42px;
+  background: #fbf8fa;
+  min-height: calc(100vh - 140px);
+}
+
+.mj-page-sheet .subview-header {
+  margin-bottom: 12px;
+}
+
+.mj-cat-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
+  margin-bottom: 14px;
+}
+
+.mj-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.mj-cat-select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 42px 12px 14px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+  cursor: pointer;
+  outline: none;
+  min-height: 48px;
+}
+
+.mj-cat-select:focus {
+  border-color: #f472b6;
+  box-shadow: 0 0 0 3px rgba(219, 19, 95, 0.08);
+}
+
+.mj-select-chevron {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mj-job-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .job-card {
   background: #ffffff;
   border-radius: 18px;
-  padding: 15px;
+  padding: 16px 14px;
   border: 1px solid #f1f5f9;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.045);
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   text-align: left;
-  margin-bottom: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.job-card:active {
+  transform: scale(0.988);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
 }
 
 .job-card-icon {
-  width: 50px;
-  height: 50px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: var(--brand-pink-bg);
-  border: 1px solid var(--brand-pink-border);
-  color: var(--brand-crimson);
+  background: #fff1f5;
+  border: 1.5px dashed #f9a8d4;
+  color: #db135f;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 1.15rem;
   flex-shrink: 0;
+}
+
+.job-card-icon svg {
+  width: 22px;
+  height: 22px;
 }
 
 .job-card-body {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
 
 .job-card-title {
   font-size: 0.98rem;
   font-weight: 800;
-  color: var(--ink);
+  color: #0f172a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.25;
 }
 
 .job-card-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  flex-wrap: wrap;
+  gap: 9px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .reward-pill {
-  background: var(--brand-pink-bg);
-  color: var(--brand-crimson);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fce7f3;
+  color: #db135f;
   font-weight: 800;
-  font-size: 0.82rem;
-  padding: 3px 10px;
+  font-size: 0.84rem;
+  padding: 5px 11px;
   border-radius: 999px;
-}
-
-.spots-text {
-  font-size: 0.78rem;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.job-card-progress {
-  width: 74px;
-  text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
   flex-shrink: 0;
 }
 
+.spots-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.79rem;
+  color: #64748b;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.spots-text svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.job-card-progress {
+  width: 82px;
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+
 .job-card-progress strong {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .progress-track {
-  height: 7px;
-  background: #e2e8f0;
+  width: 100%;
+  height: 6px;
+  background: #f1f5f9;
   border-radius: 999px;
   overflow: hidden;
-  margin-top: 6px;
 }
 
 .progress-fill {
   height: 100%;
-  background: var(--brand-crimson);
+  background: linear-gradient(90deg, #e11d48, #db135f);
   border-radius: 999px;
+}
+
+@media (max-width: 390px) {
+  .job-card {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+  .job-card-icon {
+    width: 46px;
+    height: 46px;
+  }
+  .job-card-progress {
+    width: 70px;
+  }
+  .reward-pill {
+    font-size: 0.78rem;
+    padding: 4px 9px;
+  }
+  .spots-text {
+    font-size: 0.74rem;
+  }
 }
 
 /* ---------- Watch Ads Hero (Pure BDT / Poisha, Zero Coins) ---------- */
@@ -4026,3 +4160,137 @@ body.app-mode {
   54% { transform: scale(1.1); }
 }
 
+/* ---------- Top Scrolling Marquee Notice Bar (Home & Refer) ---------- */
+.apk-marquee-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  border-radius: 16px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
+  overflow: hidden;
+  width: 100%;
+}
+.apk-marquee-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #FFE4EE;
+  color: #E11D48;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.apk-marquee-ico svg {
+  width: 17px;
+  height: 17px;
+}
+.apk-marquee-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+.apk-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+  animation: apkMarqueeScroll 18s linear infinite;
+}
+.apk-marquee-track span {
+  display: inline-block;
+  padding-right: 42px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: 0.1px;
+}
+@keyframes apkMarqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ---------- Balance Refresh Button ---------- */
+.apk-balance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  margin-bottom: 10px;
+}
+.apk-balance-row .apk-balance-value {
+  margin-bottom: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.apk-hero-bal-row {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 0 6px;
+}
+.apk-hero-bal-row .apk-emerald-hero-amt,
+.apk-hero-bal-row .apk-magenta-hero-amt {
+  margin: 0;
+}
+.apk-bal-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  background: #EFF6FF;
+  color: #2563EB;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.apk-bal-refresh-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.apk-bal-refresh-btn:active {
+  transform: scale(0.95);
+}
+.apk-bal-refresh-btn:disabled {
+  opacity: 0.78;
+  cursor: wait;
+}
+.apk-bal-refresh-btn.light {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(4px);
+}
+.apk-bal-refresh-btn.light:active {
+  background: rgba(255, 255, 255, 0.28);
+}
+.apk-bal-refresh-btn.spinning svg {
+  animation: apkSpin 0.75s linear infinite;
+}
+@keyframes apkSpin {
+  to { transform: rotate(360deg); }
+}

@@ -96,7 +96,14 @@ const APK_SVG = {
   bolt: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>`,
   group: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`,
   chart: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>`,
-  send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`
+  send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`,
+  refresh: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
+  rocket: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c2.9 1.6 5.2 4.8 5.6 8.6l2.4 2.4v2.3l-3.4-1.1c-.6 1.5-1.4 2.8-2.4 3.8l-2.2-2.2-2.2 2.2c-1-1-1.8-2.3-2.4-3.8L4 15.8v-2.3l2.4-2.4C6.8 7.3 9.1 4.1 12 2.5zm0 5.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9.2 19.5c.6 1 1.6 1.8 2.8 2 1.2-.2 2.2-1 2.8-2L12 18.2l-2.8 1.3z"/></svg>`,
+  star: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2l2.9 6.03 6.6.91-4.8 4.62 1.17 6.57L12 17.2l-5.87 3.13 1.17-6.57-4.8-4.62 6.6-.91L12 2.2z"/></svg>`,
+  flame: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2s.8 3.2-1.2 5.4c-1.5 1.7-1.6 3.5-1.6 3.5S9.2 9.4 9.5 7.2C6.8 9.2 5.5 12.1 5.5 14.5 5.5 18.6 8.6 22 12.6 22c3.8 0 6.9-3.1 6.9-6.9 0-4.2-2.8-6.8-3.7-9.6-.5 1.5-1.3 2.5-2.3 3.2.8-2.4.9-4.7 0-6.7zm-.9 17.2c-1.7 0-3-1.3-3-2.9 0-1.5 1.1-2.5 2.1-3.5.4 1 1.3 1.6 1.3 1.6s1.6-.9 1.6-2.5c.9 1.1 1.4 2.4 1.4 3.8 0 2-1.5 3.5-3.4 3.5z"/></svg>`,
+  checkCircle: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>`,
+  userCircle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 13.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z"/></svg>`,
+  chevronDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`
 };
 
 const OPERATORS = [
@@ -186,10 +193,12 @@ const state = {
   selectedAd: null,
   adTimer: {
     adId: null,
+    duration: 30,
     opened: false,
     startedAt: 0,
     elapsed: 0,
     ready: false,
+    sawHidden: false,
     intervalId: null
   },
   proofFiles: [null, null, null],
@@ -393,6 +402,40 @@ function showToast(msg, isError = false) {
   el.className = `toast-banner ${isError ? "err" : "ok"}`;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
+}
+
+let isRefreshingBalance = false;
+async function refreshUserBalance(triggerBtn) {
+  const isBn = state.lang !== "en";
+  if (isRefreshingBalance) return;
+  if (!state.user?.uid) {
+    showToast(isBn ? "আগে লগইন করুন।" : "Please log in first.", true);
+    return;
+  }
+  isRefreshingBalance = true;
+  const btns = document.querySelectorAll("[data-refresh-balance]");
+  btns.forEach((b) => {
+    b.classList.add("spinning");
+    b.disabled = true;
+  });
+  const startedAt = Date.now();
+  try {
+    const snap = await getDoc(doc(db, "users", state.user.uid));
+    if (snap.exists()) {
+      state.profile = { ...state.profile, ...snap.data() };
+    }
+    const elapsed = Date.now() - startedAt;
+    if (elapsed < 500) {
+      await new Promise((res) => setTimeout(res, 500 - elapsed));
+    }
+    showToast(isBn ? "ব্যালেন্স আপডেট হয়েছে!" : "Balance refreshed!");
+  } catch (err) {
+    console.warn("Balance refresh failed:", err);
+    showToast(isBn ? "ব্যালেন্স আপডেট করা যায়নি। আবার চেষ্টা করুন।" : "Could not refresh balance. Please try again.", true);
+  } finally {
+    isRefreshingBalance = false;
+    renderApp();
+  }
 }
 
 function mapAuthError(err) {
@@ -1119,6 +1162,9 @@ function showAboutModal() {
 
 // ---------- Navigation Helpers ----------
 function goTab(tab) {
+  if (state.adTimer.opened && !state.adTimer.ready && tab !== "ads") {
+    cancelAdWatchEarly(state.adTimer.duration || 30);
+  }
   state.activeTab = tab;
   state.subView = null;
   state.selectedJob = null;
@@ -1136,6 +1182,9 @@ function goTab(tab) {
 }
 
 function openSubView(name) {
+  if (name !== "ad_detail" && state.adTimer.opened && !state.adTimer.ready) {
+    cancelAdWatchEarly(state.adTimer.duration || 30);
+  }
   state.subView = name;
   if (name === "captcha" && !state.captchaCode) generateCaptcha();
   const highlight = ["deposit", "withdraw", "category_history"].includes(name) ? "profile" : "home";
@@ -1470,6 +1519,29 @@ function drawCaptchaCanvas(canvas) {
   });
 }
 
+function renderScrollingNoticeBar() {
+  const isBn = state.lang !== "en";
+  const latestNotice = state.notices[0];
+  const liveTicker = String(state.webPublic?.tickerText || "").trim();
+  const noticeMsg = liveTicker
+    || (latestNotice ? (isBn ? (latestNotice.messageBn || latestNotice.titleBn || latestNotice.messageEn) : (latestNotice.messageEn || latestNotice.titleEn || latestNotice.messageBn)) : "")
+    || (isBn
+      ? "স্বাগতম nice X money-এ! বন্ধুদের রেফার করুন এবং জিতে নিন আকর্ষণীয় বোনাস! সকল পেমেন্ট ও আপডেট পেতে অফিসিয়াল টেলিগ্রামে যুক্ত থাকুন।"
+      : "Welcome to nice X money! Invite your friends and earn exciting bonuses. Join our official Telegram for payment updates.");
+  const safeText = escapeHtml(String(noticeMsg).replace(/\s+/g, " ").trim());
+  return `
+    <div class="apk-marquee-notice" role="marquee" aria-label="${isBn ? "গুরুত্বপূর্ণ নোটিশ" : "Notice"}">
+      <span class="apk-marquee-ico">${APK_SVG.megaphone}</span>
+      <div class="apk-marquee-viewport">
+        <div class="apk-marquee-track">
+          <span>${safeText}</span>
+          <span aria-hidden="true">${safeText}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 // ---------- HOME DASHBOARD (EXACT APK SCREENSHOTS 2 & 3) ----------
 function renderHomeView() {
   const isBn = state.lang !== "en";
@@ -1490,6 +1562,7 @@ function renderHomeView() {
   const bIdx = ((state.bannerIdx % banners.length) + banners.length) % banners.length;
 
   return `
+    ${renderScrollingNoticeBar()}
     <div>
       <div class="apk-banner-viewport" id="apk-banner-viewport">
         <div class="apk-banner-track" style="transform:translateX(-${bIdx * 100}%);">
@@ -1524,7 +1597,13 @@ function renderHomeView() {
         </div>
 
         <div class="apk-balance-label">${isBn ? "মোট ব্যালেন্স" : "Total Balance"}</div>
-        <div class="apk-balance-value">${bal}</div>
+        <div class="apk-balance-row">
+          <div class="apk-balance-value">${bal}</div>
+          <button type="button" class="apk-bal-refresh-btn" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
+            ${APK_SVG.refresh}
+            <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
+          </button>
+        </div>
 
         <div class="apk-pastel-strip">
           <div class="apk-pastel-tile pink"><strong>${inc}</strong><span>${isBn ? "মোট ইনকাম" : "Total Income"}</span></div>
@@ -1778,8 +1857,23 @@ function renderMyProductsView() {
   `;
 }
 
-// ---------- MY JOBS (NO pending badge on feed cards!) ----------
+// ---------- MY JOBS (Screenshot-matched Micro Job cards, NO pending badge!) ----------
+function getMicroJobBadgeSvg(job, idx) {
+  const cycle = [APK_SVG.rocket, APK_SVG.star, APK_SVG.flame, APK_SVG.checkCircle];
+  const title = String(job.title || "").toLowerCase();
+  if (title.includes("gmail") || title.includes("জিমেইল") || title.includes("mail")) return APK_SVG.flame;
+  if (job.category === "TELEGRAM" || title.includes("telegram") || title.includes("টেলিগ্রাম")) {
+    return idx % 2 === 0 ? APK_SVG.star : APK_SVG.checkCircle;
+  }
+  if (job.category === "TIKTOK") return APK_SVG.rocket;
+  if (job.category === "SIGNUP") return APK_SVG.flame;
+  if (job.category === "FACEBOOK") return APK_SVG.star;
+  if (job.category === "YOUTUBE") return APK_SVG.rocket;
+  return cycle[idx % cycle.length];
+}
+
 function renderJobsView() {
+  const isBn = state.lang !== "en";
   const q = state.jobSearch.trim().toLowerCase();
   const cat = state.jobCategory;
   const jobs = state.microJobs.filter((j) => {
@@ -1789,47 +1883,59 @@ function renderJobsView() {
   });
 
   const catOptions = Object.entries(JOB_CATEGORIES)
-    .map(([k, lbl]) => `<option value="${k}" ${cat === k ? "selected" : ""}>${lbl}</option>`)
+    .map(([k, lbl]) => {
+      const label = k === "ALL" ? (isBn ? "সকল ক্যাটাগরি" : "All Categories") : (k === "OTHER" ? (isBn ? "অন্যান্য" : "Other") : lbl);
+      return `<option value="${k}" ${cat === k ? "selected" : ""}>${label}</option>`;
+    })
     .join("");
 
   return `
-    <div class="subview-header">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="back-btn" data-nav-tab="home">← হোম</button>
-        <strong style="font-size:1.05rem;">মাই জবস</strong>
+    <div class="mj-page-sheet">
+      <div class="subview-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="back-btn" data-nav-tab="home">← ${isBn ? "হোম" : "Home"}</button>
+          <strong style="font-size:1.05rem;">${isBn ? "মাই জবস" : "Micro Jobs"}</strong>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="back-btn" data-open-sub="job_history">${isBn ? "হিস্টোরি" : "History"}</button>
+          <button type="button" class="pill-cta" id="open-post-job-btn">+ ${isBn ? "কাজ দিন" : "Post Job"}</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="back-btn" data-open-sub="job_history">হিস্টোরি</button>
-        <button type="button" class="pill-cta" id="open-post-job-btn">+ কাজ দিন</button>
+
+      <div class="mj-cat-card">
+        <div class="mj-select-wrap">
+          <select id="job-cat-select" class="mj-cat-select" aria-label="${isBn ? "ক্যাটাগরি নির্বাচন করুন" : "Select category"}">${catOptions}</select>
+          <span class="mj-select-chevron" aria-hidden="true">${APK_SVG.chevronDown}</span>
+        </div>
+      </div>
+
+      <div class="mj-job-list">
+        ${jobs.length ? jobs.map((job, idx) => {
+          const done = Number(job.completedSpots || 0);
+          const total = Math.max(1, Number(job.totalSpots || 1));
+          const left = Math.max(0, total - done);
+          const pct = Math.min(100, Math.round((done / total) * 100));
+          const rewardStr = `৳${Number(job.rewardPerSpot || 0).toFixed(2)}`;
+          const spotsStr = isBn ? `${left}টি খালি` : `${left} spots left`;
+          return `
+            <button type="button" class="job-card" data-open-job="${escapeHtml(job.id)}">
+              <span class="job-card-icon" aria-hidden="true">${getMicroJobBadgeSvg(job, idx)}</span>
+              <div class="job-card-body">
+                <div class="job-card-title">${escapeHtml(job.title)}</div>
+                <div class="job-card-meta">
+                  <span class="reward-pill">${rewardStr}</span>
+                  <span class="spots-text">${APK_SVG.userCircle}<span>${spotsStr}</span></span>
+                </div>
+              </div>
+              <div class="job-card-progress">
+                <strong>${done} / ${total}</strong>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>
+            </button>
+          `;
+        }).join("") : `<div class="empty-state">${isBn ? "এই মুহূর্তে কোনো কাজ পাওয়া যায়নি।" : "No jobs available right now."}</div>`}
       </div>
     </div>
-
-    <div class="search-row">
-      <input type="search" id="job-search-input" class="plain-input" placeholder="কাজ খুঁজুন..." value="${escapeHtml(state.jobSearch)}" />
-      <select id="job-cat-select" class="plain-select">${catOptions}</select>
-    </div>
-
-    ${jobs.length ? jobs.map((job) => {
-      const done = Number(job.completedSpots || 0);
-      const total = Math.max(1, Number(job.totalSpots || 1));
-      const left = Math.max(0, total - done);
-      const pct = Math.min(100, Math.round((done / total) * 100));
-      return `
-        <button type="button" class="job-card" data-open-job="${escapeHtml(job.id)}">
-          <div class="job-card-body">
-            <div class="job-card-title">${escapeHtml(job.title)}</div>
-            <div class="job-card-meta">
-              <span class="reward-pill">৳${Number(job.rewardPerSpot || 0)}</span>
-              <span class="spots-text">${left} টি স্পট বাকি</span>
-            </div>
-          </div>
-          <div class="job-card-progress">
-            <strong>${done}/${total}</strong>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          </div>
-        </button>
-      `;
-    }).join("") : `<div class="empty-state">এই মুহূর্তে কোনো কাজ পাওয়া যায়নি।</div>`}
   `;
 }
 
@@ -2033,18 +2139,67 @@ function stopAdTimer() {
   }
 }
 
-function startAdTimer(ad) {
+function resetAdTimerState() {
   stopAdTimer();
+  state.adTimer.adId = null;
+  state.adTimer.duration = 30;
+  state.adTimer.opened = false;
+  state.adTimer.startedAt = 0;
+  state.adTimer.elapsed = 0;
+  state.adTimer.ready = false;
+  state.adTimer.sawHidden = false;
+}
+
+function cancelAdWatchEarly(duration) {
+  const secs = Math.max(5, Number(duration || state.adTimer.duration || 30));
+  const wasActive = state.adTimer.opened && !state.adTimer.ready;
+  resetAdTimerState();
+  if (wasActive) {
+    showToast(`নির্ধারিত ${secs} সেকেন্ড দেখার আগে বের হয়ে যাওয়ায় এই অ্যাডের টাকা যোগ হয়নি।`, true);
+  }
+}
+
+function checkAdWatchReturn() {
+  if (!state.adTimer.opened || state.adTimer.ready || !state.adTimer.startedAt) return;
+  const duration = Math.max(5, Number(state.adTimer.duration || 30));
+  const realElapsed = Math.floor((Date.now() - state.adTimer.startedAt) / 1000);
+  if (realElapsed >= duration) {
+    state.adTimer.elapsed = realElapsed;
+    state.adTimer.ready = true;
+    stopAdTimer();
+    const timerText = document.getElementById("ad-timer-status");
+    const claimBtn = document.getElementById("claim-ad-reward-btn");
+    if (timerText) timerText.textContent = "✅ সময় পূর্ণ হয়েছে! এখন আয় সংগ্রহ করুন।";
+    if (claimBtn) {
+      claimBtn.disabled = false;
+      claimBtn.textContent = "✅ আয় সংগ্রহ করুন";
+    }
+    return;
+  }
+  if (state.adTimer.sawHidden) {
+    cancelAdWatchEarly(duration);
+    if (state.subView === "ad_detail") renderApp();
+  }
+}
+
+function startAdTimer(ad) {
+  resetAdTimerState();
+  const duration = Math.max(5, Number(ad.durationSeconds || 30));
   const url = safeUrl(ad.actionUrl) || "https://t.me/shopxmoneyn";
-  window.open(url, "_blank", "noopener");
   state.adTimer.adId = ad.id;
+  state.adTimer.duration = duration;
   state.adTimer.opened = true;
   state.adTimer.startedAt = Date.now();
   state.adTimer.elapsed = 0;
   state.adTimer.ready = false;
+  state.adTimer.sawHidden = false;
+  window.open(url, "_blank", "noopener");
 
-  const duration = Math.max(5, Number(ad.durationSeconds || 30));
   state.adTimer.intervalId = setInterval(() => {
+    if (!state.adTimer.opened || state.adTimer.adId !== ad.id) {
+      stopAdTimer();
+      return;
+    }
     const secs = Math.floor((Date.now() - state.adTimer.startedAt) / 1000);
     state.adTimer.elapsed = secs;
     if (secs >= duration) {
@@ -2263,7 +2418,13 @@ function renderDepositView() {
 
       <div class="apk-emerald-hero">
         <div class="apk-emerald-hero-label">${isBn ? "প্রধান ওয়ালেট ব্যালেন্স" : "Main Wallet Balance"}</div>
-        <div class="apk-emerald-hero-amt">৳ ${balInt.toLocaleString("en-US")}.00</div>
+        <div class="apk-hero-bal-row">
+          <div class="apk-emerald-hero-amt">৳ ${balInt.toLocaleString("en-US")}.00</div>
+          <button type="button" class="apk-bal-refresh-btn light" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
+            ${APK_SVG.refresh}
+            <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
+          </button>
+        </div>
         <div class="apk-emerald-hero-sub">${isBn ? "ডিপোজিটের সময়: ২৪ ঘণ্টা • তাৎক্ষণিক জমা যাচাই" : "Deposit Hours: 24/7 • Verified Send Money"}</div>
         <div class="apk-emerald-hero-clock">${isBn ? "লাইভ সময়:" : "Live Time:"} <strong id="wallet-live-clock">${currentDhakaClockStr()}</strong></div>
       </div>
@@ -2370,7 +2531,13 @@ function renderWithdrawView() {
 
       <div class="apk-emerald-hero">
         <div class="apk-emerald-hero-label">${isBn ? "প্রধান ওয়ালেট ব্যালেন্স" : "Main Wallet Balance"}</div>
-        <div class="apk-emerald-hero-amt">৳ ${balInt.toLocaleString("en-US")}.00</div>
+        <div class="apk-hero-bal-row">
+          <div class="apk-emerald-hero-amt">৳ ${balInt.toLocaleString("en-US")}.00</div>
+          <button type="button" class="apk-bal-refresh-btn light" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
+            ${APK_SVG.refresh}
+            <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
+          </button>
+        </div>
         <div class="apk-emerald-hero-sub">${isBn ? "উত্তোলনের সময়: ২৪ ঘণ্টা • দৈনিক উত্তোলন: ৯৯৯ বার" : "Withdraw Hours: 24/7 • Daily Limit: 999 Times"}</div>
         <div class="apk-emerald-hero-clock">${isBn ? "লাইভ সময়:" : "Live Time:"} <strong id="wallet-live-clock">${currentDhakaClockStr()}</strong></div>
       </div>
@@ -2458,7 +2625,13 @@ function renderRechargeView() {
 
       <div class="apk-magenta-hero">
         <div class="apk-magenta-hero-label">${isBn ? "আপনার বর্তমান ব্যালেন্স" : "Your Current Balance"}</div>
-        <div class="apk-magenta-hero-amt">৳${balInt.toLocaleString("en-US")}.00</div>
+        <div class="apk-hero-bal-row">
+          <div class="apk-magenta-hero-amt">৳${balInt.toLocaleString("en-US")}.00</div>
+          <button type="button" class="apk-bal-refresh-btn light" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
+            ${APK_SVG.refresh}
+            <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
+          </button>
+        </div>
       </div>
 
       <button type="button" class="apk-history-pill" id="rc-open-history-btn">
@@ -2711,6 +2884,7 @@ function renderReferView() {
   const totalRefIncome = state.referrals.reduce((s, r) => s + Number(r.commissionAmount || 0), 0);
 
   return `
+    ${renderScrollingNoticeBar()}
     <div class="apk-glass-card" style="text-align:center;padding:20px 18px;">
       <div style="display:inline-flex;align-items:center;gap:6px;background:#EAF1FF;color:#2563EB;border:1px solid rgba(37,99,235,0.22);border-radius:999px;padding:6px 14px;font-size:0.84rem;font-weight:800;margin-bottom:10px;">
         ${APK_SVG.gift} <span>${isBn ? "রেফার ও বোনাস" : "REFER & EARN"}</span>
@@ -2785,9 +2959,17 @@ function renderProfileView() {
           </div>
           <span class="apk-status-active">✓ ${p.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(p.status)}</span>
         </div>
-        <div class="apk-pastel-strip" style="margin-top:12px;">
-          <div class="apk-pastel-tile pink"><strong>${bal}</strong><span>${isBn ? "মোট ব্যালেন্স" : "Balance"}</span></div>
-          <div class="apk-pastel-tile blue"><strong>${inc}</strong><span>${isBn ? "মোট ইনকাম" : "Income"}</span></div>
+        <div class="apk-balance-label">${isBn ? "মোট ব্যালেন্স" : "Total Balance"}</div>
+        <div class="apk-balance-row">
+          <div class="apk-balance-value">${bal}</div>
+          <button type="button" class="apk-bal-refresh-btn" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
+            ${APK_SVG.refresh}
+            <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
+          </button>
+        </div>
+        <div class="apk-pastel-strip">
+          <div class="apk-pastel-tile pink"><strong>${inc}</strong><span>${isBn ? "মোট ইনকাম" : "Total Income"}</span></div>
+          <div class="apk-pastel-tile blue"><strong>৳${Number(p.totalDeposit || 0).toLocaleString("en-US")}</strong><span>${isBn ? "মোট রিচার্জ" : "Total Deposit"}</span></div>
           <div class="apk-pastel-tile mint"><strong>${Number(p.activePackagesCount || 0)}</strong><span>${isBn ? "সক্রিয় প্রোডাক্ট" : "Active Plans"}</span></div>
         </div>
       </div>
@@ -3121,6 +3303,9 @@ function bindAppEvents(root) {
   root.querySelectorAll("[data-open-helpline]").forEach((btn) => {
     btn.addEventListener("click", showHelplineModal);
   });
+  root.querySelectorAll("[data-refresh-balance]").forEach((btn) => {
+    btn.addEventListener("click", () => refreshUserBalance(btn));
+  });
   root.querySelectorAll("[data-banner-idx]").forEach((dot) => {
     dot.addEventListener("click", () => {
       state.bannerIdx = parseInt(dot.dataset.bannerIdx, 10) || 0;
@@ -3360,15 +3545,17 @@ function bindAppEvents(root) {
       const ad = state.sponsoredAds.find((a) => a.id === btn.dataset.openAd);
       if (ad) {
         state.selectedAd = ad;
-        stopAdTimer();
-        state.adTimer.opened = false;
-        state.adTimer.ready = false;
+        resetAdTimerState();
         openSubView("ad_detail");
       }
     });
   });
   root.querySelector("#back-from-ad-btn")?.addEventListener("click", () => {
-    stopAdTimer();
+    if (state.adTimer.opened && !state.adTimer.ready) {
+      cancelAdWatchEarly(state.adTimer.duration || state.selectedAd?.durationSeconds || 30);
+    } else {
+      resetAdTimerState();
+    }
     state.selectedAd = null;
     goTab("ads");
   });
@@ -3377,7 +3564,13 @@ function bindAppEvents(root) {
   });
   root.querySelector("#claim-ad-reward-btn")?.addEventListener("click", async (e) => {
     const ad = state.selectedAd;
-    if (!ad || !state.adTimer.ready) return;
+    const duration = Math.max(5, Number(ad?.durationSeconds || 30));
+    const realElapsed = Math.floor((Date.now() - Number(state.adTimer.startedAt || 0)) / 1000);
+    if (!ad || !state.adTimer.opened || state.adTimer.adId !== ad.id || !state.adTimer.ready || realElapsed < duration) {
+      cancelAdWatchEarly(duration);
+      renderApp();
+      return;
+    }
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
@@ -4104,3 +4297,40 @@ onAuthStateChanged(auth, async (user) => {
     hideAppSplash();
   }
 });
+
+// ---------- Strict Ad Return Check (early exit = no reward) ----------
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    if (state.adTimer.opened && !state.adTimer.ready) {
+      state.adTimer.sawHidden = true;
+    }
+  } else if (document.visibilityState === "visible") {
+    checkAdWatchReturn();
+  }
+});
+window.addEventListener("focus", checkAdWatchReturn);
+
+// ---------- Disable Pinch / Double-Tap / Gesture / Ctrl+Wheel Zoom ----------
+["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+  document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+});
+document.addEventListener("touchmove", (e) => {
+  if (e.touches && e.touches.length > 1) {
+    e.preventDefault();
+  }
+}, { passive: false });
+document.addEventListener("wheel", (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+let _lastTouchEndMs = 0;
+document.addEventListener("touchend", (e) => {
+  const now = Date.now();
+  const isInteractive = e.target && e.target.closest && e.target.closest("button, a, input, textarea, select, label");
+  if (!isInteractive && now - _lastTouchEndMs <= 300) {
+    e.preventDefault();
+  }
+  _lastTouchEndMs = now;
+}, { passive: false });
+
