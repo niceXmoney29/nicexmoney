@@ -103,8 +103,7 @@ const APK_SVG = {
   flame: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2s.8 3.2-1.2 5.4c-1.5 1.7-1.6 3.5-1.6 3.5S9.2 9.4 9.5 7.2C6.8 9.2 5.5 12.1 5.5 14.5 5.5 18.6 8.6 22 12.6 22c3.8 0 6.9-3.1 6.9-6.9 0-4.2-2.8-6.8-3.7-9.6-.5 1.5-1.3 2.5-2.3 3.2.8-2.4.9-4.7 0-6.7zm-.9 17.2c-1.7 0-3-1.3-3-2.9 0-1.5 1.1-2.5 2.1-3.5.4 1 1.3 1.6 1.3 1.6s1.6-.9 1.6-2.5c.9 1.1 1.4 2.4 1.4 3.8 0 2-1.5 3.5-3.4 3.5z"/></svg>`,
   checkCircle: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>`,
   userCircle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 13.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z"/></svg>`,
-  chevronDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`,
-  download: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+  chevronDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`
 };
 
 const OPERATORS = [
@@ -437,115 +436,6 @@ async function refreshUserBalance(triggerBtn) {
     isRefreshingBalance = false;
     renderApp();
   }
-}
-
-// ---------- 1-Click App Download / Install (APK + PWA) ----------
-let deferredInstallPrompt = null;
-let isAppInstalledStandalone =
-  (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
-  window.navigator.standalone === true;
-
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-});
-window.addEventListener("appinstalled", () => {
-  deferredInstallPrompt = null;
-  isAppInstalledStandalone = true;
-  showToast(state.lang !== "en" ? "nice X money অ্যাপ ইনস্টল সম্পন্ন হয়েছে!" : "nice X money app installed!");
-});
-
-function getConfiguredAppDownloadUrl() {
-  const wp = { ...state.appConfig, ...state.webPublic };
-  const raw = String(wp.appDownloadUrl || "").trim();
-  if (!/^https?:\/\//i.test(raw)) return "";
-  try {
-    const parsed = new URL(raw);
-    const pathLower = parsed.pathname.toLowerCase();
-    if (pathLower.endsWith(".apk") || pathLower.endsWith(".aab") || pathLower.endsWith(".zip")) return raw;
-    const norm = (u) => String(u || "").trim().replace(/\/+$/, "").toLowerCase();
-    const defaultRoots = [
-      norm(window.location.origin),
-      norm(cfg.publicUrl || "https://nicexmoney.netlify.app/"),
-      norm(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev")
-    ];
-    if (defaultRoots.includes(norm(raw))) return "";
-    return raw;
-  } catch {
-    return "";
-  }
-}
-
-function showAppDownloadGuideModal(downloadUrl) {
-  const isBn = state.lang !== "en";
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
-  openModal(`
-    <div class="modal-header">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <img src="assets/logo.png" alt="nice X money" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
-        <h3 style="font-size:1.08rem;font-weight:800;margin:0;">${isBn ? "অ্যাপ ডাউনলোড ও ইনস্টল" : "Download & Install App"}</h3>
-      </div>
-      <button type="button" class="modal-close-btn" data-close-modal>✕</button>
-    </div>
-    <p style="font-size:0.88rem;color:#334155;line-height:1.55;margin:10px 0 12px;">
-      ${isBn
-        ? (isIos
-            ? "iPhone / iPad-এ অ্যাপটি ইনস্টল করতে Safari-এর নিচের <strong>Share</strong> বাটনে ট্যাপ করে <strong>Add to Home Screen</strong> নির্বাচন করুন।"
-            : "আপনার মোবাইলে <strong>nice X money</strong> অ্যাপটি ইনস্টল করতে ব্রাউজারের উপরের <strong>⋮ (মেনু)</strong> বাটনে ট্যাপ করে <strong>Install app / Add to Home screen</strong> চাপুন।")
-        : (isIos
-            ? "To install on iPhone / iPad, tap <strong>Share</strong> in Safari and choose <strong>Add to Home Screen</strong>."
-            : "Tap your browser <strong>⋮ (Menu)</strong> and choose <strong>Install app / Add to Home screen</strong> to install nice X money.")}
-    </p>
-    ${downloadUrl ? `
-      <a href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener noreferrer" class="primary-btn" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:8px;">
-        ${APK_SVG.download}
-        <span>${isBn ? "সরাসরি ডাউনলোড লিংক খুলুন" : "Open Download Link"}</span>
-      </a>
-    ` : ""}
-    <button type="button" class="back-btn" style="width:100%;justify-content:center;padding:11px;font-weight:700;" data-close-modal>${isBn ? "ঠিক আছে" : "Got it"}</button>
-  `);
-}
-
-async function handleAppDownload() {
-  const isBn = state.lang !== "en";
-  const directUrl = getConfiguredAppDownloadUrl();
-  if (directUrl) {
-    const isFile = /\.(apk|aab|zip)(\?|#|$)/i.test(directUrl);
-    const a = document.createElement("a");
-    a.href = directUrl;
-    if (isFile) {
-      a.setAttribute("download", "nice-x-money.apk");
-    } else {
-      a.target = "_blank";
-    }
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    showToast(isBn ? "অ্যাপ ডাউনলোড শুরু হচ্ছে..." : "Starting app download...");
-    return;
-  }
-
-  if (deferredInstallPrompt) {
-    try {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      if (choice && choice.outcome === "accepted") {
-        showToast(isBn ? "nice X money অ্যাপ ইনস্টল হচ্ছে!" : "Installing nice X money...");
-      }
-      return;
-    } catch (err) {
-      console.warn("Install prompt failed:", err);
-    }
-  }
-
-  if (isAppInstalledStandalone) {
-    showToast(isBn ? "অ্যাপটি আগেই আপনার ফোনে ইনস্টল করা আছে!" : "App is already installed!");
-    return;
-  }
-
-  showAppDownloadGuideModal("");
 }
 
 function mapAuthError(err) {
@@ -1807,16 +1697,6 @@ function renderHomeView() {
         <div class="apk-tile-sub" style="color:#475569;font-weight:600;">${isBn ? "বন্ধুদের আমন্ত্রণ জানিয়ে কমিশন আয় করুন" : "Invite friends & earn commission"}</div>
       </div>
       <span class="apk-ref-pill">+${Number(state.appConfig.referralCommissionPercent || 10)}% • ${Number(p.referralCount || 0)} ${isBn ? "জন" : ""}</span>
-    </button>
-
-    <!-- 1-Click App Download Banner -->
-    <button type="button" class="apk-download-banner" data-download-app>
-      <span class="apk-download-icon-sq">${APK_SVG.download}</span>
-      <div class="apk-download-text">
-        <div class="apk-download-title">${isBn ? "অ্যাপ ডাউনলোড" : "App Download"}</div>
-        <div class="apk-download-sub">${isBn ? "এক ক্লিকে মোবাইলে ডাউনলোড ও ইনস্টল করুন" : "One-click download & install on mobile"}</div>
-      </div>
-      <span class="apk-download-pill">${APK_SVG.download}<span>${isBn ? "ডাউনলোড" : "Download"}</span></span>
     </button>
 
     <!-- Quick Actions 4-Col Card -->
@@ -3110,7 +2990,6 @@ function renderProfileView() {
     <button type="button" class="apk-menu-card" style="background:#F0FDF4;" data-open-hist="DEPOSIT"><span class="apk-menu-icon-sq apk-bg-green">${APK_SVG.arrowDown}</span><span>${isBn ? "ডিপোজিট হিস্টোরি" : "Deposit History"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#FFF1F2;" data-open-hist="MOBILE_RECHARGE"><span class="apk-menu-icon-sq apk-bg-pink">${APK_SVG.phone}</span><span>${isBn ? "মোবাইল রিচার্জ হিস্টোরি" : "Mobile Recharge History"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#EFF6FF;" data-open-hist="WORK"><span class="apk-menu-icon-sq apk-bg-blue">${APK_SVG.workHist}</span><span>${isBn ? "কাজের হিস্টোরি" : "Work History"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#ECFDF5;" data-download-app><span class="apk-menu-icon-sq apk-bg-green">${APK_SVG.download}</span><span>${isBn ? "অ্যাপ ডাউনলোড" : "App Download"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#F4F8FE;" id="prof-about-btn"><span class="apk-menu-icon-sq apk-bg-blue">${APK_SVG.info}</span><span>${isBn ? "আমাদের সম্পর্কে" : "About Us"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#F3F8FE;" id="prof-telegram-popup-btn"><span class="apk-menu-icon-sq apk-bg-telegram">${APK_SVG.telegram}</span><span>${isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#F6F5FE;" id="prof-help-btn"><span class="apk-menu-icon-sq apk-bg-purple">${APK_SVG.headset}</span><span>${isBn ? "হেল্প লাইন" : "Helpline"}</span><span class="apk-menu-chevron">›</span></button>
@@ -3426,9 +3305,6 @@ function bindAppEvents(root) {
   });
   root.querySelectorAll("[data-refresh-balance]").forEach((btn) => {
     btn.addEventListener("click", () => refreshUserBalance(btn));
-  });
-  root.querySelectorAll("[data-download-app]").forEach((btn) => {
-    btn.addEventListener("click", handleAppDownload);
   });
   root.querySelectorAll("[data-banner-idx]").forEach((dot) => {
     dot.addEventListener("click", () => {
