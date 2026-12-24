@@ -128,33 +128,33 @@ private val PackageBdtNumberFormat = object : ThreadLocal<NumberFormat>() {
     override fun initialValue(): NumberFormat = NumberFormat.getNumberInstance(Locale.US)
 }
 
-private val PackageHeroGradientBrush = Brush.linearGradient(listOf(SkyCanvasMid, MenuBlue, VioletGlow))
-private val PackageSelectedPillBrush = Brush.horizontalGradient(listOf(MenuBlue, VioletGlow))
+private val PackageHeroGradientBrush = Brush.linearGradient(listOf(Color(0xFFEA1E63), Color(0xFFD80056), Color(0xFFC6004F)))
+private val PackageSelectedPillBrush = Brush.horizontalGradient(listOf(Color(0xFFEA1E63), Color(0xFFD10053)))
 
 private val PackageCoinPalettes = listOf(
-    listOf(Color(0xFFFFF3B0), AmberFabGold, AmberPending),
-    listOf(Color(0xFF34D399), Color(0xFF10B981), Color(0xFF059669)),
-    listOf(Color(0xFFF1F5F9), Color(0xFFCBD5E1), Color(0xFF64748B)),
-    listOf(Color(0xFFFDE68A), Color(0xFFF59E0B), Color(0xFFD97706)),
-    listOf(Color(0xFFA5B4FC), Color(0xFF6366F1), Color(0xFF4338CA)),
-    listOf(Color(0xFFFEF08A), Color(0xFFEAB308), Color(0xFFB45309)),
-    listOf(Color(0xFFBAE6FD), Color(0xFF0EA5E9), Color(0xFF0369A1)),
-    listOf(Color(0xFF93C5FD), Color(0xFF3B82F6), Color(0xFF1D4ED8)),
-    listOf(Color(0xFFFDA4AF), Color(0xFFF43F5E), Color(0xFFBE123C)),
-    listOf(Color(0xFFD8B4FE), Color(0xFF9333EA), Color(0xFF6B21A8))
+    listOf(Color(0xFFEA1E63), Color(0xFFD10053), Color(0xFFC6004F)),
+    listOf(Color(0xFFFEE9F2), Color(0xFFEA1E63), Color(0xFFD10053)),
+    listOf(Color(0xFFD80056), Color(0xFFC6004F), Color(0xFFEA1E63)),
+    listOf(Color(0xFFEA1E63), Color(0xFFD80056), Color(0xFFC6004F)),
+    listOf(Color(0xFFFFFFFF), Color(0xFFFEE9F2), Color(0xFFEA1E63)),
+    listOf(Color(0xFFD10053), Color(0xFFC6004F), Color(0xFFEA1E63)),
+    listOf(Color(0xFFEA1E63), Color(0xFFD10053), Color(0xFFC6004F)),
+    listOf(Color(0xFFFEE9F2), Color(0xFFD80056), Color(0xFFC6004F)),
+    listOf(Color(0xFFD80056), Color(0xFFEA1E63), Color(0xFFC6004F)),
+    listOf(Color(0xFFEA1E63), Color(0xFFC6004F), Color(0xFFD10053))
 )
 
 private val PackageCoinBorderColors = listOf(
-    Color(0xFFFDE68A),
-    Color(0xFFA7F3D0),
-    Color(0xFFE2E8F0),
-    Color(0xFFFDE68A),
-    Color(0xFFC7D2FE),
-    Color(0xFFFDE68A),
-    Color(0xFFBAE6FD),
-    Color(0xFFBFDBFE),
-    Color(0xFFFECDD3),
-    Color(0xFFE9D5FF)
+    Color(0xFFF8C6DA),
+    Color(0xFFF8C6DA),
+    Color(0xFFFEE9F2),
+    Color(0xFFF8C6DA),
+    Color(0xFFF8C6DA),
+    Color(0xFFF8C6DA),
+    Color(0xFFFEE9F2),
+    Color(0xFFF8C6DA),
+    Color(0xFFF8C6DA),
+    Color(0xFFF8C6DA)
 )
 
 private fun formatBdtDecimals(amount: Long): String =
@@ -1011,7 +1011,7 @@ private fun PackageCoinEmblem(index: Int) {
                 else -> Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
-                    tint = Color(0xFFFFFBEB),
+                    tint = Color.White,
                     modifier = Modifier.size(32.dp)
                 )
             }
@@ -1309,7 +1309,7 @@ fun DailyCheckInDialog(
                         .clip(RoundedCornerShape(14.dp))
                         .background(AmberFabGold)
                 ) {
-                    Icon(Icons.Default.CardGiftcard, null, tint = Color(0xFF451A03), modifier = Modifier.size(24.dp))
+                    Icon(Icons.Default.CardGiftcard, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(

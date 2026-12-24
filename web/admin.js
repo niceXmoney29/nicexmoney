@@ -55,8 +55,9 @@ export function renderAdminView(state, helpers) {
         <label class="form-label">বর্ণনা (Hero Subtitle)</label>
         <textarea id="adm-hero-subtitle" class="plain-textarea">${escapeHtml(wp.webHeroSubtitle || ac.webHeroSubtitle || "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ, রেফার এবং আরও অনেক সুযোগ — সবকিছু এক জায়গায়।")}</textarea>
 
-        <label class="form-label">উপরের লাইভ আপডেট নোটিশ বার (খালি রাখলে লুকানো থাকবে)</label>
-        <input type="text" id="adm-ticker" class="plain-input" placeholder="যেমন: নতুন মাইক্রো জব ও অ্যাড যোগ হয়েছে!" value="${escapeHtml(wp.webTickerMessage || ac.webTickerMessage || "")}" />
+        <label class="form-label">উপরের স্ক্রলিং নোটিফিকেশন / নোটিশ বার (ওয়েবসাইটের উপরে যা দেখাতে চান লিখুন)</label>
+        <textarea id="adm-ticker" class="plain-textarea" maxlength="400" placeholder="যেমন: স্বাগতম! আজ নতুন মাইক্রো জব ও অ্যাড যোগ হয়েছে — এখনই কাজ শুরু করুন!">${escapeHtml(wp.webTickerMessage ?? ac.webTickerMessage ?? "")}</textarea>
+        <div class="field-hint" style="margin-top:2px;">এখানে যা লিখবেন সেটি ওয়েবসাইটের একেবারে উপরের চলমান নোটিফিকেশন বারে সাথে সাথে দেখাবে (সর্বোচ্চ ৪০০ অক্ষর)।</div>
 
         <label class="form-label">ওয়েবসাইট ভার্সন ট্যাগ</label>
         <input type="text" id="adm-version" class="plain-input" value="${escapeHtml(wp.webVersion || ac.webVersion || "v1.0.0")}" />
@@ -69,7 +70,7 @@ export function renderAdminView(state, helpers) {
         <label class="form-label">পপআপ মেসেজ</label>
         <textarea id="adm-popup-msg" class="plain-textarea">${escapeHtml(wp.popupMessage || ac.popupMessage || "সব নতুন কাজ, আপডেট এবং পেমেন্ট প্রুফ সবার আগে পেতে আমাদের অফিসিয়াল টেলিগ্রাম চ্যানেলে জয়েন হন!")}</textarea>
         <label class="form-label">পপআপ বাটনের লেখা</label>
-        <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(wp.popupButtonText || ac.popupButtonText || "✈️ আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন")}" />
+        <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(String(wp.popupButtonText || ac.popupButtonText || "আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন").replace(/[\u{2708}\u{FE0F}]/gu, "").trim())}" />
         <label class="form-label">টেলিগ্রাম লিংক</label>
         <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/shopxmoneyn")}" />
         <label class="form-label">imo হেল্প লাইন নম্বর</label>
@@ -221,6 +222,12 @@ export function renderAdminView(state, helpers) {
     `;
   } else if (tab === "content") {
     body = `
+      <div class="section-card">
+        <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:6px;">🔔 উপরের নোটিফিকেশন বার (যেকোনো লেখা সেট করুন)</h3>
+        <p class="field-hint" style="margin-bottom:6px;">ওয়েবসাইটের উপরে যে স্ক্রলিং নোটিফিকেশন লাইনটি চলে, সেখানে যেকোনো লেখা লিখতে নিচে লিখে সেভ করুন।</p>
+        <textarea id="adm-top-notice-input" class="plain-textarea" maxlength="400" placeholder="এখানে আপনার পছন্দমতো যেকোনো নোটিফিকেশন বা ঘোষণা লিখুন...">${escapeHtml(wp.webTickerMessage ?? ac.webTickerMessage ?? "")}</textarea>
+        <button type="button" id="adm-top-notice-save-btn" class="primary-btn" style="margin-top:8px;">উপরের নোটিফিকেশন সেভ করুন</button>
+      </div>
       <div class="section-card">
         <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:6px;">📢 নতুন নোটিশ প্রকাশ করুন</h3>
         <input type="text" id="adm-nt-title" class="plain-input" placeholder="নোটিশের শিরোনাম (বাংলা)" />
@@ -510,6 +517,25 @@ export function bindAdminEvents(root, ctx) {
         showToast(err?.message || "আপডেট ব্যর্থ।", true);
       }
     });
+  });
+
+  // Quick-save Top Scrolling Notification Bar from Notice & Ads tab
+  root.querySelector("#adm-top-notice-save-btn")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const text = (root.querySelector("#adm-top-notice-input")?.value || "").trim().slice(0, 400);
+    btn.disabled = true;
+    try {
+      await setDoc(doc(db, "web_public", "live"), {
+        webTickerMessage: text,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      state.webPublic = { ...(state.webPublic || {}), webTickerMessage: text };
+      showToast(text ? "উপরের নোটিফিকেশন বার আপডেট হয়েছে!" : "উপরের নোটিফিকেশন বার খালি করা হয়েছে।");
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || "নোটিফিকেশন সেভ করা যায়নি।", true);
+      btn.disabled = false;
+    }
   });
 
   // Publish / Toggle / Delete Notice

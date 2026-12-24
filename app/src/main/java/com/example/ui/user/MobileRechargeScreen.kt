@@ -104,10 +104,10 @@ import com.example.ui.theme.TextSecondary
 import java.text.NumberFormat
 import java.util.Locale
 
-private val RechargeMagentaTop = Color(0xFFEC0058)
-private val RechargeMagentaBottom = Color(0xFFAC0041)
-private val RechargeAccentPink = Color(0xFFE11D48)
-private val RechargeCanvasBg = Color(0xFFF6F8FB)
+private val RechargeMagentaTop = Color(0xFFEA1E63)
+private val RechargeMagentaBottom = Color(0xFFC6004F)
+private val RechargeAccentPink = Color(0xFFD10053)
+private val RechargeCanvasBg = Color(0xFFF8F9FB)
 
 data class TelecomOperator(
     val code: String,

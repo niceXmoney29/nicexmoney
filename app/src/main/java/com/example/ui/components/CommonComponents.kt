@@ -173,7 +173,7 @@ private val DhakaTimeOnlyFormat = object : ThreadLocal<SimpleDateFormat>() {
         SimpleDateFormat("hh:mm a", Locale.US).apply { timeZone = DhakaTimeZone }
 }
 private val NavActiveBrush = Brush.linearGradient(
-    listOf(Color(0xFFFB7185), NavActiveCrimson)
+    listOf(Color(0xFFEA1E63), Color(0xFFD10053))
 )
 
 data class WithdrawTimelineDetails(
@@ -333,7 +333,7 @@ fun TopCheckmarkBannerOverlay(
             .testTag("top_checkmark_banner")
     ) {
         banner?.let { activeBanner ->
-            val bgColor = if (activeBanner.isSuccess) Color(0xFF059669) else CrimsonError
+            val bgColor = if (activeBanner.isSuccess) Color(0xFFD10053) else CrimsonError
             Surface(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(50),
@@ -1135,7 +1135,7 @@ fun ActionSuccessDialog(
                         .clip(RoundedCornerShape(22.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFF22C55E), EmeraldSuccess)
+                                listOf(Color(0xFFEA1E63), Color(0xFFD10053))
                             )
                         )
                         .border(2.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(22.dp))
@@ -1257,7 +1257,7 @@ fun OfficialTelegramWelcomeDialog(
                         drawPath(
                             path = path,
                             brush = Brush.linearGradient(
-                                colors = listOf(Color(0xFF1D4ED8), Color(0xFF0EA5E9))
+                                colors = listOf(Color(0xFFEA1E63), Color(0xFFC6004F))
                             )
                         )
                     }
@@ -1333,7 +1333,7 @@ fun OfficialTelegramWelcomeDialog(
                             onDismiss()
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF0D9488),
+                            containerColor = Color(0xFFD10053),
                             contentColor = Color.White
                         ),
                         shape = RoundedCornerShape(14.dp),
@@ -1352,7 +1352,7 @@ fun OfficialTelegramWelcomeDialog(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
                                 contentDescription = null,
-                                tint = Color(0xFF0D9488),
+                                tint = Color(0xFFD10053),
                                 modifier = Modifier.size(14.dp)
                             )
                         }
@@ -1377,7 +1377,7 @@ fun OfficialTelegramWelcomeDialog(
                                 onDismiss()
                             },
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFE0F2FE),
+                            color = Color(0xFFFEE9F2),
                             modifier = Modifier
                                 .size(48.dp)
                                 .testTag("telegram_popup_link_chip")
@@ -1386,7 +1386,7 @@ fun OfficialTelegramWelcomeDialog(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.Send,
                                     contentDescription = strings.telegramJoinBtn,
-                                    tint = Color(0xFF0284C7),
+                                    tint = Color(0xFFEA1E63),
                                     modifier = Modifier.size(21.dp)
                                 )
                             }
@@ -1397,7 +1397,7 @@ fun OfficialTelegramWelcomeDialog(
                                 openImoContact(context, DefaultCatalog.OFFICIAL_HELPLINE_NUMBER, strings.imoReadyToast)
                             },
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFE6F4F1),
+                            color = Color(0xFFFEE9F2),
                             modifier = Modifier
                                 .size(48.dp)
                                 .testTag("telegram_popup_support_btn")
@@ -1406,7 +1406,7 @@ fun OfficialTelegramWelcomeDialog(
                                 Icon(
                                     imageVector = Icons.Default.Forum,
                                     contentDescription = strings.helplinePhoneLabel,
-                                    tint = Color(0xFF0D9488),
+                                    tint = Color(0xFFD10053),
                                     modifier = Modifier.size(21.dp)
                                 )
                             }
@@ -1415,7 +1415,7 @@ fun OfficialTelegramWelcomeDialog(
                         Surface(
                             onClick = { openExternalUrl(context, DefaultCatalog.PUBLIC_APP_URL) },
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFEDE9FE),
+                            color = Color(0xFFFEE9F2),
                             modifier = Modifier
                                 .size(48.dp)
                                 .testTag("telegram_popup_web_btn")
@@ -1424,7 +1424,7 @@ fun OfficialTelegramWelcomeDialog(
                                 Icon(
                                     imageVector = Icons.Default.PlayCircleFilled,
                                     contentDescription = strings.appName,
-                                    tint = Color(0xFF4F46E5),
+                                    tint = Color(0xFFC6004F),
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -1507,7 +1507,7 @@ fun FloatingHelplineFab(
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF10B981), Color(0xFF0D9488))
+                        listOf(Color(0xFFEA1E63), Color(0xFFC6004F))
                     )
                 )
                 .border(2.dp, Color.White, CircleShape)
@@ -1521,7 +1521,7 @@ fun FloatingHelplineFab(
         }
         Surface(
             shape = RoundedCornerShape(50),
-            color = Color(0xFF064E3B),
+            color = Color(0xFFC6004F),
             shadowElevation = 4.dp,
             modifier = Modifier.offset(y = (-7).dp)
         ) {
@@ -1582,7 +1582,7 @@ fun HelplineDialog(
                             Text(
                                 text = strings.helplineSubtitle,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFFE0F2FE)
+                                color = Color(0xFFFEE9F2)
                             )
                         }
                     }
@@ -1731,7 +1731,7 @@ fun HelplineDialog(
                             )
                         },
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFFF5F3FF),
+                        color = Color(0xFFFEE9F2),
                         border = BorderStroke(1.dp, RoyalPurple.copy(alpha = 0.3f)),
                         modifier = Modifier.fillMaxWidth().testTag("helpline_email_card")
                     ) {
@@ -1865,7 +1865,7 @@ fun FloatingCheckInFab(
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFFF43F5E), Color(0xFFE11D48))
+                        listOf(Color(0xFFEA1E63), Color(0xFFD10053))
                     )
                 )
                 .border(2.dp, Color.White, CircleShape)
@@ -1879,7 +1879,7 @@ fun FloatingCheckInFab(
         }
         Surface(
             shape = RoundedCornerShape(50),
-            color = Color(0xFF881337),
+            color = Color(0xFFC6004F),
             shadowElevation = 4.dp,
             modifier = Modifier.offset(y = (-7).dp)
         ) {
@@ -1908,65 +1908,74 @@ fun <T> FloatingBottomNavBar(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val barBrush = Brush.horizontalGradient(
+        listOf(Color(0xFFEA1E63), Color(0xFFD80056), Color(0xFFEA1E63))
+    )
+    val elevateCenter = items.size == 5
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .zIndex(12f)
     ) {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = Color.White,
-            shadowElevation = 10.dp,
-            border = BorderStroke(1.dp, Color.White),
-            modifier = Modifier.fillMaxWidth()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .shadow(
+                    elevation = 12.dp,
+                    ambientColor = Color(0x40C6004F),
+                    spotColor = Color(0x40C6004F)
+                )
+                .background(barBrush)
+                .windowInsetsPadding(WindowInsets.navigationBars)
         ) {
             Row(
                 horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Bottom,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 6.dp, vertical = 8.dp)
             ) {
-                items.forEach { item ->
+                items.forEachIndexed { idx, item ->
                     val isSelected = item.tab == selectedTab
+                    val isCenterRaised = elevateCenter && idx == 2
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                        verticalArrangement = Arrangement.Bottom,
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
                             .clickable { onSelect(item.tab) }
-                            .padding(vertical = 2.dp)
+                            .padding(top = 2.dp, bottom = 2.dp)
                             .testTag(item.testTag)
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(if (isSelected) 40.dp else 34.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .then(
-                                    if (isSelected) {
-                                        Modifier.background(NavActiveBrush)
-                                    } else {
-                                        Modifier.background(Color.Transparent)
-                                    }
+                        if (isCenterRaised) {
+                            Spacer(modifier = Modifier.height(34.dp))
+                        } else {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(13.dp))
+                                    .background(
+                                        if (isSelected) Color.White.copy(alpha = 0.28f)
+                                        else Color.White.copy(alpha = 0.14f)
+                                    )
+                            ) {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = item.label,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(21.dp)
                                 )
-                        ) {
-                            Icon(
-                                imageVector = item.icon,
-                                contentDescription = item.label,
-                                tint = if (isSelected) Color.White else Color(0xFF94A3B8),
-                                modifier = Modifier.size(if (isSelected) 22.dp else 21.dp)
-                            )
+                            }
                         }
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = item.label,
                             fontSize = 10.sp,
                             lineHeight = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) NavActiveCrimson else Color(0xFF94A3B8),
+                            fontWeight = if (isSelected || isCenterRaised) FontWeight.Bold else FontWeight.SemiBold,
+                            color = Color.White,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.Center
@@ -1975,5 +1984,37 @@ fun <T> FloatingBottomNavBar(
                 }
             }
         }
+
+        if (elevateCenter) {
+            val centerItem = items[2]
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(bottom = 26.dp)
+                    .size(58.dp)
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = RoundedCornerShape(18.dp),
+                        ambientColor = Color(0x66C6004F),
+                        spotColor = Color(0x66C6004F)
+                    )
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.linearGradient(listOf(Color(0xFFEA1E63), Color(0xFFC6004F)))
+                    )
+                    .border(3.5.dp, Color.White, RoundedCornerShape(18.dp))
+                    .clickable { onSelect(centerItem.tab) }
+            ) {
+                Icon(
+                    imageVector = centerItem.icon,
+                    contentDescription = centerItem.label,
+                    tint = Color.White,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
+        }
     }
 }
+

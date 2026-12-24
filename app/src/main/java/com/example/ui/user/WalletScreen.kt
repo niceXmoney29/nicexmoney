@@ -136,12 +136,12 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-private val EmeraldDarkTop = Color(0xFF0A543D)
-private val EmeraldDarkBottom = Color(0xFF042F21)
-private val EmeraldMintBright = Color(0xFF34D399)
-private val MintSelectionBorder = Color(0xFF2DD4BF)
-private val SkyInputIconBlue = Color(0xFF0EA5E9)
-private val WalletSheetBg = Color(0xFFF3F6F9)
+private val EmeraldDarkTop = Color(0xFFD80056)
+private val EmeraldDarkBottom = Color(0xFFC6004F)
+private val EmeraldMintBright = Color(0xFFFFFFFF)
+private val MintSelectionBorder = Color(0xFFEA1E63)
+private val SkyInputIconBlue = Color(0xFFD10053)
+private val WalletSheetBg = Color(0xFFF8F9FB)
 
 private fun encodeImageUriCompact(context: Context, uri: Uri): String? {
     return try {
@@ -449,7 +449,7 @@ fun WalletScreen(
                         Text(
                             text = strings.mainWalletBalance,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFD1FAE5),
+                            color = Color(0xFFFEE9F2),
                             fontWeight = FontWeight.Medium
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -1144,7 +1144,7 @@ private fun PaymentLogoTile(
                     .offset(x = (-6).dp, y = 6.dp)
                     .size(22.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF10B981))
+                    .background(Color(0xFFEA1E63))
                     .border(1.5.dp, Color.White, CircleShape)
             ) {
                 Icon(

@@ -9,15 +9,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val OnlineEarningLightColorScheme = lightColorScheme(
-    primary = RoyalPurple,
+    primary = NavActiveCrimson,
     onPrimary = Color.White,
     primaryContainer = DeepPurpleContainer,
     onPrimaryContainer = VioletGlow,
-    secondary = CrimsonError,
+    secondary = RoyalPurple,
     onSecondary = Color.White,
     secondaryContainer = CrimsonContainer,
     onSecondaryContainer = CrimsonError,
-    tertiary = MenuTeal,
+    tertiary = RoyalPurple,
     onTertiary = Color.White,
     background = SkyCanvasMid,
     onBackground = TextPrimary,
@@ -28,7 +28,7 @@ private val OnlineEarningLightColorScheme = lightColorScheme(
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = CardSurface,
     surfaceContainer = CardSurfaceElevated,
-    surfaceContainerHigh = Color(0xFFE5EEF9),
+    surfaceContainerHigh = Color(0xFFFCE7F0),
     outline = BorderStroke,
     outlineVariant = BorderStroke.copy(alpha = 0.65f),
     error = CrimsonError,

@@ -128,40 +128,40 @@ fun CategoryHistoryScreen(
         HistoryCategory.WITHDRAW -> HistoryCategoryMeta(
             title = strings.menuWithdrawHistory,
             icon = Icons.Default.ArrowUpward,
-            gradient = listOf(Color(0xFFEA580C), Color(0xFFC2410C)),
-            accent = MenuOrange,
+            gradient = listOf(Color(0xFFEA1E63), Color(0xFFC6004F)),
+            accent = Color(0xFFD10053),
             count = withdrawOnly.size,
             totalBdt = withdrawOnly.sumOf { it.amount }
         )
         HistoryCategory.WITHDRAW_TIMELINE -> HistoryCategoryMeta(
             title = strings.menuWithdrawTimelineHistory,
             icon = Icons.Default.Schedule,
-            gradient = listOf(RoyalPurple, Color(0xFF4338CA)),
-            accent = RoyalPurple,
+            gradient = listOf(Color(0xFFD80056), Color(0xFFC6004F)),
+            accent = Color(0xFFD10053),
             count = withdrawOnly.size,
             totalBdt = withdrawOnly.sumOf { it.amount }
         )
         HistoryCategory.DEPOSIT -> HistoryCategoryMeta(
             title = strings.menuDepositHistory,
             icon = Icons.Default.ArrowDownward,
-            gradient = listOf(Color(0xFF059669), Color(0xFF047857)),
-            accent = MenuGreen,
+            gradient = listOf(Color(0xFFEA1E63), Color(0xFFD10053)),
+            accent = Color(0xFFD10053),
             count = deposits.size,
             totalBdt = deposits.sumOf { it.amount }
         )
         HistoryCategory.MOBILE_RECHARGE -> HistoryCategoryMeta(
             title = strings.menuMobileRechargeHistory,
             icon = Icons.Default.PhoneAndroid,
-            gradient = listOf(Color(0xFFEC0058), Color(0xFFAC0041)),
-            accent = Color(0xFFEC0058),
+            gradient = listOf(Color(0xFFEA1E63), Color(0xFFC6004F)),
+            accent = Color(0xFFD10053),
             count = mobileRechargeOnly.size,
             totalBdt = mobileRechargeOnly.sumOf { it.amount }
         )
         HistoryCategory.WORK -> HistoryCategoryMeta(
             title = strings.menuWorkHistory,
             icon = Icons.Default.WorkHistory,
-            gradient = listOf(Color(0xFF2563EB), Color(0xFF4F46E5)),
-            accent = MenuBlue,
+            gradient = listOf(Color(0xFFD80056), Color(0xFFEA1E63)),
+            accent = Color(0xFFD10053),
             count = taskSubmissions.size + workTransactions.size,
             totalBdt = taskSubmissions.filter { it.status == "APPROVED" }.sumOf { it.rewardAmount } +
                 workTransactions.filter { it.parsedType == TransactionType.EARNING }.sumOf { it.amount },

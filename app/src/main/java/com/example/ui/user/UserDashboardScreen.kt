@@ -124,19 +124,19 @@ import com.example.ui.theme.VioletGlow
 import kotlinx.coroutines.delay
 
 private val DashHeroBorderBrush = Brush.horizontalGradient(
-    listOf(Color(0xFFF472B6), Color(0xFF38BDF8), Color(0xFF34D399))
+    listOf(Color(0xFFEA1E63), Color(0xFFD80056), Color(0xFFC6004F))
 )
 private val DashWatchAdsBrush = Brush.linearGradient(
-    listOf(Color(0xFF7C3AED), Color(0xFFEC4899))
+    listOf(Color(0xFFEA1E63), Color(0xFFC6004F))
 )
 private val DashCaptchaBrush = Brush.linearGradient(
-    listOf(Color(0xFFE11D48), Color(0xFFF59E0B))
+    listOf(Color(0xFFD80056), Color(0xFFEA1E63))
 )
 private val DashRechargeBrush = Brush.linearGradient(
-    listOf(Color(0xFFEC0058), Color(0xFFAC0041))
+    listOf(Color(0xFFEA1E63), Color(0xFFC6004F))
 )
 private val DashReferralBrush = Brush.linearGradient(
-    listOf(SkyCanvasMid, MenuBlue, VioletGlow)
+    listOf(Color(0xFFD80056), Color(0xFFC6004F))
 )
 
 @Composable
@@ -695,7 +695,7 @@ fun UserDashboardScreen(
                                 label = strings.menuWithdrawHistory,
                                 icon = Icons.Default.ArrowUpward,
                                 accentColor = MenuOrange,
-                                bgColor = Color(0xFFFFF7ED),
+                                bgColor = Color(0xFFFEE9F2),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.WITHDRAW) },
                                 modifier = Modifier.weight(1f).testTag("dash_hist_withdraw_btn")
                             )
@@ -703,7 +703,7 @@ fun UserDashboardScreen(
                                 label = strings.menuDepositHistory,
                                 icon = Icons.Default.ArrowDownward,
                                 accentColor = MenuGreen,
-                                bgColor = Color(0xFFECFDF5),
+                                bgColor = Color(0xFFFEE9F2),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.DEPOSIT) },
                                 modifier = Modifier.weight(1f).testTag("dash_hist_deposit_btn")
                             )
@@ -715,8 +715,8 @@ fun UserDashboardScreen(
                             HistoryOptionTile(
                                 label = strings.menuMobileRechargeHistory,
                                 icon = Icons.Default.PhoneAndroid,
-                                accentColor = Color(0xFFEC0058),
-                                bgColor = Color(0xFFFFF1F2),
+                                accentColor = Color(0xFFEA1E63),
+                                bgColor = Color(0xFFFEE9F2),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.MOBILE_RECHARGE) },
                                 modifier = Modifier.weight(1f).testTag("dash_hist_recharge_btn")
                             )
@@ -724,7 +724,7 @@ fun UserDashboardScreen(
                                 label = strings.menuWorkHistory,
                                 icon = Icons.Default.WorkHistory,
                                 accentColor = MenuBlue,
-                                bgColor = Color(0xFFEFF6FF),
+                                bgColor = Color(0xFFFEE9F2),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.WORK) },
                                 modifier = Modifier.weight(1f).testTag("dash_hist_work_btn")
                             )
@@ -733,7 +733,7 @@ fun UserDashboardScreen(
                             label = strings.menuWithdrawTimelineHistory,
                             icon = Icons.Default.Schedule,
                             accentColor = RoyalPurple,
-                            bgColor = Color(0xFFF5F3FF),
+                            bgColor = Color(0xFFFEE9F2),
                             onClick = { onOpenHistoryCategory(HistoryCategory.WITHDRAW_TIMELINE) },
                             modifier = Modifier.fillMaxWidth().testTag("dash_hist_withdraw_timeline_btn")
                         )
@@ -817,10 +817,10 @@ fun UserDashboardScreen(
                             userMessages.take(4).forEach { msg ->
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
-                                    color = if (!msg.read) Color(0xFFF5F3FF) else Color(0xFFF8FAFC),
+                                    color = if (!msg.read) Color(0xFFFEE9F2) else Color.White,
                                     border = BorderStroke(
                                         width = if (!msg.read) 1.4.dp else 1.dp,
-                                        color = if (!msg.read) MenuPurple.copy(alpha = 0.55f) else Color(0xFFE2E8F0)
+                                        color = if (!msg.read) Color(0xFFEA1E63).copy(alpha = 0.65f) else Color(0xFFF8C6DA)
                                     ),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -1134,8 +1134,8 @@ private fun QuickActionButton(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
-        color = Color(0xFFF6F9FE),
-        border = BorderStroke(1.dp, Color(0xFFE2ECF9)),
+        color = Color(0xFFFEE9F2),
+        border = BorderStroke(1.dp, Color(0xFFF8C6DA)),
         modifier = modifier
     ) {
         Column(

@@ -393,7 +393,7 @@ fun UserAppShell(
                 topBar = {
                     TopAppBar(
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = SkyCanvasTop.copy(alpha = 0.85f),
+                            containerColor = Color(0xFFEA1E63),
                             titleContentColor = Color.White
                         ),
                         title = {
@@ -419,7 +419,7 @@ fun UserAppShell(
                                 Surface(
                                     onClick = { showInboxDialog = true },
                                     shape = RoundedCornerShape(50),
-                                    color = if (unreadMsgCount > 0) Color(0xFFEC0058) else Color.White.copy(alpha = 0.94f),
+                                    color = if (unreadMsgCount > 0) Color(0xFFD10053) else Color.White.copy(alpha = 0.96f),
                                     border = BorderStroke(1.dp, Color.White),
                                     modifier = Modifier.padding(end = 6.dp).testTag("topbar_inbox_button")
                                 ) {
@@ -565,7 +565,7 @@ fun UserAppShell(
                     Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                         if (isReadOnlyInspect) {
                             Surface(
-                                color = Color(0xFF0F172A).copy(alpha = 0.88f),
+                                color = Color(0xFFC6004F),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("admin_inspect_banner")
@@ -578,7 +578,7 @@ fun UserAppShell(
                                     Icon(
                                         imageVector = Icons.Default.Visibility,
                                         contentDescription = strings.adminInspectBannerBadge,
-                                        tint = Color(0xFF38BDF8),
+                                        tint = Color.White,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
@@ -847,8 +847,8 @@ fun UserAppShell(
                         userMessages.take(8).forEach { msg ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (!msg.read) Color(0xFFF5F3FF) else Color(0xFFF8FAFC),
-                                border = BorderStroke(1.dp, if (!msg.read) MenuPurple else Color(0xFFE2E8F0)),
+                                color = if (!msg.read) Color(0xFFFEE9F2) else Color.White,
+                                border = BorderStroke(1.dp, if (!msg.read) Color(0xFFEA1E63) else Color(0xFFF8C6DA)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {

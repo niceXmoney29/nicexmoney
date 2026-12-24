@@ -76,7 +76,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import java.util.Locale
 
-private val AdsCrimson = Color(0xFFE11D48)
+private val AdsCrimson = Color(0xFFD10053)
 
 internal fun formatCoinsAsBdt(coins: Long): String =
     String.format(Locale.US, "%.2f", coins.coerceAtLeast(0L) / 1000.0)
@@ -443,7 +443,7 @@ fun MyPostedAdsDialog(
                                     Text(
                                         text = "${wStr.remainingLabel} ${ad.remainingViews}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFFD97706),
+                                        color = Color(0xFFC6004F),
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -542,7 +542,7 @@ fun AdWatchHistoryDialog(
                                             modifier = Modifier
                                                 .size(34.dp)
                                                 .clip(RoundedCornerShape(10.dp))
-                                                .background(Color(0xFFDCFCE7))
+                                                .background(Color(0xFFFEE9F2))
                                         ) {
                                             Icon(
                                                 Icons.Default.CheckCircle,

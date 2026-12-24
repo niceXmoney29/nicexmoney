@@ -94,14 +94,14 @@ import com.example.ui.theme.TextSecondary
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-private val AdsPageBg = Color(0xFFF6F8FB)
-private val AdsHeroStart = Color(0xFFE11D48)
-private val AdsHeroEnd = Color(0xFFBE185D)
-private val AdsSoftPink = Color(0xFFFFE4E6)
-private val AdsSoftMint = Color(0xFFDCFCE7)
-private val AdsMintGreen = Color(0xFF10B981)
-private val AdsAmber = Color(0xFFD97706)
-private val AdsCardBorder = Color(0xFFE5E7EB)
+private val AdsPageBg = Color(0xFFF8F9FB)
+private val AdsHeroStart = Color(0xFFEA1E63)
+private val AdsHeroEnd = Color(0xFFC6004F)
+private val AdsSoftPink = Color(0xFFFEE9F2)
+private val AdsSoftMint = Color(0xFFFEE9F2)
+private val AdsMintGreen = Color(0xFFD10053)
+private val AdsAmber = Color(0xFFEA1E63)
+private val AdsCardBorder = Color(0xFFF8C6DA)
 
 @Composable
 fun WatchAdsScreen(

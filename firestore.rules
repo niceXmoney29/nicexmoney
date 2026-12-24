@@ -1123,7 +1123,12 @@ service cloud.firestore {
                          isValidCreatorMicroJobApproveUpdate(jobId)
                        );
 
-      allow delete: if isAdmin() && isValidId(jobId);
+      allow delete: if isValidId(jobId) && (
+                       isAdmin() ||
+                       (isSignedIn() && isActiveUserAccount(request.auth.uid) &&
+                        existing().creatorUid == request.auth.uid &&
+                        existing().creatorRole == 'USER')
+                     );
     }
 
     match /micro_job_submissions/{submissionId} {

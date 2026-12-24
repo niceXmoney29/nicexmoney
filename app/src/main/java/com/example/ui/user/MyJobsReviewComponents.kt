@@ -74,10 +74,10 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import java.util.Locale
 
-private val ReviewCrimson = Color(0xFFE11D48)
-private val ReviewCardBorder = Color(0xFFE5E7EB)
-private val ReviewPendingBg = Color(0xFFFFFBEB)
-private val ReviewPendingBorder = Color(0xFFFDE68A)
+private val ReviewCrimson = Color(0xFFD10053)
+private val ReviewCardBorder = Color(0xFFF8C6DA)
+private val ReviewPendingBg = Color(0xFFFEE9F2)
+private val ReviewPendingBorder = Color(0xFFF8C6DA)
 
 @Composable
 private fun rememberProofImageBitmap(base64: String?): ImageBitmap? {

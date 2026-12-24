@@ -21,7 +21,8 @@ import {
   writeBatch,
   serverTimestamp,
   updateDoc,
-  setDoc
+  setDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { renderAdminView, bindAdminEvents } from "./admin.js";
 
@@ -648,7 +649,7 @@ function applyWebPublicUi() {
   if (sub && wp.webHeroSubtitle) sub.textContent = wp.webHeroSubtitle;
   if (verBadge && wp.webVersion) verBadge.textContent = wp.webVersion;
 
-  const ticker = String(wp.webTickerMessage || "").trim();
+  const ticker = String(wp.webTickerMessage || wp.tickerText || "").trim();
   if (tickerBar && tickerText) {
     if (ticker) {
       tickerText.textContent = ticker;
@@ -869,7 +870,8 @@ function openApkNoticeModal(forceShow = false) {
   const pMsg = wp.popupMessage || (isBn
     ? "আমাদের অ্যাপে কাজ করতে চাইলে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের অফিসিয়াল টেলিগ্রাম গ্রুপ ও চ্যানেলে যুক্ত হন।"
     : "To stay updated with all tasks and payment alerts first, please join our official Telegram group and channel.");
-  const pBtn = wp.popupButtonText || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
+  const pBtnRaw = wp.popupButtonText || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
+  const pBtn = String(pBtnRaw).replace(/[\u{2708}\u{FE0F}\u{1F680}\u{1F4E8}\u{1F4E4}\u{1F514}]/gu, "").trim() || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
 
   modalRoot.innerHTML = `
     <div class="modal-card apk-notice-modal">
@@ -892,9 +894,6 @@ function openApkNoticeModal(forceShow = false) {
         <h3>${escapeHtml(pTitle)}</h3>
         <p>${escapeHtml(pMsg)}</p>
         <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="apk-notice-join-btn" data-close-modal>
-          <span class="apk-notice-send-circle">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-          </span>
           <span>${escapeHtml(pBtn)}</span>
         </a>
         <div class="apk-notice-chips">
@@ -1522,7 +1521,8 @@ function drawCaptchaCanvas(canvas) {
 function renderScrollingNoticeBar() {
   const isBn = state.lang !== "en";
   const latestNotice = state.notices[0];
-  const liveTicker = String(state.webPublic?.tickerText || "").trim();
+  const wp = { ...state.appConfig, ...state.webPublic };
+  const liveTicker = String(wp.webTickerMessage || wp.tickerText || "").trim();
   const noticeMsg = liveTicker
     || (latestNotice ? (isBn ? (latestNotice.messageBn || latestNotice.titleBn || latestNotice.messageEn) : (latestNotice.messageEn || latestNotice.titleEn || latestNotice.messageBn)) : "")
     || (isBn
@@ -1980,7 +1980,10 @@ function renderJobDetailView() {
         <p class="field-hint" style="margin-top:8px;">অনুমোদন হলে ৳${Number(alreadySubmitted.rewardAmount || job.rewardPerSpot)} আপনার মূল ব্যালেন্সে যোগ হবে।</p>
       </div>
     ` : isOwnUserJob ? `
-      <div class="empty-state">এটি আপনার নিজের দেওয়া কাজ। আপনি এটিতে কাজ জমা দিতে পারবেন না।</div>
+      <div class="section-card" style="text-align:center;">
+        <div class="empty-state" style="margin:0 0 12px;">এটি আপনার নিজের দেওয়া কাজ। আপনি এটিতে কাজ জমা দিতে পারবেন না।</div>
+        <button type="button" class="btn-danger" data-delete-own-job="${escapeHtml(job.id)}" style="width:100%;">এই কাজটি ডিলিট করুন</button>
+      </div>
     ` : `
       <div class="section-card">
         <div class="proof-section-head">SUBMIT REQUIRED PROOF</div>
@@ -2008,7 +2011,10 @@ function renderJobHistoryView() {
     const subs = state.creatorSubmissions.filter((s) => s.jobId === reviewJob.id);
     bodyHtml = `
       <div class="section-card">
-        <button type="button" class="back-btn" id="exit-review-btn" style="margin-bottom:10px;">← আমার দেওয়া কাজে ফিরুন</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <button type="button" class="back-btn" id="exit-review-btn">← আমার দেওয়া কাজে ফিরুন</button>
+          ${reviewJob.creatorRole === "USER" && reviewJob.creatorUid === state.user.uid ? `<button type="button" class="btn-danger btn-sm" data-delete-own-job="${escapeHtml(reviewJob.id)}">ডিলিট করুন</button>` : ""}
+        </div>
         <h3 style="font-size:1.05rem;font-weight:800;">${escapeHtml(reviewJob.title)}</h3>
         <div class="spots-text">সম্পন্ন: ${Number(reviewJob.completedSpots || 0)}/${Number(reviewJob.totalSpots || 0)} • ৳${Number(reviewJob.rewardPerSpot || 0)}/স্পট</div>
         ${subs.length ? subs.map((sub) => {
@@ -2062,6 +2068,7 @@ function renderJobHistoryView() {
             <button type="button" class="pill-cta" data-open-review="${escapeHtml(job.id)}">
               জমা দেখুন ${pendingCnt > 0 ? `(${pendingCnt} পেন্ডিং)` : ""}
             </button>
+            <button type="button" class="btn-danger btn-sm" data-delete-own-job="${escapeHtml(job.id)}">ডিলিট করুন</button>
           </div>
         </div>
       `;
@@ -3466,6 +3473,60 @@ function bindAppEvents(root) {
     btn.addEventListener("click", () => {
       state.selectedJobForReview = state.myCreatedJobs.find((j) => j.id === btn.dataset.openReview) || null;
       renderApp();
+    });
+  });
+  root.querySelectorAll("[data-delete-own-job]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const jobId = btn.dataset.deleteOwnJob;
+      const job = state.myCreatedJobs.find((j) => j.id === jobId)
+        || state.microJobs.find((j) => j.id === jobId)
+        || (state.selectedJob?.id === jobId ? state.selectedJob : null);
+      if (!job) return;
+      if (job.creatorUid !== state.user.uid || job.creatorRole !== "USER") {
+        return showToast("আপনি শুধুমাত্র নিজের দেওয়া কাজ ডিলিট করতে পারবেন।", true);
+      }
+      modalRoot.innerHTML = `
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3 style="color:#DC2626;">কাজটি ডিলিট করবেন?</h3>
+            <button type="button" class="modal-close" data-close-modal aria-label="বন্ধ করুন">✕</button>
+          </div>
+          <p style="font-size:0.92rem;color:#334155;line-height:1.55;margin-bottom:10px;">
+            <strong>${escapeHtml(job.title)}</strong> কাজটি ওয়েবসাইট থেকে স্থায়ীভাবে মুছে ফেলা হবে। এটি আর কোনো ইউজার দেখতে বা জমা দিতে পারবে না।
+          </p>
+          <p class="field-hint" style="margin-bottom:14px;">উল্লেখ্য: আগে কেটে নেওয়া বাজেট স্বয়ংক্রিয়ভাবে রিফান্ড হবে না। প্রয়োজনে হেল্প লাইনে যোগাযোগ করুন।</p>
+          <div class="btn-row">
+            <button type="button" class="btn-outline" data-close-modal style="flex:1;">বাতিল করুন</button>
+            <button type="button" class="btn-danger" id="confirm-delete-own-job-btn" style="flex:1;">হ্যাঁ, ডিলিট করুন</button>
+          </div>
+        </div>
+      `;
+      modalRoot.classList.remove("hidden");
+      modalRoot.onclick = (e) => { if (e.target === modalRoot) closeModal(); };
+      modalRoot.querySelectorAll("[data-close-modal]").forEach((x) => x.addEventListener("click", closeModal));
+      modalRoot.querySelector("#confirm-delete-own-job-btn")?.addEventListener("click", async (ev) => {
+        const confirmBtn = ev.currentTarget;
+        confirmBtn.disabled = true;
+        try {
+          await deleteDoc(doc(db, "micro_jobs", job.id));
+          state.myCreatedJobs = state.myCreatedJobs.filter((j) => j.id !== job.id);
+          state.microJobs = state.microJobs.filter((j) => j.id !== job.id);
+          const wasDetail = state.subView === "job_detail" && state.selectedJob?.id === job.id;
+          if (state.selectedJob?.id === job.id) state.selectedJob = null;
+          if (state.selectedJobForReview?.id === job.id) state.selectedJobForReview = null;
+          closeModal();
+          showToast("আপনার কাজটি সফলভাবে ডিলিট হয়েছে!");
+          if (wasDetail) {
+            state.jobHistoryTab = "created";
+            openSubView("job_history");
+          } else {
+            renderApp();
+          }
+        } catch (err) {
+          showToast(err?.message || "কাজটি ডিলিট করা যায়নি।", true);
+          confirmBtn.disabled = false;
+        }
+      });
     });
   });
   root.querySelector("#exit-review-btn")?.addEventListener("click", () => {

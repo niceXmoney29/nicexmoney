@@ -124,12 +124,12 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import java.io.ByteArrayOutputStream
 
-private val JobsPageCanvas = Color(0xFFF6F8FB)
-private val JobsCrimson = Color(0xFFE11D48)
-private val JobsPinkBg = Color(0xFFFFF1F2)
-private val JobsPinkBorder = Color(0xFFFECDD3)
-private val JobsCardBorder = Color(0xFFE5E7EB)
-private val JobsTrackGray = Color(0xFFE2E8F0)
+private val JobsPageCanvas = Color(0xFFF8F9FB)
+private val JobsCrimson = Color(0xFFD10053)
+private val JobsPinkBg = Color(0xFFFEE9F2)
+private val JobsPinkBorder = Color(0xFFF8C6DA)
+private val JobsCardBorder = Color(0xFFF8C6DA)
+private val JobsTrackGray = Color(0xFFFEE9F2)
 
 fun microJobCategoryLabel(cat: MicroJobCategory, strings: MyJobsStrings): String = when (cat) {
     MicroJobCategory.FACEBOOK -> strings.catFacebook
@@ -1247,15 +1247,15 @@ private fun JobProofSubmissionScreen(
 
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFFFEF3C7),
-                        border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                        color = Color(0xFFFEE9F2),
+                        border = BorderStroke(1.dp, Color(0xFFF8C6DA)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .widthIn(max = 860.dp)
                     ) {
                         Text(
                             text = jobStr.ownJobBadge,
-                            color = Color(0xFF92400E),
+                            color = Color(0xFFC6004F),
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(16.dp)
                         )

@@ -686,7 +686,7 @@ fun ProfileSecurityScreen(
                     .border(
                         width = 2.dp,
                         brush = Brush.horizontalGradient(
-                            listOf(Color(0xFFF472B6), Color(0xFF38BDF8), Color(0xFF34D399))
+                            listOf(Color(0xFFEA1E63), Color(0xFFD80056), Color(0xFFC6004F))
                         ),
                         shape = cardShape
                     )
@@ -834,8 +834,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuWatchAds,
                 icon = Icons.Default.OndemandVideo,
-                badgeColor = Color(0xFF7C3AED),
-                cardBg = Color(0xFFF5F3FF),
+                badgeColor = Color(0xFFEA1E63),
+                cardBg = Color.White,
                 onClick = onGoWatchAds,
                 testTag = "menu_watch_ads"
             )
@@ -844,8 +844,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuCaptchaTyping,
                 icon = Icons.Default.Keyboard,
-                badgeColor = Color(0xFFE11D48),
-                cardBg = Color(0xFFFFF1F2),
+                badgeColor = Color(0xFFD10053),
+                cardBg = Color(0xFFFEE9F2),
                 onClick = onGoCaptcha,
                 testTag = "menu_captcha_typing"
             )
@@ -854,8 +854,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuMobileRecharge,
                 icon = Icons.Default.PhoneAndroid,
-                badgeColor = Color(0xFFEC0058),
-                cardBg = Color(0xFFFDF2F8),
+                badgeColor = Color(0xFFEA1E63),
+                cardBg = Color.White,
                 onClick = onGoMobileRecharge,
                 testTag = "menu_mobile_recharge"
             )
@@ -864,8 +864,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuInviteLink,
                 icon = Icons.Default.PersonAddAlt1,
-                badgeColor = MenuBlue,
-                cardBg = Color(0xFFF3F8FE),
+                badgeColor = Color(0xFFD10053),
+                cardBg = Color(0xFFFEE9F2),
                 onClick = onGoInviteLink,
                 testTag = "menu_invite_link"
             )
@@ -874,8 +874,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuBankSetup,
                 icon = Icons.Default.AccountBalance,
-                badgeColor = MenuTeal,
-                cardBg = Color(0xFFFBF3F8),
+                badgeColor = Color(0xFFEA1E63),
+                cardBg = Color.White,
                 onClick = { showBankSetupDialog = true },
                 testTag = "menu_bank_setup"
             )
@@ -884,8 +884,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuWithdrawHistory,
                 icon = Icons.Default.ArrowUpward,
-                badgeColor = MenuOrange,
-                cardBg = Color(0xFFFEF6F0),
+                badgeColor = Color(0xFFD10053),
+                cardBg = Color(0xFFFEE9F2),
                 onClick = onGoWithdrawHistory,
                 testTag = "menu_withdraw_history"
             )
@@ -894,8 +894,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuWithdrawTimelineHistory,
                 icon = Icons.Default.Schedule,
-                badgeColor = Color(0xFF7C3AED),
-                cardBg = Color(0xFFF5F3FF),
+                badgeColor = Color(0xFFC6004F),
+                cardBg = Color.White,
                 onClick = onGoWithdrawTimelineHistory,
                 testTag = "menu_withdraw_timeline_history"
             )
@@ -904,8 +904,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuDepositHistory,
                 icon = Icons.Default.ArrowDownward,
-                badgeColor = MenuGreen,
-                cardBg = Color(0xFFF0FDF4),
+                badgeColor = Color(0xFFD10053),
+                cardBg = Color(0xFFFEE9F2),
                 onClick = onGoDepositHistory,
                 testTag = "menu_deposit_history"
             )
@@ -914,8 +914,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuMobileRechargeHistory,
                 icon = Icons.Default.PhoneAndroid,
-                badgeColor = Color(0xFFEC0058),
-                cardBg = Color(0xFFFFF1F2),
+                badgeColor = Color(0xFFEA1E63),
+                cardBg = Color.White,
                 onClick = onGoMobileRechargeHistory,
                 testTag = "menu_mobile_recharge_history"
             )
@@ -924,8 +924,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuWorkHistory,
                 icon = Icons.Default.WorkHistory,
-                badgeColor = MenuBlue,
-                cardBg = Color(0xFFEFF6FF),
+                badgeColor = Color(0xFFD10053),
+                cardBg = Color(0xFFFEE9F2),
                 onClick = onGoWorkHistory,
                 testTag = "menu_work_history"
             )
@@ -934,8 +934,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuAboutUs,
                 icon = Icons.Default.Info,
-                badgeColor = MenuBlue,
-                cardBg = Color(0xFFF4F8FE),
+                badgeColor = Color(0xFFEA1E63),
+                cardBg = Color.White,
                 onClick = { showAboutDialog = true },
                 testTag = "menu_about_us"
             )
@@ -944,8 +944,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuJoinTelegram,
                 icon = Icons.AutoMirrored.Filled.Send,
-                badgeColor = TelegramBlue,
-                cardBg = Color(0xFFF3F8FE),
+                badgeColor = Color(0xFFD10053),
+                cardBg = Color(0xFFFEE9F2),
                 onClick = onShowTelegramPopup,
                 testTag = "menu_join_telegram"
             )
@@ -954,8 +954,8 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.menuHelpline,
                 icon = Icons.Default.SupportAgent,
-                badgeColor = MenuPurple,
-                cardBg = Color(0xFFF6F5FE),
+                badgeColor = Color(0xFFEA1E63),
+                cardBg = Color.White,
                 onClick = onOpenHelpline,
                 testTag = "menu_helpline"
             )
@@ -964,9 +964,9 @@ fun ProfileSecurityScreen(
             ProfileMenuActionCard(
                 title = strings.logout,
                 icon = Icons.AutoMirrored.Filled.Logout,
-                badgeColor = MenuRed,
-                cardBg = Color(0xFFF1F9F5),
-                textColor = MenuRed,
+                badgeColor = Color(0xFFC6004F),
+                cardBg = Color(0xFFFEE9F2),
+                textColor = Color(0xFFC6004F),
                 onClick = onLogout,
                 testTag = "profile_logout_btn"
             )
