@@ -897,53 +897,57 @@ function closeModal() {
 }
 
 function openApkNoticeModal(forceShow = false) {
-  if (!forceShow && (state.telegramShown || sessionStorage.getItem("nxm_tg_seen") === "1")) return;
+  if (!forceShow && state.telegramShown) return;
   state.telegramShown = true;
-  sessionStorage.setItem("nxm_tg_seen", "1");
   const isBn = state.lang !== "en";
   const wp = { ...state.appConfig, ...state.webPublic };
   const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
-  const imoNum = wp.helplineNumber || cfg.helplineNumber || "01954421577";
-  const siteUrl = safeUrl(cfg.publicUrl || "https://nicexmoney.netlify.app/");
+  const rawPhone = String(wp.helplineNumber || cfg.helplineNumber || "01954421577").replace(/\D/g, "");
+  const waUrl = wp.whatsappUrl
+    ? safeUrl(wp.whatsappUrl)
+    : `https://wa.me/${rawPhone.startsWith("88") ? rawPhone : `88${rawPhone || "01954421577"}`}`;
+  const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
   const pTitle = wp.popupTitle || (isBn ? "জরুরী নোটিশ!" : "Important Notice!");
   const pMsg = wp.popupMessage || (isBn
-    ? "আমাদের অ্যাপে কাজ করতে চাইলে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের অফিসিয়াল টেলিগ্রাম গ্রুপ ও চ্যানেলে যুক্ত হন।"
-    : "To stay updated with all tasks and payment alerts first, please join our official Telegram group and channel.");
+    ? "আমাদের ওয়েবসাইটে কাজ করতে চাইলে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের গ্রুপ ও চ্যানেলে যুক্ত হন।"
+    : "To work on our website and get all payment updates first, please join our official group and channel.");
   const pBtnRaw = wp.popupButtonText || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
   const pBtn = String(pBtnRaw).replace(/[\u{2708}\u{FE0F}\u{1F680}\u{1F4E8}\u{1F4E4}\u{1F514}]/gu, "").trim() || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
 
   modalRoot.innerHTML = `
-    <div class="modal-card apk-notice-modal">
-      <div class="apk-notice-wave-head">
-        <svg class="apk-notice-wave-bg" viewBox="0 0 360 148" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="apkWaveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#1D4ED8"/>
-              <stop offset="100%" stop-color="#0EA5E9"/>
-            </linearGradient>
-          </defs>
-          <path d="M0,0 L360,0 L360,126 Q180,162 0,126 Z" fill="url(#apkWaveGrad)"/>
-        </svg>
-        <button type="button" class="apk-notice-close" data-close-modal aria-label="বন্ধ করুন">✕</button>
-        <div class="apk-notice-bell" aria-hidden="true">
-          <svg width="62" height="62" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+    <div class="modal-card nx-entry-modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(pTitle)}">
+      <div class="nx-entry-grid-bg" aria-hidden="true"></div>
+      <div class="nx-entry-inner">
+        <div class="nx-entry-top">
+          <div class="nx-entry-brand" aria-label="nice X money">
+            <span class="nx-entry-brand-dark">nice</span><span class="nx-entry-brand-x">X</span><span class="nx-entry-brand-dark">money</span>
+          </div>
+          <button type="button" class="nx-entry-close" data-close-modal aria-label="${isBn ? "বন্ধ করুন" : "Close"}">✕</button>
         </div>
-      </div>
-      <div class="apk-notice-body">
-        <h3>${escapeHtml(pTitle)}</h3>
-        <p>${escapeHtml(pMsg)}</p>
-        <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="apk-notice-join-btn" data-close-modal>
+
+        <div class="nx-entry-banner-wrap">
+          <img src="assets/notice-update-banner.jpg" alt="${isBn ? "আমাদের সাইটে নতুন আপডেট করা হয়েছে" : "New site update notice"}" class="nx-entry-banner-img" />
+          <div class="nx-entry-banner-brand" aria-hidden="true">
+            <span>nice</span><span class="x">X</span><span>money</span>
+          </div>
+        </div>
+
+        <h3 class="nx-entry-title">${escapeHtml(pTitle)}</h3>
+        <p class="nx-entry-msg">${escapeHtml(pMsg)}</p>
+
+        <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="nx-entry-tg-btn" data-close-modal>
+          <span class="nx-entry-tg-ico" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6c.3-.9-.5-1.7-1.4-1.3L2.8 10.6c-1 .4-.9 1.8.1 2.1l4.5 1.4 1.8 5.4c.3.9 1.4 1.1 2 .4l2.6-2.8 4.6 3.4c.8.6 2 .2 2.2-.8L21.9 4.6zM9.2 13.7l8.3-5.2-6.4 6.8-.3 2.7-1.6-4.3z"/></svg>
+          </span>
           <span>${escapeHtml(pBtn)}</span>
         </a>
-        <div class="apk-notice-chips">
-          <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="apk-notice-chip tg" aria-label="Telegram">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+
+        <div class="nx-entry-socials">
+          <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener" class="nx-entry-soc-btn" aria-label="WhatsApp">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.94 9.94 0 0 0-8.46 15.16L2 22l4.98-1.3A9.94 9.94 0 1 0 12.04 2zm0 18.14a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.09.8.82-3.01-.2-.31a8.2 8.2 0 1 1 6.95 3.85zm4.5-6.13c-.25-.13-1.46-.72-1.69-.8-.22-.08-.39-.13-.55.12-.17.25-.64.8-.79.96-.14.17-.29.19-.54.06a6.77 6.77 0 0 1-1.99-1.23 7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.31-.22.25-.85.83-.85 2.02s.87 2.34.99 2.5c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.29z"/></svg>
           </a>
-          <button type="button" class="apk-notice-chip imo" id="notice-copy-imo" aria-label="imo Support">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 10H6v-2h12v2zm0-3H6V7h12v2z"/></svg>
-          </button>
-          <a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener" class="apk-notice-chip web" aria-label="nice X money">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+          <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener" class="nx-entry-soc-btn" aria-label="YouTube">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.44A2.75 2.75 0 0 0 2.42 7.19C2 8.9 2 12 2 12s0 3.1.42 4.81a2.75 2.75 0 0 0 1.94 1.95c1.71.44 7.64.44 7.64.44s5.93 0 7.64-.44a2.75 2.75 0 0 0 1.94-1.95C22 15.1 22 12 22 12s0-3.1-.42-4.81zM10 15.1V8.9l5.2 3.1-5.2 3.1z"/></svg>
           </a>
         </div>
       </div>
@@ -951,10 +955,6 @@ function openApkNoticeModal(forceShow = false) {
   modalRoot.classList.remove("hidden");
   modalRoot.onclick = (e) => { if (e.target === modalRoot) closeModal(); };
   modalRoot.querySelectorAll("[data-close-modal]").forEach((btn) => btn.addEventListener("click", closeModal));
-  modalRoot.querySelector("#notice-copy-imo")?.addEventListener("click", () => {
-    navigator.clipboard?.writeText(imoNum).catch(() => {});
-    showToast(isBn ? `imo নম্বর কপি হয়েছে: ${imoNum}` : `imo number copied: ${imoNum}`);
-  });
 }
 
 function showTelegramPopupOnce() {
@@ -1262,6 +1262,7 @@ function renderApp() {
   const wp = { ...state.appConfig, ...state.webPublic };
   if (state.subView === "captcha") html = wp.enableCaptcha === false && !state.isAdmin ? `<div class="empty-state">ক্যাপচা টাইপিং সাময়িকভাবে বন্ধ আছে।</div>` : renderCaptchaView();
   else if (state.subView === "spin") html = renderSpinView();
+  else if (state.subView === "social_offline") html = renderSocialOfflineView();
   else if (state.subView === "deposit") html = renderDepositView();
   else if (state.subView === "withdraw") html = renderWithdrawView();
   else if (state.subView === "recharge") html = renderRechargeView();
@@ -1628,7 +1629,7 @@ function renderHomeView() {
     {
       action: "gmail",
       label: isBn ? "জিমেইল সেল" : "Gmail Sell",
-      svg: `<svg width="25" height="25" viewBox="0 0 24 24"><path fill="#4285F4" d="M2 6.5A1.5 1.5 0 0 1 3.5 5H5v14H3.5A1.5 1.5 0 0 1 2 17.5v-11z"/><path fill="#34A853" d="M19 5h1.5A1.5 1.5 0 0 1 22 6.5v11a1.5 1.5 0 0 1-1.5 1.5H19V5z"/><path fill="#FBBC05" d="M19 5v6.2l-7 5.2V11.8L19 5z"/><path fill="#EA4335" d="M5 5l7 6.8L19 5H5z"/><path fill="#C5221F" d="M5 5v6.2l7 5.2V11.8L5 5z"/></svg>`
+      svg: `<svg width="26" height="20" viewBox="0 0 52 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#4285F4" d="M3.6 40h8.4V19.6L0 10.6V36.4A3.6 3.6 0 0 0 3.6 40z"/><path fill="#34A853" d="M40 40h8.4a3.6 3.6 0 0 0 3.6-3.6V10.6l-12 9V40z"/><path fill="#FBBC05" d="M40 4.6v15l12-9V5.8C52 1.35 46.92-1.19 43.36 1.48L40 4.6z"/><path fill="#EA4335" d="M12 19.6v-15L26 15.1 40 4.6v15L26 30.1 12 19.6z"/><path fill="#C5221F" d="M0 5.8v4.8l12 9v-15L8.64 1.48C5.08-1.19 0 1.35 0 5.8z"/></svg>`
     },
     {
       action: "refer",
@@ -1658,7 +1659,7 @@ function renderHomeView() {
     {
       action: "team",
       label: isBn ? "টিম" : "Team",
-      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-1.48.8-2.75 2.04-3.57A11.3 11.3 0 0 0 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45v2h7v-2c0-2.66-5.33-4-8-4z"/></svg>`
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm6.8-.4a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9.5 13.1c-3.1 0-6.8 1.55-6.8 4.4V19h13.6v-1.5c0-2.85-3.7-4.4-6.8-4.4zm7.4.5c-.4 0-.82.03-1.22.09 1.18.88 1.92 2.08 1.92 3.51V19h3.9v-1.3c0-2.4-2.1-4.1-4.6-4.1z"/></svg>`
     },
     {
       action: "typing",
@@ -1776,7 +1777,10 @@ function renderHomeView() {
       <button type="button" id="nx-trust-toggle" class="nx-trust-card ${trustOpen ? "open" : ""}" aria-expanded="${trustOpen}">
         <div class="nx-trust-left">
           <span class="nx-trust-badge" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.39 1.66 2.91-.05.87 2.78 2.41 1.63-.95 2.75.95 2.75-2.41 1.63-.87 2.78-2.91-.05L12 22l-2.39-1.66-2.91.05-.87-2.78-2.41-1.63.95-2.75-.95-2.75 2.41-1.63.87-2.78 2.91.05L12 2zm-1.1 12.6l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg>
+            <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#ffffff" d="M12 1.8l2.2 1.75 2.8-.18.88 2.68 2.48 1.35-.72 2.7.72 2.7-2.48 1.35-.88 2.68-2.8-.18L12 22.2l-2.2-1.75-2.8.18-.88-2.68-2.48-1.35.72-2.7-.72-2.7 2.48-1.35.88-2.68 2.8.18L12 1.8z"/>
+              <polyline points="8.3 12.4 10.9 15 15.8 9.6" fill="none" stroke="#e1005a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </span>
           <div style="min-width:0;">
             <div class="nx-trust-title">${isBn ? "১০০% আসল প্রোডাক্ট" : "100% Authentic Products"}</div>
@@ -1835,7 +1839,7 @@ function renderHomeView() {
             </div>
             <div class="apk-metric-card">
               <div class="apk-metric-top">
-                <span class="apk-metric-icon" style="background:#E8F0FF;color:#2563EB;">${APK_SVG.personAdd}</span>
+                <span class="apk-metric-icon" style="background:#FDE4EE;color:#E1005A;">${APK_SVG.group}</span>
                 <strong class="apk-metric-val">${Number(p.referralCount || 0)}</strong>
               </div>
               <div class="apk-metric-label">${isBn ? "টিম সদস্য" : "Team Members"}</div>
@@ -3300,6 +3304,58 @@ async function handleSpinClick() {
 }
 
 // ---------- REFER TAB (EXACT MATCH TO SCREENSHOT 2) ----------
+function renderSocialOfflineView() {
+  const isBn = state.lang !== "en";
+  const wp = { ...state.appConfig, ...state.webPublic };
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
+  return `
+    <div class="nx-offline-screen">
+      <div class="nx-offline-sphere" aria-hidden="true"></div>
+      <div class="nx-offline-grid" aria-hidden="true"></div>
+      <div class="nx-offline-card">
+        <div class="nx-offline-pill">
+          <span class="nx-offline-dot" aria-hidden="true"></span>
+          <span>${isBn ? "সিস্টেম অফলাইন" : "System Offline"}</span>
+        </div>
+
+        <div class="nx-offline-icon-frame" aria-hidden="true">
+          <div class="nx-offline-icon-inner">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <rect x="6" y="10" width="36" height="12" rx="4" fill="#e6005c"/>
+              <circle cx="13" cy="16" r="2" fill="#ffffff"/>
+              <circle cx="20" cy="16" r="2" fill="#ffffff"/>
+              <rect x="6" y="26" width="36" height="12" rx="4" fill="#e6005c"/>
+              <circle cx="13" cy="32" r="2" fill="#ffffff"/>
+              <circle cx="20" cy="32" r="2" fill="#ffffff"/>
+            </svg>
+          </div>
+        </div>
+
+        <h2 class="nx-offline-title">${isBn ? "সাময়িক বিরতি" : "Temporary Pause"}</h2>
+        <p class="nx-offline-sub">${isBn
+          ? "সিস্টেম আপডেটের কাজ চলছে। খুব শীঘ্রই আমাদের সার্ভিস আবার চালু হবে।"
+          : "We are upgrading this service. It will be back online very soon."}</p>
+
+        <button type="button" class="nx-offline-home-btn" data-nav-tab="home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+          <span>${isBn ? "ড্যাশবোর্ড" : "Dashboard"}</span>
+        </button>
+
+        <div class="nx-offline-help-label">${isBn ? "প্রয়োজনে যোগাযোগ করুন" : "Need help? Contact us"}</div>
+        <div class="nx-offline-socials">
+          <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="nx-offline-soc-btn" aria-label="Telegram">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6c.3-.9-.5-1.7-1.4-1.3L2.8 10.6c-1 .4-.9 1.8.1 2.1l4.5 1.4 1.8 5.4c.3.9 1.4 1.1 2 .4l2.6-2.8 4.6 3.4c.8.6 2 .2 2.2-.8L21.9 4.6zM9.2 13.7l8.3-5.2-6.4 6.8-.3 2.7-1.6-4.3z"/></svg>
+          </a>
+          <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener" class="nx-offline-soc-btn" aria-label="YouTube">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.44A2.75 2.75 0 0 0 2.42 7.19C2 8.9 2 12 2 12s0 3.1.42 4.81a2.75 2.75 0 0 0 1.94 1.95c1.71.44 7.64.44 7.64.44s5.93 0 7.64-.44a2.75 2.75 0 0 0 1.94-1.95C22 15.1 22 12 22 12s0-3.1-.42-4.81zM10 15.1V8.9l5.2 3.1-5.2 3.1z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderReferView() {
   const isBn = state.lang !== "en";
   const code = state.profile.referralCode || "";
@@ -3431,7 +3487,9 @@ function renderProfileView() {
       <div class="apk-hero-card-inner">
         <div class="apk-hero-head">
           <div class="apk-hero-user">
-            <img src="assets/logo.png" alt="nice X money" class="apk-hero-logo" style="width:46px;height:46px;" />
+            <div class="nx-profile-hero-avatar" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.2c-4.1 0-7.5 2.1-7.5 4.8V20h15v-1c0-2.7-3.4-4.8-7.5-4.8z"/></svg>
+            </div>
             <div style="min-width:0;">
               <div class="apk-hero-name-row">
                 <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</span>
@@ -3466,7 +3524,7 @@ function renderProfileView() {
     <button type="button" class="apk-menu-card" style="background:#F5F3FF;" data-nav-tab="ads"><span class="apk-menu-icon-sq apk-bg-purple">${APK_SVG.tv}</span><span>${isBn ? "এড দেখুন" : "Watch Ads"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#FFF1F2;" data-open-sub="captcha"><span class="apk-menu-icon-sq apk-bg-captcha-grad">${APK_SVG.keyboard}</span><span>${isBn ? "ক্যাপচা টাইপিং" : "Captcha Typing"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#FDF2F8;" data-open-sub="recharge"><span class="apk-menu-icon-sq apk-bg-pink">${APK_SVG.phone}</span><span>${isBn ? "মোবাইল রিচার্জ" : "Mobile Recharge"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#F3F8FE;" data-nav-tab="refer"><span class="apk-menu-icon-sq apk-bg-blue">${APK_SVG.personAdd}</span><span>${isBn ? "ইনভাইট লিংক" : "Invite Link"}</span><span class="apk-menu-chevron">›</span></button>
+    <button type="button" class="apk-menu-card" style="background:#FDF2F8;" data-nav-tab="refer"><span class="apk-menu-icon-sq nx-bg-team-pink">${APK_SVG.group}</span><span>${isBn ? "আমার টিম ও রেফার" : "My Team & Refer"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#FBF3F8;" id="prof-bank-setup-btn"><span class="apk-menu-icon-sq apk-bg-teal">${APK_SVG.bank}</span><span>${isBn ? "ব্যাংক সেটআপ" : "Bank Setup"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#FEF6F0;" data-open-hist="WITHDRAW"><span class="apk-menu-icon-sq apk-bg-orange">${APK_SVG.arrowUp}</span><span>${isBn ? "উত্তোলন হিস্টোরি" : "Withdraw History"}</span><span class="apk-menu-chevron">›</span></button>
     <button type="button" class="apk-menu-card" style="background:#F5F3FF;" data-open-hist="WITHDRAW_TIMELINE"><span class="apk-menu-icon-sq apk-bg-purple">${APK_SVG.clock}</span><span>${isBn ? "উত্তোলন সময় ও তারিখ হিস্টোরি" : "Withdraw Timeline History"}</span><span class="apk-menu-chevron">›</span></button>
@@ -3817,8 +3875,7 @@ function bindAppEvents(root) {
       const a = btn.dataset.nxAction;
       if (a === "reselling" || a === "investment") goTab("products");
       else if (a === "gmail") { state.jobCategory = "SIGNUP"; goTab("jobs"); }
-      else if (a === "facebook") { state.jobCategory = "FACEBOOK"; goTab("jobs"); }
-      else if (a === "instagram") { state.jobCategory = "OTHER"; goTab("jobs"); }
+      else if (a === "facebook" || a === "instagram") openSubView("social_offline");
       else if (a === "jobs") { state.jobCategory = "ALL"; goTab("jobs"); }
       else if (a === "post_job") openPostJobModal();
       else if (a === "refer" || a === "team") goTab("refer");
