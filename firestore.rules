@@ -365,6 +365,7 @@ service cloud.firestore {
              (!('lastSpinBuyId' in data) || (data.lastSpinBuyId is string && data.lastSpinBuyId.size() <= 128)) &&
              (!('lastSpinPlayId' in data) || (data.lastSpinPlayId is string && data.lastSpinPlayId.size() <= 128)) &&
              (!('pinHash' in data) || (data.pinHash is string && data.pinHash.size() <= 128)) &&
+             (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 120000)) &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
     }
@@ -776,13 +777,14 @@ service cloud.firestore {
       // 2. Owner profile & PIN update
       allow update: if isOwner(userId) &&
                        existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'phoneVerified', 'pinHash', 'referredByCode', 'referredByUid', 'updatedAt']) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'phoneVerified', 'pinHash', 'photoBase64', 'referredByCode', 'referredByUid', 'updatedAt']) &&
                        incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 80 &&
                        incoming().phone is string && incoming().phone.size() <= 20 &&
                        incoming().phoneVerified is bool &&
                        (!('referredByUid' in existing()) || incoming().referredByUid == existing().referredByUid) &&
                        (!('referredByCode' in existing()) || incoming().referredByCode == existing().referredByCode) &&
                        (!('pinHash' in incoming()) || (incoming().pinHash is string && incoming().pinHash.size() <= 128)) &&
+                       (!('photoBase64' in incoming()) || (incoming().photoBase64 is string && incoming().photoBase64.size() <= 120000)) &&
                        isValidTimestamp(incoming().updatedAt);
 
       // 3. Owner atomic package purchase

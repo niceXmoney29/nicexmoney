@@ -4484,19 +4484,26 @@ body.app-mode::before {
   align-items: center;
   font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
   font-weight: 900;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
+  font-size: 1.24rem;
+  letter-spacing: -0.025em;
   line-height: 1;
-  font-style: italic;
+  white-space: nowrap;
 }
 
 .nx-bw-dark { color: #0f172a; }
 .nx-bw-pink {
   color: #ec0f65;
-  font-size: 1.38rem;
-  margin: 0 1px;
+  font-size: 1.46rem;
+  margin: 0 2px;
   display: inline-block;
-  transform: translateY(-1px);
+  font-weight: 900;
+  line-height: 0.9;
+}
+.nx-bw-heart {
+  font-size: 1.05rem;
+  margin-left: 5px;
+  line-height: 1;
+  display: inline-block;
 }
 
 .nx-topbar-right {
@@ -4562,9 +4569,10 @@ body.app-mode::before {
 }
 
 @media (max-width: 380px) {
-  .nx-brand-wordmark { font-size: 0.96rem; }
-  .nx-bw-pink { font-size: 1.18rem; }
-  .nx-lang-pill { padding: 0 11px; height: 34px; font-size: 0.78rem; }
+  .nx-brand-wordmark { font-size: 1.04rem; }
+  .nx-bw-pink { font-size: 1.22rem; }
+  .nx-bw-heart { font-size: 0.92rem; margin-left: 3px; }
+  .nx-lang-pill { padding: 0 10px; height: 34px; font-size: 0.76rem; }
   .nx-avatar-btn { width: 36px; height: 36px; }
 }
 
@@ -6435,6 +6443,321 @@ body.app-mode::before {
   box-shadow: 0 4px 10px rgba(209, 0, 83, 0.24);
 }
 
+/* ============================================================
+   PROFILE SCREEN REDESIGN (Screenshot_20261228_170023)
+   ============================================================ */
+.nx-prof-hero {
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+  padding: 26px 18px 20px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.nx-prof-avatar-lg {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 3px solid #ec0f65;
+  background: linear-gradient(180deg, #fff5f8 0%, #fde2ec 100%);
+  color: #ec0f65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(236, 15, 101, 0.16);
+}
+
+.nx-prof-name-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  margin-bottom: 3px;
+}
+
+.nx-prof-name-row span {
+  font-size: 1.42rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-prof-verified-ico {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nx-prof-sub {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #64748b;
+  margin: 0 0 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-prof-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.nx-prof-edit-btn:active { transform: scale(0.97); }
+.nx-prof-edit-btn svg { color: #ec0f65; flex-shrink: 0; }
+
+.nx-prof-bal-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  border-radius: 22px;
+  padding: 18px 10px;
+  background: linear-gradient(95deg, #ff1670 0%, #c8006a 44%, #4f46e5 76%, #1d5bf5 100%);
+  box-shadow:
+    0 12px 26px rgba(185, 16, 112, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.nx-prof-bal-col {
+  padding: 0 8px;
+  min-width: 0;
+  text-align: center;
+}
+
+.nx-prof-bal-col + .nx-prof-bal-col {
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.nx-prof-bal-lbl {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 4px;
+}
+
+.nx-prof-bal-val {
+  font-size: clamp(1rem, 4.1vw, 1.32rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-prof-sec-title {
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 4px 4px 12px;
+  letter-spacing: -0.01em;
+}
+
+.nx-prof-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.nx-prof-tile {
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.055);
+  padding: 18px 8px 16px;
+  min-height: 98px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-align: center;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.nx-prof-tile:active {
+  transform: scale(0.95);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+}
+
+.nx-prof-tile-ico {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #e6005c;
+  flex-shrink: 0;
+}
+
+.nx-prof-tile-ico svg {
+  width: 26px;
+  height: 26px;
+}
+
+.nx-prof-tile-lbl {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.24;
+  word-break: break-word;
+}
+
+.nx-prof-tile.logout {
+  background: #fde4ec;
+  border-color: rgba(225, 29, 72, 0.08);
+  box-shadow: 0 8px 18px rgba(225, 29, 72, 0.08);
+}
+
+.nx-prof-tile.logout .nx-prof-tile-ico,
+.nx-prof-tile.logout .nx-prof-tile-lbl {
+  color: #c93b4b;
+}
+
+@media (max-width: 360px) {
+  .nx-prof-grid-3 { gap: 9px; }
+  .nx-prof-tile { padding: 15px 5px 13px; border-radius: 18px; min-height: 90px; }
+  .nx-prof-tile-lbl { font-size: 0.76rem; }
+}
+
+/* Profile Photo Upload & Circular Avatar Image */
+.nx-avatar-svg-wrap,
+.nx-greeting-avatar,
+.nx-drawer-avatar {
+  overflow: hidden;
+}
+
+.nx-avatar-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.nx-prof-avatar-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.nx-prof-avatar-btn .nx-prof-avatar-lg {
+  margin: 0;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+}
+
+.nx-prof-cam-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f0126b 0%, #c8004e 100%);
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(209, 0, 83, 0.34);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nx-prof-avatar-hint {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #ec0f65;
+  margin: -6px 0 8px;
+}
+
+.nx-ep-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fdf2f8;
+  border: 1px solid rgba(236, 15, 101, 0.14);
+  margin-bottom: 12px;
+}
+
+.nx-ep-avatar-preview {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2.5px solid #ec0f65;
+  background: #fff;
+  color: #ec0f65;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nx-ep-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #ec0f65;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+}
+
+.nx-ep-remove-btn {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
+
 
 </style>
 
@@ -6692,7 +7015,7 @@ body.app-mode::before {
         <button type="button" class="nx-brand-btn" data-app-go-home aria-label="nice X money হোম">
           <img src="assets/logo.png" alt="nice X money" class="nx-brand-logo-img" />
           <span class="nx-brand-wordmark">
-            <span class="nx-bw-dark">NICE</span><span class="nx-bw-pink">X</span><span class="nx-bw-dark">MONEY</span>
+            <span class="nx-bw-dark">nice</span><span class="nx-bw-pink">X</span><span class="nx-bw-dark">money</span><span class="nx-bw-heart" aria-hidden="true">❤️</span>
           </span>
         </button>
 
@@ -6701,7 +7024,7 @@ body.app-mode::before {
             <span id="top-lang-label">English</span>
           </button>
           <button type="button" id="top-profile-btn" class="nx-avatar-btn" aria-label="প্রোফাইল">
-            <span class="nx-avatar-svg-wrap" aria-hidden="true">
+            <span id="top-profile-avatar-wrap" class="nx-avatar-svg-wrap" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.4 4.4 0 1 0-4.4-4.4A4.4 4.4 0 0 0 12 12zm0 2.1c-3.9 0-7.2 2-7.2 4.6V20h14.4v-1.3c0-2.6-3.3-4.6-7.2-4.6z"/></svg>
             </span>
             <span id="top-inbox-count" class="nx-avatar-dot hidden">0</span>
@@ -6722,7 +7045,7 @@ body.app-mode::before {
         </div>
         <button type="button" id="close-app-drawer-btn" class="nx-drawer-close" aria-label="বন্ধ করুন">✕</button>
         <div class="nx-drawer-avatar-ring">
-          <div class="nx-drawer-avatar">
+          <div id="drawer-avatar-wrap" class="nx-drawer-avatar">
             <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.2c-4.1 0-7.5 2.1-7.5 4.8V20h15v-1c0-2.7-3.4-4.8-7.5-4.8z"/></svg>
           </div>
         </div>
@@ -7884,6 +8207,10 @@ function updateApkChromeLabels() {
   if (state.profile) {
     setText("drawer-balance-val", formatWalletBdt(state.profile.balance, state.profile.balancePoisha || 0, true));
   }
+  const topAvatarEl = document.getElementById("top-profile-avatar-wrap");
+  if (topAvatarEl) topAvatarEl.innerHTML = avatarInnerHtml(state.profile?.photoBase64, 20);
+  const drawerAvatarEl = document.getElementById("drawer-avatar-wrap");
+  if (drawerAvatarEl) drawerAvatarEl.innerHTML = avatarInnerHtml(state.profile?.photoBase64, 42);
   const navMap = isBn
     ? { home: "হোম", jobs: "মাইক্রো জব", bonus: "বোনাস", refer: "রেফার", profile: "প্রোফাইল" }
     : { home: "Home", jobs: "Micro Jobs", bonus: "Bonus", refer: "Refer", profile: "Profile" };
@@ -8111,6 +8438,73 @@ function compressImageToBase64(file, maxBase64Len = 85000) {
     };
     reader.readAsDataURL(file);
   });
+}
+
+function avatarInnerHtml(photoBase64, iconSize = 24) {
+  const clean = typeof photoBase64 === "string" ? photoBase64.trim() : "";
+  if (clean && clean.length <= 120000 && /^[A-Za-z0-9+/=]+$/.test(clean)) {
+    return `<img src="data:image/jpeg;base64,${clean}" alt="Profile" class="nx-avatar-photo" />`;
+  }
+  return `<svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.2c-4.1 0-7.5 2.1-7.5 4.8V20h15v-1c0-2.7-3.4-4.8-7.5-4.8z"/></svg>`;
+}
+
+function compressAvatarToBase64(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve(null);
+    if (!file.type || !file.type.startsWith("image/")) {
+      return reject(new Error("শুধু ছবি (JPG/PNG/WebP) সিলেক্ট করুন।"));
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("ছবি পড়া যায়নি।"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("ছবি লোড করা যায়নি।"));
+      img.onload = () => {
+        const size = 200;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const side = Math.min(img.width, img.height);
+        const sx = Math.max(0, Math.round((img.width - side) / 2));
+        const sy = Math.max(0, Math.round((img.height - side) / 2));
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        let q = 0.82;
+        const attempt = () => {
+          const raw = (canvas.toDataURL("image/jpeg", q).split(",")[1]) || "";
+          if (raw.length <= 85000 || q <= 0.34) {
+            if (raw.length > 115000) return reject(new Error("ছবি অনেক বড়। ছোট ছবি দিন।"));
+            return resolve(raw);
+          }
+          q -= 0.14;
+          attempt();
+        };
+        attempt();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleProfilePhotoFile(file) {
+  const isBn = state.lang !== "en";
+  if (!file || !state.user) return;
+  try {
+    showToast(isBn ? "ছবি আপলোড হচ্ছে..." : "Uploading photo...");
+    const b64 = await compressAvatarToBase64(file);
+    if (!b64) return;
+    await updateDoc(doc(db, "users", state.user.uid), {
+      photoBase64: b64,
+      updatedAt: serverTimestamp()
+    });
+    if (state.profile) state.profile.photoBase64 = b64;
+    updateApkChromeLabels();
+    renderApp();
+    showToast(isBn ? "প্রোফাইল ছবি সেট হয়েছে!" : "Profile photo updated!");
+  } catch (err) {
+    showToast(err?.message || (isBn ? "ছবি আপলোড করা যায়নি।" : "Could not upload photo."), true);
+  }
 }
 
 function makeRefCode(uid) {
@@ -9281,7 +9675,7 @@ function renderHomeView() {
     <div class="nx-greeting-row">
       <div class="nx-greeting-left">
         <div class="nx-greeting-avatar" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.2c-4.1 0-7.5 2.1-7.5 4.8V20h15v-1c0-2.7-3.4-4.8-7.5-4.8z"/></svg>
+          ${avatarInnerHtml(p.photoBase64, 26)}
         </div>
         <div style="min-width:0;">
           <div class="nx-greeting-title">${isBn ? "হ্যালো," : "Hello,"} ${escapeHtml(greetingName)}</div>
@@ -11044,66 +11438,162 @@ function renderReferView() {
   `;
 }
 
-// ---------- PROFILE TAB (EXACT APK SCREENSHOT 7) ----------
+// ---------- PROFILE TAB (EXACT MATCH TO Screenshot_20261228_170023) ----------
+function openEditProfileModal() {
+  const isBn = state.lang !== "en";
+  const p = state.profile || {};
+  let draftPhoto = typeof p.photoBase64 === "string" ? p.photoBase64 : "";
+  openModal(`
+    <div class="modal-header">
+      <h3 style="font-size:1.12rem;font-weight:900;color:#0f172a;">${isBn ? "প্রোফাইল এডিট করুন" : "Edit Profile"}</h3>
+      <button type="button" class="modal-close-btn" data-close-modal>✕</button>
+    </div>
+    <div class="nx-ep-avatar-row">
+      <div id="ep-avatar-preview" class="nx-ep-avatar-preview">${avatarInnerHtml(draftPhoto, 32)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <label for="ep-photo-file" class="nx-ep-pick-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>
+          <span>${isBn ? "ছবি বেছে নিন" : "Choose Photo"}</span>
+        </label>
+        <input type="file" id="ep-photo-file" accept="image/*" style="display:none;" />
+        ${draftPhoto ? `<button type="button" id="ep-photo-remove" class="nx-ep-remove-btn">${isBn ? "মুছুন" : "Remove"}</button>` : ""}
+      </div>
+    </div>
+    <label class="form-label">${isBn ? "আপনার নাম" : "Full Name"}</label>
+    <input type="text" id="ep-name" class="plain-input" maxlength="80" value="${escapeHtml(p.name || "")}" placeholder="${isBn ? "নাম লিখুন" : "Enter name"}" />
+    <label class="form-label">${isBn ? "মোবাইল নম্বর" : "Phone Number"}</label>
+    <input type="tel" id="ep-phone" class="plain-input" maxlength="20" value="${escapeHtml(p.phone || "")}" placeholder="01XXXXXXXXX" />
+    <button type="button" id="ep-save-btn" class="nx-entry-tg-btn" style="margin-top:16px;height:50px;font-size:0.98rem;">
+      ${isBn ? "সংরক্ষণ করুন" : "Save Changes"}
+    </button>
+  `);
+  const modal = document.getElementById("modal-root");
+  const prevEl = modal?.querySelector("#ep-avatar-preview");
+  modal?.querySelector("#ep-photo-file")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const b64 = await compressAvatarToBase64(file);
+      if (b64) {
+        draftPhoto = b64;
+        if (prevEl) prevEl.innerHTML = avatarInnerHtml(draftPhoto, 32);
+      }
+    } catch (err) {
+      showToast(err?.message || (isBn ? "ছবি পড়া যায়নি।" : "Could not read photo."), true);
+    }
+  });
+  modal?.querySelector("#ep-photo-remove")?.addEventListener("click", () => {
+    draftPhoto = "";
+    if (prevEl) prevEl.innerHTML = avatarInnerHtml("", 32);
+  });
+  modal?.querySelector("#ep-save-btn")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const newName = modal.querySelector("#ep-name").value.trim();
+    const newPhone = modal.querySelector("#ep-phone").value.trim();
+    if (!newName) {
+      showToast(isBn ? "অনুগ্রহ করে নাম লিখুন।" : "Please enter your name.", true);
+      return;
+    }
+    if (newPhone.length > 20) {
+      showToast(isBn ? "সঠিক মোবাইল নম্বর দিন।" : "Please enter a valid phone number.", true);
+      return;
+    }
+    btn.disabled = true;
+    try {
+      await updateDoc(doc(db, "users", state.user.uid), {
+        name: newName.slice(0, 80),
+        phone: newPhone,
+        photoBase64: draftPhoto,
+        updatedAt: serverTimestamp()
+      });
+      if (state.profile) state.profile.photoBase64 = draftPhoto;
+      updateApkChromeLabels();
+      closeModal();
+      showToast(isBn ? "প্রোফাইল আপডেট হয়েছে!" : "Profile updated!");
+    } catch (err) {
+      showToast(err?.message || (isBn ? "আপডেট করা যায়নি।" : "Could not update profile."), true);
+      btn.disabled = false;
+    }
+  });
+}
+
 function renderProfileView() {
   const isBn = state.lang !== "en";
   const p = state.profile;
   const bal = formatWalletBdt(p.balance, p.balancePoisha || 0, true);
   const inc = formatWalletBdt(p.totalIncome, p.totalIncomePoisha || 0, true);
+  const subInfo = [p.email, p.phone].filter(Boolean).join(" • ");
+
+  const tiles = [
+    { attr: `data-nav-tab="products"`, label: isBn ? "শপ" : "Shop", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M9 20v-5h6v5"/></svg>` },
+    { attr: `data-nav-tab="my_products"`, label: isBn ? "আমার অর্ডার" : "My Orders", svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2z"/></svg>` },
+    { attr: `data-open-sub="deposit"`, label: isBn ? "ডিপোজিট" : "Deposit", svg: APK_SVG.wallet },
+    { attr: `data-open-sub="withdraw"`, label: isBn ? "উইথড্র" : "Withdraw", svg: APK_SVG.cash },
+    { attr: `data-nav-tab="refer"`, label: isBn ? "রেফার ও টিম" : "Refer & Team", svg: APK_SVG.gift },
+    { attr: `data-nav-tab="ads"`, label: isBn ? "এড দেখুন" : "Watch Ads", svg: APK_SVG.tv },
+    { attr: `data-open-sub="captcha"`, label: isBn ? "ক্যাপচা টাইপিং" : "Captcha Typing", svg: APK_SVG.keyboard },
+    { attr: `data-open-sub="recharge"`, label: isBn ? "মোবাইল রিচার্জ" : "Recharge", svg: APK_SVG.phone },
+    { attr: `id="prof-bank-setup-btn"`, label: isBn ? "ব্যাংক সেটআপ" : "Bank Setup", svg: APK_SVG.bank },
+    { attr: `data-open-hist="WITHDRAW"`, label: isBn ? "উত্তোলন হিস্টোরি" : "Withdraw Log", svg: APK_SVG.arrowUp },
+    { attr: `data-open-hist="WITHDRAW_TIMELINE"`, label: isBn ? "সময় ও তারিখ" : "WD Timeline", svg: APK_SVG.clock },
+    { attr: `data-open-hist="DEPOSIT"`, label: isBn ? "ডিপোজিট হিস্টোরি" : "Deposit Log", svg: APK_SVG.arrowDown },
+    { attr: `data-open-hist="MOBILE_RECHARGE"`, label: isBn ? "রিচার্জ হিস্টোরি" : "Recharge Log", svg: APK_SVG.receipt },
+    { attr: `data-open-hist="WORK"`, label: isBn ? "কাজের হিস্টোরি" : "Work History", svg: APK_SVG.workHist },
+    { attr: `id="prof-about-btn"`, label: isBn ? "আমাদের সম্পর্কে" : "About Us", svg: APK_SVG.info },
+    { attr: `id="prof-telegram-popup-btn"`, label: isBn ? "টেলিগ্রাম" : "Telegram", svg: APK_SVG.telegram },
+    { attr: `id="prof-help-btn"`, label: isBn ? "হেল্প লাইন" : "Helpline", svg: APK_SVG.headset },
+    { attr: `id="prof-logout-btn"`, label: isBn ? "লগআউট" : "Logout", svg: APK_SVG.logout, cls: "logout" }
+  ];
 
   return `
-    <section class="apk-hero-card">
-      <div class="apk-hero-card-inner">
-        <div class="apk-hero-head">
-          <div class="apk-hero-user">
-            <div class="nx-profile-hero-avatar" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.2c-4.1 0-7.5 2.1-7.5 4.8V20h15v-1c0-2.7-3.4-4.8-7.5-4.8z"/></svg>
-            </div>
-            <div style="min-width:0;">
-              <div class="apk-hero-name-row">
-                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="#2563EB"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
-              </div>
-              <div class="apk-hero-sub">${escapeHtml(p.phone || "")} • ${escapeHtml(p.email || "")}</div>
-            </div>
-          </div>
-          <span class="apk-status-active">${CHECK_SVG}<span>${p.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(p.status)}</span></span>
+    <section class="nx-prof-hero">
+      <label for="prof-avatar-input" class="nx-prof-avatar-btn" aria-label="${isBn ? "প্রোফাইল ছবি পরিবর্তন করুন" : "Change profile photo"}">
+        <div class="nx-prof-avatar-lg">
+          ${avatarInnerHtml(p.photoBase64, 48)}
         </div>
-        <div class="apk-balance-label">${isBn ? "মোট ব্যালেন্স" : "Total Balance"}</div>
-        <div class="apk-balance-row">
-          <div class="apk-balance-value">${bal}</div>
-          <button type="button" class="apk-bal-refresh-btn" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
-            ${APK_SVG.refresh}
-            <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
-          </button>
+        <span class="nx-prof-cam-badge" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>
+        </span>
+      </label>
+      <input type="file" id="prof-avatar-input" accept="image/*" style="display:none;" />
+      <div class="nx-prof-avatar-hint">${isBn ? "ছবি লাগাতে/বদলাতে ট্যাপ করুন" : "Tap photo to upload"}</div>
+      <div class="nx-prof-name-row">
+        <span>${escapeHtml(p.name)}</span>
+        <span class="nx-prof-verified-ico" title="${isBn ? "ভেরিফাইড" : "Verified"}">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EC0F65" d="M12 1.8l2.2 1.8 2.8-.2.9 2.7 2.5 1.4-.7 2.7.7 2.7-2.5 1.4-.9 2.7-2.8-.2L12 22.2l-2.2-1.8-2.8.2-.9-2.7-2.5-1.4.7-2.7-.7-2.7 2.5-1.4.9-2.7 2.8.2L12 1.8z"/>
+            <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.8-4.8"/>
+          </svg>
+        </span>
+      </div>
+      <div class="nx-prof-sub">${escapeHtml(subInfo || "")}</div>
+
+      <button type="button" id="prof-edit-btn" class="nx-prof-edit-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>
+        <span>${isBn ? "প্রোফাইল এডিট করুন" : "Edit Profile"}</span>
+      </button>
+
+      <div class="nx-prof-bal-bar">
+        <div class="nx-prof-bal-col">
+          <div class="nx-prof-bal-lbl">${isBn ? "মেইন ব্যালেন্স" : "Main Balance"}</div>
+          <div class="nx-prof-bal-val">${bal}</div>
         </div>
-        <div class="apk-pastel-strip">
-          <div class="apk-pastel-tile pink"><strong>${inc}</strong><span>${isBn ? "মোট ইনকাম" : "Total Income"}</span></div>
-          <div class="apk-pastel-tile blue"><strong>৳${Number(p.totalDeposit || 0).toLocaleString("en-US")}</strong><span>${isBn ? "মোট রিচার্জ" : "Total Deposit"}</span></div>
-          <div class="apk-pastel-tile mint"><strong>${Number(p.activePackagesCount || 0)}</strong><span>${isBn ? "সক্রিয় প্রোডাক্ট" : "Active Plans"}</span></div>
+        <div class="nx-prof-bal-col">
+          <div class="nx-prof-bal-lbl">${isBn ? "মোট ইনকাম" : "Total Income"}</div>
+          <div class="nx-prof-bal-val">${inc}</div>
         </div>
       </div>
     </section>
 
-    <div class="apk-dual-row">
-      <button type="button" class="apk-btn-white-action" data-open-sub="deposit">${APK_SVG.wallet}<span>${isBn ? "রিচার্জ" : "Deposit"}</span></button>
-      <button type="button" class="apk-btn-red-action" data-open-sub="withdraw">${APK_SVG.cash}<span>${isBn ? "উত্তোলন" : "Withdraw"}</span></button>
-    </div>
-
-    <button type="button" class="apk-menu-card" style="background:#F5F3FF;" data-nav-tab="ads"><span class="apk-menu-icon-sq apk-bg-purple">${APK_SVG.tv}</span><span>${isBn ? "এড দেখুন" : "Watch Ads"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#FFF1F2;" data-open-sub="captcha"><span class="apk-menu-icon-sq apk-bg-captcha-grad">${APK_SVG.keyboard}</span><span>${isBn ? "ক্যাপচা টাইপিং" : "Captcha Typing"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#FDF2F8;" data-open-sub="recharge"><span class="apk-menu-icon-sq apk-bg-pink">${APK_SVG.phone}</span><span>${isBn ? "মোবাইল রিচার্জ" : "Mobile Recharge"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#FDF2F8;" data-nav-tab="refer"><span class="apk-menu-icon-sq nx-bg-team-pink">${APK_SVG.group}</span><span>${isBn ? "আমার টিম ও রেফার" : "My Team & Refer"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#FBF3F8;" id="prof-bank-setup-btn"><span class="apk-menu-icon-sq apk-bg-teal">${APK_SVG.bank}</span><span>${isBn ? "ব্যাংক সেটআপ" : "Bank Setup"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#FEF6F0;" data-open-hist="WITHDRAW"><span class="apk-menu-icon-sq apk-bg-orange">${APK_SVG.arrowUp}</span><span>${isBn ? "উত্তোলন হিস্টোরি" : "Withdraw History"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#F5F3FF;" data-open-hist="WITHDRAW_TIMELINE"><span class="apk-menu-icon-sq apk-bg-purple">${APK_SVG.clock}</span><span>${isBn ? "উত্তোলন সময় ও তারিখ হিস্টোরি" : "Withdraw Timeline History"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#F0FDF4;" data-open-hist="DEPOSIT"><span class="apk-menu-icon-sq apk-bg-green">${APK_SVG.arrowDown}</span><span>${isBn ? "ডিপোজিট হিস্টোরি" : "Deposit History"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#FFF1F2;" data-open-hist="MOBILE_RECHARGE"><span class="apk-menu-icon-sq apk-bg-pink">${APK_SVG.phone}</span><span>${isBn ? "মোবাইল রিচার্জ হিস্টোরি" : "Mobile Recharge History"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#EFF6FF;" data-open-hist="WORK"><span class="apk-menu-icon-sq apk-bg-blue">${APK_SVG.workHist}</span><span>${isBn ? "কাজের হিস্টোরি" : "Work History"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#F4F8FE;" id="prof-about-btn"><span class="apk-menu-icon-sq apk-bg-blue">${APK_SVG.info}</span><span>${isBn ? "আমাদের সম্পর্কে" : "About Us"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#F3F8FE;" id="prof-telegram-popup-btn"><span class="apk-menu-icon-sq apk-bg-telegram">${APK_SVG.telegram}</span><span>${isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#F6F5FE;" id="prof-help-btn"><span class="apk-menu-icon-sq apk-bg-purple">${APK_SVG.headset}</span><span>${isBn ? "হেল্প লাইন" : "Helpline"}</span><span class="apk-menu-chevron">›</span></button>
-    <button type="button" class="apk-menu-card" style="background:#F1F9F5;color:#DC2626;" id="prof-logout-btn"><span class="apk-menu-icon-sq apk-bg-red">${APK_SVG.logout}</span><span>${isBn ? "লগআউট" : "Logout"}</span><span class="apk-menu-chevron">›</span></button>
+    <h2 class="nx-prof-sec-title">${isBn ? "দ্রুত মেনু" : "Quick Menu"}</h2>
+    <section class="nx-prof-grid-3" aria-label="${isBn ? "দ্রুত মেনু" : "Quick Menu"}">
+      ${tiles.map((t) => `
+        <button type="button" class="nx-prof-tile ${t.cls || ""}" ${t.attr}>
+          <span class="nx-prof-tile-ico" aria-hidden="true">${t.svg}</span>
+          <span class="nx-prof-tile-lbl">${t.label}</span>
+        </button>
+      `).join("")}
+    </section>
   `;
 }
 
@@ -12220,6 +12710,12 @@ function bindAppEvents(root) {
     if (navigator.share) navigator.share({ title: "nice X money", text, url: link }).catch(() => {});
     else { navigator.clipboard?.writeText(text).catch(() => {}); showToast("শেয়ার টেক্সট কপি হয়েছে!"); }
   });
+  root.querySelector("#prof-avatar-input")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) handleProfilePhotoFile(file);
+    e.target.value = "";
+  });
+  root.querySelector("#prof-edit-btn")?.addEventListener("click", openEditProfileModal);
   root.querySelector("#prof-bank-setup-btn")?.addEventListener("click", showBankSetupModal);
   root.querySelector("#prof-about-btn")?.addEventListener("click", showAboutModal);
   root.querySelector("#prof-telegram-popup-btn")?.addEventListener("click", () => openApkNoticeModal(true));
