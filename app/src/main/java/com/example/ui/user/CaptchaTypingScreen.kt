@@ -238,7 +238,7 @@ fun CaptchaTypingScreen(
                     .clip(bannerShape)
                     .background(
                         Brush.horizontalGradient(
-                            listOf(Color(0xFFEA1E63), Color(0xFFC6004F))
+                            listOf(Color(0xFF16A34A), Color(0xFF166534))
                         )
                     )
                     .padding(horizontal = 16.dp, vertical = 14.dp)
@@ -303,7 +303,7 @@ fun CaptchaTypingScreen(
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
-                            contentColor = Color(0xFFD10053)
+                            contentColor = Color(0xFF15803D)
                         ),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
@@ -359,14 +359,14 @@ fun CaptchaTypingScreen(
                     Icon(
                         imageVector = Icons.Default.Keyboard,
                         contentDescription = strings.captchaTitle,
-                        tint = Color(0xFFD10053),
+                        tint = Color(0xFF15803D),
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = strings.captchaTitle,
                         style = MaterialTheme.typography.titleLarge,
-                        color = Color(0xFFD10053),
+                        color = Color(0xFF15803D),
                         fontWeight = FontWeight.ExtraBold
                     )
                 }
@@ -390,8 +390,8 @@ fun CaptchaTypingScreen(
                         .widthIn(max = 310.dp)
                         .height(112.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFFC6004F))
-                        .border(1.5.dp, Color(0xFFF8C6DA), RoundedCornerShape(14.dp))
+                        .background(Color(0xFF166534))
+                        .border(1.5.dp, Color(0xFFBBF7D0), RoundedCornerShape(14.dp))
                         .testTag("captcha_canvas_box")
                 ) {
                     CaptchaCanvas(
@@ -455,7 +455,7 @@ fun CaptchaTypingScreen(
                     isError = inputError != null,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFFD10053),
+                        focusedBorderColor = Color(0xFF15803D),
                         unfocusedBorderColor = Color(0xFFE2E8F0),
                         focusedContainerColor = Color(0xFFFAFAFC),
                         unfocusedContainerColor = Color(0xFFFAFAFC)
@@ -486,7 +486,7 @@ fun CaptchaTypingScreen(
                 // Amber Daily Progress Pill: "আজকের সম্পন্ন: X / 20"
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = Color(0xFFFEE9F2),
+                    color = Color(0xFFDCFCE7),
                     shadowElevation = 2.dp,
                     modifier = Modifier.testTag("captcha_progress_pill")
                 ) {
@@ -497,14 +497,14 @@ fun CaptchaTypingScreen(
                         Icon(
                             imageVector = Icons.Default.BarChart,
                             contentDescription = null,
-                            tint = Color(0xFFD10053),
+                            tint = Color(0xFF15803D),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "${strings.captchaTodayProgress}: $todayCount • ${strings.captchaUnlimitedLabel}",
                             style = MaterialTheme.typography.labelLarge,
-                            color = Color(0xFFD10053),
+                            color = Color(0xFF15803D),
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -522,9 +522,9 @@ fun CaptchaTypingScreen(
                         enabled = isActiveAccount,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFD10053),
+                            containerColor = Color(0xFF15803D),
                             contentColor = Color.White,
-                            disabledContainerColor = Color(0xFFD10053).copy(alpha = 0.45f),
+                            disabledContainerColor = Color(0xFF15803D).copy(alpha = 0.45f),
                             disabledContentColor = Color.White
                         ),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
@@ -580,8 +580,8 @@ fun CaptchaTypingScreen(
                         enabled = !isClaimingBonus && isActiveAccount && !bonusClaimedToday,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFEE9F2),
-                            contentColor = Color(0xFFD10053),
+                            containerColor = Color(0xFFDCFCE7),
+                            contentColor = Color(0xFF15803D),
                             disabledContainerColor = Color(0xFFF8F9FB),
                             disabledContentColor = TextSecondary
                         ),
@@ -639,9 +639,9 @@ private fun CaptchaCanvas(
     challenge: CaptchaChallenge,
     modifier: Modifier = Modifier
 ) {
-    val gridColor = Color(0xFFEA1E63).copy(alpha = 0.55f)
-    val noiseColor = Color(0xFFFEE9F2).copy(alpha = 0.25f)
-    val shadowArgb = remember { Color(0xFF9D174D).toArgb() }
+    val gridColor = Color(0xFF16A34A).copy(alpha = 0.55f)
+    val noiseColor = Color(0xFFDCFCE7).copy(alpha = 0.25f)
+    val shadowArgb = remember { Color(0xFF14532D).toArgb() }
     val yellowArgb = remember { Color.White.toArgb() }
     val captchaTypeface = remember { Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD_ITALIC) }
     val shadowPaint = remember(captchaTypeface, shadowArgb) {

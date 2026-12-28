@@ -295,6 +295,17 @@ fun UserAppShell(
                 }
             }
         }
+    val handleDeleteMySponsoredAd: (String, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { adId, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.deleteMySponsoredAd(adId, onDone)
+                }
+            }
+        }
     val handleClaimCaptchaBonus: ((Result<Long>) -> Unit) -> Unit =
         remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
             { onDone ->
@@ -393,7 +404,7 @@ fun UserAppShell(
                 topBar = {
                     TopAppBar(
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color(0xFFEA1E63),
+                            containerColor = Color(0xFF16A34A),
                             titleContentColor = Color.White
                         ),
                         title = {
@@ -419,7 +430,7 @@ fun UserAppShell(
                                 Surface(
                                     onClick = { showInboxDialog = true },
                                     shape = RoundedCornerShape(50),
-                                    color = if (unreadMsgCount > 0) Color(0xFFD10053) else Color.White.copy(alpha = 0.96f),
+                                    color = if (unreadMsgCount > 0) Color(0xFF15803D) else Color.White.copy(alpha = 0.96f),
                                     border = BorderStroke(1.dp, Color.White),
                                     modifier = Modifier.padding(end = 6.dp).testTag("topbar_inbox_button")
                                 ) {
@@ -565,7 +576,7 @@ fun UserAppShell(
                     Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                         if (isReadOnlyInspect) {
                             Surface(
-                                color = Color(0xFFC6004F),
+                                color = Color(0xFF166534),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("admin_inspect_banner")
@@ -734,7 +745,8 @@ fun UserAppShell(
                                             onBack = goDashboard,
                                             onGoDeposit = openDeposit,
                                             onSubmitAdWatch = handleSubmitAdWatch,
-                                            onPostNewAd = handlePostSponsoredAd
+                                            onPostNewAd = handlePostSponsoredAd,
+                                            onDeleteMyAd = handleDeleteMySponsoredAd
                                         )
                                         UserTab.CAPTCHA -> CaptchaTypingScreen(
                                             profile = profile,
@@ -847,8 +859,8 @@ fun UserAppShell(
                         userMessages.take(8).forEach { msg ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (!msg.read) Color(0xFFFEE9F2) else Color.White,
-                                border = BorderStroke(1.dp, if (!msg.read) Color(0xFFEA1E63) else Color(0xFFF8C6DA)),
+                                color = if (!msg.read) Color(0xFFDCFCE7) else Color.White,
+                                border = BorderStroke(1.dp, if (!msg.read) Color(0xFF16A34A) else Color(0xFFBBF7D0)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {

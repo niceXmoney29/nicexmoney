@@ -74,10 +74,10 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import java.util.Locale
 
-private val ReviewCrimson = Color(0xFFD10053)
-private val ReviewCardBorder = Color(0xFFF8C6DA)
-private val ReviewPendingBg = Color(0xFFFEE9F2)
-private val ReviewPendingBorder = Color(0xFFF8C6DA)
+private val ReviewCrimson = Color(0xFF15803D)
+private val ReviewCardBorder = Color(0xFFBBF7D0)
+private val ReviewPendingBg = Color(0xFFDCFCE7)
+private val ReviewPendingBorder = Color(0xFFBBF7D0)
 
 @Composable
 private fun rememberProofImageBitmap(base64: String?): ImageBitmap? {
@@ -240,7 +240,7 @@ fun CreatorProofReviewItemCard(
                     )
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = Color(0xFFFFF1F2)
+                        color = Color(0xFFECFDF5)
                     ) {
                         Text(
                             text = "৳${submission.rewardAmount}",

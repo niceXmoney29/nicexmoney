@@ -818,7 +818,7 @@ service cloud.firestore {
                        isValidTimestamp(incoming().updatedAt) &&
                        isValidJobApprovalWorkerUpdate(userId);
 
-      allow delete: if false;
+      allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid && existing().role != 'ADMIN';
     }
 
     match /user_packages/{purchaseId} {
@@ -1072,7 +1072,12 @@ service cloud.firestore {
                        (isAdmin() && isValidSponsoredAd(incoming()) && incoming().createdAt == existing().createdAt) ||
                        isValidAdWatchAdUpdate(adId)
                      );
-      allow delete: if isAdmin() && isValidId(adId);
+      allow delete: if isValidId(adId) && (
+                       isAdmin() ||
+                       (isSignedIn() && isActiveUserAccount(request.auth.uid) &&
+                        existing().creatorUid == request.auth.uid &&
+                        existing().creatorRole == 'USER')
+                     );
     }
 
     match /ad_watch_claims/{claimId} {

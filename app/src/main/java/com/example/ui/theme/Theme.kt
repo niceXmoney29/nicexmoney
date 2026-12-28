@@ -28,7 +28,7 @@ private val OnlineEarningLightColorScheme = lightColorScheme(
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = CardSurface,
     surfaceContainer = CardSurfaceElevated,
-    surfaceContainerHigh = Color(0xFFFCE7F0),
+    surfaceContainerHigh = Color(0xFFDCFCE7),
     outline = BorderStroke,
     outlineVariant = BorderStroke.copy(alpha = 0.65f),
     error = CrimsonError,

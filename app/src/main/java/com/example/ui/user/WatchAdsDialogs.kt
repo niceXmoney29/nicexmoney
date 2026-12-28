@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Visibility
@@ -76,7 +77,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import java.util.Locale
 
-private val AdsCrimson = Color(0xFFD10053)
+private val AdsCrimson = Color(0xFF15803D)
 
 internal fun formatCoinsAsBdt(coins: Long): String =
     String.format(Locale.US, "%.2f", coins.coerceAtLeast(0L) / 1000.0)
@@ -242,7 +243,7 @@ fun PostSponsoredAdDialog(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = if (hasEnoughBalance) Color(0xFFFFF1F2) else Color(0xFFFEF2F2),
+                    color = if (hasEnoughBalance) Color(0xFFECFDF5) else Color(0xFFFEF2F2),
                     border = BorderStroke(1.dp, if (hasEnoughBalance) AdsCrimson.copy(alpha = 0.25f) else CrimsonError.copy(alpha = 0.4f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -339,10 +340,13 @@ fun PostSponsoredAdDialog(
 @Composable
 fun MyPostedAdsDialog(
     myActiveAds: List<SponsoredAd>,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onDeleteAd: (String, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) }
 ) {
     val strings = LocalStrings.current
     val wStr = strings.watchAds
+    var confirmDeleteAd by remember { mutableStateOf<SponsoredAd?>(null) }
+    var deletingAdId by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -371,7 +375,7 @@ fun MyPostedAdsDialog(
             ) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFFFFF1F2),
+                    color = Color(0xFFECFDF5),
                     border = BorderStroke(1.dp, AdsCrimson.copy(alpha = 0.2f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -418,6 +422,17 @@ fun MyPostedAdsDialog(
                                         modifier = Modifier.weight(1f).padding(end = 8.dp)
                                     )
                                     StatusBadge(ad.status)
+                                    IconButton(
+                                        onClick = { confirmDeleteAd = ad },
+                                        enabled = deletingAdId != ad.id,
+                                        modifier = Modifier.testTag("delete_my_ad_${ad.id}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = "Delete Ad",
+                                            tint = Color(0xFF166534)
+                                        )
+                                    }
                                 }
                                 Text(
                                     text = "${ad.durationSeconds} ${wStr.secShortSuffix} • ৳${formatCoinsAsBdt(ad.rewardCoins)} • ${wStr.targetLabel} ${ad.safeTargetViews}",
@@ -443,7 +458,7 @@ fun MyPostedAdsDialog(
                                     Text(
                                         text = "${wStr.remainingLabel} ${ad.remainingViews}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFFC6004F),
+                                        color = Color(0xFF166534),
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -459,17 +474,52 @@ fun MyPostedAdsDialog(
             }
         }
     )
+
+    confirmDeleteAd?.let { ad ->
+        AlertDialog(
+            onDismissRequest = { if (deletingAdId == null) confirmDeleteAd = null },
+            title = { Text("Delete Ad?", fontWeight = FontWeight.Bold) },
+            text = { Text("Delete \"${ad.title}\" permanently? Users will no longer see this ad.") },
+            confirmButton = {
+                TextButton(
+                    enabled = deletingAdId == null,
+                    onClick = {
+                        deletingAdId = ad.id
+                        onDeleteAd(ad.id) {
+                            deletingAdId = null
+                            confirmDeleteAd = null
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Delete", color = Color(0xFF166534), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = deletingAdId == null,
+                    onClick = { confirmDeleteAd = null },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(strings.cancel)
+                }
+            }
+        )
+    }
 }
 
 @Composable
 fun AdWatchHistoryDialog(
     claims: List<AdWatchClaim>,
     completedPostedAds: List<SponsoredAd>,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onDeleteAd: (String, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) }
 ) {
     val strings = LocalStrings.current
     val wStr = strings.watchAds
     var selectedTab by remember { mutableIntStateOf(0) }
+    var confirmDeleteAd by remember { mutableStateOf<SponsoredAd?>(null) }
+    var deletingAdId by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -542,7 +592,7 @@ fun AdWatchHistoryDialog(
                                             modifier = Modifier
                                                 .size(34.dp)
                                                 .clip(RoundedCornerShape(10.dp))
-                                                .background(Color(0xFFFEE9F2))
+                                                .background(Color(0xFFDCFCE7))
                                         ) {
                                             Icon(
                                                 Icons.Default.CheckCircle,
@@ -613,6 +663,17 @@ fun AdWatchHistoryDialog(
                                         }
                                     }
                                     StatusBadge("COMPLETED")
+                                    IconButton(
+                                        onClick = { confirmDeleteAd = ad },
+                                        enabled = deletingAdId != ad.id,
+                                        modifier = Modifier.testTag("delete_completed_ad_${ad.id}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = "Delete Ad",
+                                            tint = Color(0xFF166534)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -626,4 +687,36 @@ fun AdWatchHistoryDialog(
             }
         }
     )
+
+    confirmDeleteAd?.let { ad ->
+        AlertDialog(
+            onDismissRequest = { if (deletingAdId == null) confirmDeleteAd = null },
+            title = { Text("Delete Ad?", fontWeight = FontWeight.Bold) },
+            text = { Text("Delete \"${ad.title}\" permanently from your history?") },
+            confirmButton = {
+                TextButton(
+                    enabled = deletingAdId == null,
+                    onClick = {
+                        deletingAdId = ad.id
+                        onDeleteAd(ad.id) {
+                            deletingAdId = null
+                            confirmDeleteAd = null
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Delete", color = Color(0xFF166534), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = deletingAdId == null,
+                    onClick = { confirmDeleteAd = null },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(strings.cancel)
+                }
+            }
+        )
+    }
 }

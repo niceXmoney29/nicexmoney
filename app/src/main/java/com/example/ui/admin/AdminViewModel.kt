@@ -114,6 +114,10 @@ class AdminViewModel(
         viewModelScope.launch { onDone(repository.adminToggleUserStatus(user)) }
     }
 
+    fun deleteUser(user: UserProfile, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch { onDone(repository.adminDeleteUser(user)) }
+    }
+
     fun savePackage(pkg: EarningPackage, isNew: Boolean, onDone: (Result<Unit>) -> Unit) {
         viewModelScope.launch { onDone(repository.adminSavePackage(pkg, isNew)) }
     }

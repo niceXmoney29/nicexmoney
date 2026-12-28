@@ -231,7 +231,8 @@ const state = {
   adminUnsubscribers: [],
   webPublic: {},
   unsubscribers: [],
-  telegramShown: false
+  telegramShown: false,
+  homeTrustOpen: false
 };
 
 const APK_BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
@@ -290,15 +291,11 @@ function formatCooldown(ms) {
 function updateApkChromeLabels() {
   const isBn = state.lang !== "en";
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  setText("top-online-label", isBn ? "অনলাইন" : "Online");
-  setText("top-helpline-label", isBn ? "হেল্প লাইন" : "Helpline");
-  setText("top-admin-label", isBn ? "অ্যাডমিন প্যানেল" : "Admin");
-  setText("top-lang-label", isBn ? "বাংলা / EN" : "EN / বাংলা");
-  setText("fab-checkin-label", isBn ? "চেকিং" : "Check-In");
-  setText("fab-helpline-label", isBn ? "হেল্প লাইন" : "Helpline");
+  setText("top-lang-label", isBn ? "English" : "বাংলা");
+  setText("drawer-user-sub", state.profile?.phone || state.profile?.email || (isBn ? "অনলাইন" : "Online"));
   const navMap = isBn
-    ? { home: "হোম", my_products: "আমার প্রোডাক্ট", products: "পণ্য", refer: "রেফার", profile: "প্রোফাইল" }
-    : { home: "Home", my_products: "My Products", products: "Products", refer: "Refer", profile: "Profile" };
+    ? { home: "হোম", jobs: "মাইক্রো জব", bonus: "বোনাস", refer: "রেফার", profile: "প্রোফাইল" }
+    : { home: "Home", jobs: "Micro Jobs", bonus: "Bonus", refer: "Refer", profile: "Profile" };
   document.querySelectorAll("[data-nav-label]").forEach((el) => {
     const k = el.dataset.navLabel;
     if (navMap[k]) el.textContent = navMap[k];
@@ -306,8 +303,15 @@ function updateApkChromeLabels() {
   const unread = (state.userMessages || []).filter((m) => !m.read).length;
   const inboxBtn = document.getElementById("top-inbox-btn");
   const inboxCnt = document.getElementById("top-inbox-count");
+  const drawerInboxBtn = document.getElementById("drawer-inbox-btn");
+  const drawerInboxBadge = document.getElementById("drawer-inbox-badge");
   if (inboxBtn) inboxBtn.classList.toggle("hidden", !state.userMessages.length);
-  if (inboxCnt) inboxCnt.textContent = String(unread);
+  if (inboxCnt) {
+    inboxCnt.textContent = String(unread);
+    inboxCnt.classList.toggle("hidden", unread <= 0);
+  }
+  if (drawerInboxBtn) drawerInboxBtn.classList.toggle("hidden", !state.userMessages.length);
+  if (drawerInboxBadge) drawerInboxBadge.textContent = String(unread);
 }
 
 function toggleLanguage() {
@@ -669,6 +673,8 @@ function applyWebPublicUi() {
 
   const adminBtn = document.getElementById("top-admin-btn");
   if (adminBtn) adminBtn.classList.toggle("hidden", !state.isAdmin);
+  const drawerAdminBtn = document.getElementById("drawer-admin-btn");
+  if (drawerAdminBtn) drawerAdminBtn.classList.toggle("hidden", !state.isAdmin);
 }
 
 function subscribeAdminData() {
@@ -1161,6 +1167,10 @@ function showAboutModal() {
 
 // ---------- Navigation Helpers ----------
 function goTab(tab) {
+  if (tab === "bonus") {
+    showCheckInModal();
+    return;
+  }
   if (state.adTimer.opened && !state.adTimer.ready && tab !== "ads") {
     cancelAdWatchEarly(state.adTimer.duration || 30);
   }
@@ -1172,7 +1182,7 @@ function goTab(tab) {
     state.selectedAd = null;
     stopAdTimer();
   }
-  const highlight = ["jobs", "ads"].includes(tab) ? "home" : tab;
+  const highlight = ["ads", "products", "my_products"].includes(tab) ? "home" : tab;
   document.querySelectorAll(".bottom-nav .nav-item").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === highlight);
   });
@@ -1290,7 +1300,10 @@ function getActiveBanners(tgUrl) {
     };
   }).filter((b) => Boolean(b.src));
   if (mapped.length) return mapped;
-  return [{ id: "default_hero", title: "", src: "assets/hero-banner.jpg", href: tgUrl }];
+  return [
+    { id: "promo_refer", title: "", src: "assets/promo-refer-banner.jpg", href: tgUrl },
+    { id: "default_hero", title: "", src: "assets/hero-banner.jpg", href: tgUrl }
+  ];
 }
 
 function syncBannerCarouselDom() {
@@ -1542,28 +1555,161 @@ function renderScrollingNoticeBar() {
   `;
 }
 
-// ---------- HOME DASHBOARD (EXACT APK SCREENSHOTS 2 & 3) ----------
+function relativeTimeText(ts, isBn) {
+  if (!ts) return isBn ? "এইমাত্র" : "Just now";
+  let ms = 0;
+  if (typeof ts.toDate === "function") ms = ts.toDate().getTime();
+  else if (typeof ts === "number") ms = ts;
+  else if (ts.seconds) ms = ts.seconds * 1000;
+  else return isBn ? "এইমাত্র" : "Just now";
+  const diffMin = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+  if (diffMin < 1) return isBn ? "এইমাত্র" : "Just now";
+  if (diffMin < 60) return isBn ? `${toBnDigits(diffMin)} মিনিট আগে` : `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return isBn ? `${toBnDigits(diffHr)} ঘণ্টা আগে` : `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  return isBn ? `${toBnDigits(diffDay)} দিন আগে` : `${diffDay}d ago`;
+}
+
+// ---------- HOME DASHBOARD (EXACT MATCH TO SCREENSHOTS 1 & 2) ----------
 function renderHomeView() {
   const isBn = state.lang !== "en";
   const p = state.profile;
   const bal = formatWalletBdt(p.balance, p.balancePoisha || 0, true);
-  const inc = formatWalletBdt(p.totalIncome, p.totalIncomePoisha || 0, true);
+  const depBal = `৳${Number(p.totalDeposit || 0).toFixed(2)}`;
   const wp = { ...state.appConfig, ...state.webPublic };
   const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
   const latestNotice = state.notices[0];
   const recent = state.transactions.slice(0, 6);
-  const activeJobsCount = state.microJobs.filter((j) => Number(j.totalSpots || 0) - Number(j.completedSpots || 0) > 0).length;
-  const activeAds = state.sponsoredAds.filter((a) => a.active !== false && Number(a.completedViews || 0) < Number(a.targetViews || 200) && (a.creatorRole === "ADMIN" || a.creatorUid !== state.user.uid));
-  const watchedSet = new Set(state.adClaims.map((c) => c.adId));
-  const remAds = activeAds.filter((a) => !watchedSet.has(a.id)).length;
-  const nextAdRewardCoins = activeAds.find((a) => !watchedSet.has(a.id))?.rewardCoins || 200;
-  const solvedToday = p.captchaLastDate === todayDateStr() ? Number(p.captchaDailyCount || 0) : 0;
   const banners = getActiveBanners(tgUrl);
   const bIdx = ((state.bannerIdx % banners.length) + banners.length) % banners.length;
+  const greetingName = String(p.name || (isBn ? "বন্ধু" : "User")).trim();
+
+  const tiles = [
+    {
+      action: "reselling",
+      label: isBn ? "রিসেলিং" : "Reselling",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/></svg>`
+    },
+    {
+      action: "gmail",
+      label: isBn ? "জিমেইল সেল" : "Gmail Sell",
+      svg: `<svg width="25" height="25" viewBox="0 0 24 24"><path fill="#4285F4" d="M2 6.5A1.5 1.5 0 0 1 3.5 5H5v14H3.5A1.5 1.5 0 0 1 2 17.5v-11z"/><path fill="#34A853" d="M19 5h1.5A1.5 1.5 0 0 1 22 6.5v11a1.5 1.5 0 0 1-1.5 1.5H19V5z"/><path fill="#FBBC05" d="M19 5v6.2l-7 5.2V11.8L19 5z"/><path fill="#EA4335" d="M5 5l7 6.8L19 5H5z"/><path fill="#C5221F" d="M5 5v6.2l7 5.2V11.8L5 5z"/></svg>`
+    },
+    {
+      action: "refer",
+      label: isBn ? "রেফার ও আয়" : "Refer & Earn",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A3 3 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"/></svg>`
+    },
+    {
+      action: "jobs",
+      label: isBn ? "মাইক্রো জব" : "Micro Job",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>`
+    },
+    {
+      action: "post_job",
+      label: isBn ? "জব পোস্ট" : "Job Post",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`
+    },
+    {
+      action: "support",
+      label: isBn ? "সাপোর্ট" : "Support",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`
+    },
+    {
+      action: "recharge",
+      label: isBn ? "রিচার্জ" : "Recharge",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>`
+    },
+    {
+      action: "team",
+      label: isBn ? "টিম" : "Team",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-1.48.8-2.75 2.04-3.57A11.3 11.3 0 0 0 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45v2h7v-2c0-2.66-5.33-4-8-4z"/></svg>`
+    },
+    {
+      action: "typing",
+      label: isBn ? "টাইপিং" : "Typing",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM7 9h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"/></svg>`
+    },
+    {
+      action: "spin",
+      label: isBn ? "স্পিন" : "Spin",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.8 4.8M13.6 13.6l4.8 4.8M18.4 5.6l-4.8 4.8M10.4 13.6l-4.8 4.8"/></svg>`
+    },
+    {
+      action: "investment",
+      label: isBn ? "ইনভেস্টমেন্ট" : "Investment",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-4 4 3 6-7"/><path d="M15 7h4v4"/></svg>`
+    },
+    {
+      action: "ads",
+      label: isBn ? "অ্যাডস" : "Ads",
+      svg: `<svg width="25" height="25" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="currentColor"/><text x="12" y="15.2" text-anchor="middle" fill="#fff" font-size="9" font-weight="900" font-family="Plus Jakarta Sans,sans-serif">Ad</text></svg>`
+    },
+    {
+      action: "gift",
+      label: isBn ? "গিফট" : "Gift",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-5.5-1.65l-.5.67-.5-.68A3 3 0 0 0 6 6c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2zm-5-2a1 1 0 1 1 0 2h-1.5l.65-1.26A1 1 0 0 1 15 5zM9 5a1 1 0 0 1 .85.74L10.5 7H9a1 1 0 0 1 0-2zm2 14H6v-7h5v7zm7 0h-5v-7h5v7z"/></svg>`
+    },
+    {
+      action: "daily_monthly",
+      label: isBn ? "ডেইলি ও মাসিক" : "Daily & Monthly",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1a5 5 0 0 0 4.39 4.96A5.01 5.01 0 0 0 11 15.9V19H8v2h8v-2h-3v-3.1a5.01 5.01 0 0 0 3.61-2.94A5 5 0 0 0 21 8V7a2 2 0 0 0-2-2zM5 8V7h2v3.82A3 3 0 0 1 5 8zm14 0a3 3 0 0 1-2 2.82V7h2z"/></svg>`
+    },
+    {
+      action: "facebook",
+      label: isBn ? "ফেসবুক সেল" : "Facebook Sell",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#1877F2"/><path fill="#fff" d="M13.5 21.5v-7.5h2.5l.4-3h-2.9V9.1c0-.87.24-1.46 1.49-1.46h1.59V4.96c-.28-.04-1.22-.12-2.32-.12-2.3 0-3.87 1.4-3.87 3.98V11H8v3h2.39v7.5h3.11z"/></svg>`
+    },
+    {
+      action: "instagram",
+      label: isBn ? "ইনস্টাগ্রাম সেল" : "Instagram Sell",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="nx-ig-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#FD5949"/><stop offset="50%" stop-color="#D6249F"/><stop offset="100%" stop-color="#285AEB"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="url(#nx-ig-g)"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="#fff"/></svg>`
+    }
+  ];
+
+  const trustOpen = Boolean(state.homeTrustOpen);
 
   return `
     ${renderScrollingNoticeBar()}
-    <div>
+
+    <!-- Greeting Row -->
+    <div class="nx-greeting-row">
+      <div class="nx-greeting-left">
+        <div class="nx-greeting-avatar" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.2c-4.1 0-7.5 2.1-7.5 4.8V20h15v-1c0-2.7-3.4-4.8-7.5-4.8z"/></svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="nx-greeting-title">${isBn ? "হ্যালো," : "Hello,"} ${escapeHtml(greetingName)}</div>
+          <div class="nx-greeting-sub">${isBn ? "nice X money তে আবার স্বাগতম ❤️" : "Welcome back to nice X money ❤️"}</div>
+        </div>
+      </div>
+      <button type="button" class="nx-refresh-pill" data-refresh-balance aria-label="${isBn ? "রিফ্রেশ করুন" : "Refresh"}">
+        ${APK_SVG.refresh}
+        <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
+      </button>
+    </div>
+
+    <!-- Two Glossy Balance Cards (Magenta Income + Royal Blue Deposit) -->
+    <div class="nx-bal-grid">
+      <button type="button" class="nx-bal-card nx-bal-pink" data-open-sub="withdraw">
+        <div class="nx-bal-label-row">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+          <span>${isBn ? "ইনকাম ব্যালেন্স" : "Income Balance"}</span>
+        </div>
+        <div class="nx-bal-num">${bal}</div>
+      </button>
+      <button type="button" class="nx-bal-card nx-bal-blue" data-open-sub="deposit">
+        <div class="nx-bal-label-row">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          <span>${isBn ? "ডিপোজিট ব্যালেন্স" : "Deposit Balance"}</span>
+        </div>
+        <div class="nx-bal-num">${depBal}</div>
+      </button>
+    </div>
+
+    <!-- Hero Referral Banner Carousel -->
+    <div class="nx-banner-shell">
       <div class="apk-banner-viewport" id="apk-banner-viewport">
         <div class="apk-banner-track" style="transform:translateX(-${bIdx * 100}%);">
           ${banners.map((bn, idx) => `
@@ -1572,223 +1718,143 @@ function renderHomeView() {
               ${bn.title ? `<div class="apk-banner-title-overlay">${escapeHtml(bn.title)}</div>` : ""}
             </a>`).join("")}
         </div>
+        ${banners.length > 1 ? `
+          <button type="button" class="nx-banner-arrow prev" data-banner-nav="-1" aria-label="Previous slide">‹</button>
+          <button type="button" class="nx-banner-arrow next" data-banner-nav="1" aria-label="Next slide">›</button>
+          <div class="apk-banner-dots">
+            ${banners.map((_, i) => `<button type="button" class="apk-banner-dot ${i === bIdx ? "active" : ""}" data-banner-idx="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}
+          </div>` : ""}
       </div>
-      ${banners.length > 1 ? `
-        <div class="apk-banner-dots">
-          ${banners.map((_, i) => `<button type="button" class="apk-banner-dot ${i === bIdx ? "active" : ""}" data-banner-idx="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}
-        </div>` : ""}
     </div>
 
-    <!-- Rainbow-bordered Hero Balance Card -->
-    <section class="apk-hero-card">
-      <div class="apk-hero-card-inner">
-        <div class="apk-hero-head">
-          <div class="apk-hero-user">
-            <img src="assets/logo.png" alt="nice X money" class="apk-hero-logo" />
-            <div style="min-width:0;">
-              <div class="apk-hero-name-row">
-                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="#2563EB" aria-label="Verified"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
-              </div>
-              <div class="apk-hero-sub">nice X money • ${escapeHtml(p.phone || p.email || "")}</div>
-            </div>
-          </div>
-          <span class="apk-status-active">✓ ${p.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(p.status)}</span>
-        </div>
-
-        <div class="apk-balance-label">${isBn ? "মোট ব্যালেন্স" : "Total Balance"}</div>
-        <div class="apk-balance-row">
-          <div class="apk-balance-value">${bal}</div>
-          <button type="button" class="apk-bal-refresh-btn" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
-            ${APK_SVG.refresh}
-            <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
-          </button>
-        </div>
-
-        <div class="apk-pastel-strip">
-          <div class="apk-pastel-tile pink"><strong>${inc}</strong><span>${isBn ? "মোট ইনকাম" : "Total Income"}</span></div>
-          <div class="apk-pastel-tile blue"><strong>৳${Number(p.totalDeposit || 0).toLocaleString("en-US")}</strong><span>${isBn ? "মোট রিচার্জ" : "Total Deposit"}</span></div>
-          <div class="apk-pastel-tile mint"><strong>${Number(p.activePackagesCount || 0)}</strong><span>${isBn ? "সক্রিয় প্রোডাক্ট" : "Active Plans"}</span></div>
-        </div>
-      </div>
+    <!-- Exact 4x4 Neumorphic Soft Blue-White Tile Grid (16 Features) -->
+    <section class="nx-grid-16" aria-label="${isBn ? "সব ফিচার" : "All Features"}">
+      ${tiles.map((t) => `
+        <button type="button" class="nx-tile" data-nx-action="${t.action}">
+          <span class="nx-tile-circle">${t.svg}</span>
+          <span class="nx-tile-label">${t.label}</span>
+        </button>
+      `).join("")}
     </section>
 
-    <!-- Dual Action Row: White রিচার্জ + Red উত্তোলন -->
-    <div class="apk-dual-row">
-      <button type="button" class="apk-btn-white-action" data-open-sub="deposit">
-        ${APK_SVG.wallet}
-        <span>${isBn ? "রিচার্জ" : "Deposit"}</span>
+    <!-- Blush Trust Accordion Card (Reveals Wallet / History Center / Stats / Notice) -->
+    <div>
+      <button type="button" id="nx-trust-toggle" class="nx-trust-card ${trustOpen ? "open" : ""}" aria-expanded="${trustOpen}">
+        <div class="nx-trust-left">
+          <span class="nx-trust-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.39 1.66 2.91-.05.87 2.78 2.41 1.63-.95 2.75.95 2.75-2.41 1.63-.87 2.78-2.91-.05L12 22l-2.39-1.66-2.91.05-.87-2.78-2.41-1.63.95-2.75-.95-2.75 2.41-1.63.87-2.78 2.91.05L12 2zm-1.1 12.6l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg>
+          </span>
+          <div style="min-width:0;">
+            <div class="nx-trust-title">${isBn ? "১০০% আসল প্রোডাক্ট" : "100% Authentic Products"}</div>
+            <div class="nx-trust-sub">${isBn ? "বিশ্বাস আপনার, দায়িত্ব আমাদের।" : "Your trust, our responsibility."}</div>
+          </div>
+        </div>
+        <span class="nx-trust-chev" aria-hidden="true">⌄</span>
       </button>
-      <button type="button" class="apk-btn-red-action" data-open-sub="withdraw">
-        ${APK_SVG.cash}
-        <span>${isBn ? "উত্তোলন" : "Withdraw"}</span>
-      </button>
+
+      ${trustOpen ? `
+        <div class="nx-trust-body" style="margin-top:10px;">
+          <div class="apk-dual-row">
+            <button type="button" class="apk-btn-white-action" data-open-sub="deposit">
+              ${APK_SVG.wallet}
+              <span>${isBn ? "রিচার্জ (ডিপোজিট)" : "Deposit"}</span>
+            </button>
+            <button type="button" class="apk-btn-red-action" data-open-sub="withdraw">
+              ${APK_SVG.cash}
+              <span>${isBn ? "উত্তোলন" : "Withdraw"}</span>
+            </button>
+          </div>
+
+          <div class="apk-glass-card">
+            <div class="apk-card-heading">${isBn ? "আলাদা আলাদা হিস্টোরি দেখুন" : "Separate History Center"}</div>
+            <div class="apk-hist-grid">
+              <button type="button" class="apk-hist-tile orange" data-open-hist="WITHDRAW">
+                <span class="apk-hist-icon apk-bg-orange">${APK_SVG.arrowUp}</span>
+                <span>${isBn ? "উত্তোলন হিস্টোরি" : "Withdraw History"}</span>
+              </button>
+              <button type="button" class="apk-hist-tile green" data-open-hist="DEPOSIT">
+                <span class="apk-hist-icon apk-bg-green">${APK_SVG.arrowDown}</span>
+                <span>${isBn ? "ডিপোজিট হিস্টোরি" : "Deposit History"}</span>
+              </button>
+              <button type="button" class="apk-hist-tile pink" data-open-hist="MOBILE_RECHARGE">
+                <span class="apk-hist-icon apk-bg-pink">${APK_SVG.phone}</span>
+                <span>${isBn ? "মোবাইল রিচার্জ হিস্টোরি" : "Recharge History"}</span>
+              </button>
+              <button type="button" class="apk-hist-tile blue" data-open-hist="WORK">
+                <span class="apk-hist-icon apk-bg-blue">${APK_SVG.workHist}</span>
+                <span>${isBn ? "কাজের হিস্টোরি" : "Work History"}</span>
+              </button>
+              <button type="button" class="apk-hist-tile purple full" data-open-hist="WITHDRAW_TIMELINE">
+                <span class="apk-hist-icon apk-bg-blue">${APK_SVG.clock}</span>
+                <span>${isBn ? "উত্তোলন সময় ও তারিখ হিস্টোরি" : "Withdraw Time & Date History"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="apk-dual-row">
+            <div class="apk-metric-card">
+              <div class="apk-metric-top">
+                <span class="apk-metric-icon" style="background:#FFF0E5;color:#EA580C;">${APK_SVG.arrowUp}</span>
+                <strong class="apk-metric-val">৳${Number(p.totalWithdraw || 0).toLocaleString("en-US")}</strong>
+              </div>
+              <div class="apk-metric-label">${isBn ? "মোট উত্তোলন" : "Total Withdraw"}</div>
+            </div>
+            <div class="apk-metric-card">
+              <div class="apk-metric-top">
+                <span class="apk-metric-icon" style="background:#E8F0FF;color:#2563EB;">${APK_SVG.personAdd}</span>
+                <strong class="apk-metric-val">${Number(p.referralCount || 0)}</strong>
+              </div>
+              <div class="apk-metric-label">${isBn ? "টিম সদস্য" : "Team Members"}</div>
+            </div>
+          </div>
+
+          ${latestNotice ? `
+            <div class="apk-glass-card">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <span class="apk-hist-icon apk-bg-blue">${APK_SVG.megaphone}</span>
+                <strong style="font-size:1.02rem;color:#1E293B;">${isBn ? "অফিসিয়াল নোটিশ" : "Official Notice"}</strong>
+              </div>
+              <div style="font-size:0.9rem;font-weight:800;color:#2563EB;margin-bottom:4px;">
+                ${escapeHtml(isBn ? (latestNotice.titleBn || latestNotice.titleEn) : (latestNotice.titleEn || latestNotice.titleBn))}
+              </div>
+              <div style="font-size:0.84rem;color:#475569;line-height:1.55;">
+                ${escapeHtml(isBn ? (latestNotice.messageBn || latestNotice.messageEn) : (latestNotice.messageEn || latestNotice.messageBn))}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      ` : ""}
     </div>
 
-    <!-- Telegram & Helpline Row -->
-    <div class="apk-dual-row">
-      <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="apk-compact-tile">
-        <span class="apk-tile-icon-sq apk-bg-telegram">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-        </span>
-        <div class="apk-tile-text">
-          <div class="apk-tile-title">${isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram"}</div>
-          <div class="apk-tile-sub" style="color:#0088CC;">${isBn ? "অফিসিয়াল চ্যানেল" : "Official Channel"}</div>
-        </div>
-      </a>
-      <button type="button" class="apk-compact-tile" data-open-helpline>
-        <span class="apk-tile-icon-sq apk-bg-teal">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9z"/></svg>
-        </span>
-        <div class="apk-tile-text">
-          <div class="apk-tile-title">${isBn ? "হেল্প লাইন" : "Helpline"}</div>
-          <div class="apk-tile-sub" style="color:#0D9488;">${isBn ? "শুধুমাত্র ইমু (imo)" : "imo Support"}</div>
-        </div>
-      </button>
+    <!-- Recent Activity Section -->
+    <div class="nx-activity-head">
+      <h2 class="nx-activity-title">${isBn ? "সম্প্রতি কার্যক্রম" : "Recent Activity"}</h2>
+      <button type="button" class="nx-viewall-pill" data-open-sub="transactions">${isBn ? "সব দেখুন →" : "View All →"}</button>
     </div>
 
-    <!-- Compact Row 1: My Jobs + Watch Ads -->
-    <div class="apk-dual-row">
-      <button type="button" class="apk-compact-tile" data-nav-tab="jobs">
-        <span class="apk-tile-icon-sq apk-bg-orange-grad">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
-        </span>
-        <div class="apk-tile-text">
-          <div class="apk-tile-title">${isBn ? "মাই জবস" : "My Jobs"}</div>
-          <div class="apk-tile-sub" style="color:#E11D48;">${activeJobsCount} ${isBn ? "মাই জবস" : "active jobs"}</div>
+    <div class="nx-activity-list">
+      ${recent.length ? recent.map((tx) => {
+        const title = tx.title || tx.method || (isBn ? "লেনদেন" : "Transaction");
+        const amtStr = formatWalletBdt(tx.amount || 0, tx.amountPoisha || 0);
+        const sub = tx.description ? `${tx.description} • ${amtStr}` : amtStr;
+        return `
+          <button type="button" class="nx-activity-card" data-open-sub="transactions">
+            <span class="nx-act-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>
+            </span>
+            <div class="nx-act-body">
+              <div class="nx-act-title">${escapeHtml(title)}</div>
+              <div class="nx-act-sub">${escapeHtml(sub)}</div>
+            </div>
+            <span class="nx-act-time">${escapeHtml(relativeTimeText(tx.createdAt, isBn))}</span>
+          </button>
+        `;
+      }).join("") : `
+        <div class="nx-activity-card" style="justify-content:center;color:#64748b;font-weight:700;">
+          ${isBn ? "এখনো কোনো কার্যক্রম নেই।" : "No recent activity yet."}
         </div>
-      </button>
-      <button type="button" class="apk-compact-tile" data-nav-tab="ads">
-        <span class="apk-tile-icon-sq apk-bg-ads-grad">${APK_SVG.tv}</span>
-        <div class="apk-tile-text">
-          <div class="apk-tile-title">${isBn ? "এড দেখুন" : "Watch Ads"}</div>
-          <div class="apk-tile-sub" style="color:#2563EB;">+${formatPoishaAsBdt(nextAdRewardCoins / 10)} • ${remAds}/${activeAds.length}</div>
-        </div>
-      </button>
+      `}
     </div>
-
-    <!-- Compact Row 2: Captcha Typing + Mobile Recharge -->
-    <div class="apk-dual-row">
-      <button type="button" class="apk-compact-tile" data-open-sub="captcha">
-        <span class="apk-tile-icon-sq apk-bg-captcha-grad">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></svg>
-        </span>
-        <div class="apk-tile-text">
-          <div class="apk-tile-title">${isBn ? "ক্যাপচা টাইপিং" : "Captcha Typing"}</div>
-          <div class="apk-tile-sub" style="color:#E11D48;">${Number(p.typingCoins || 0)} ${isBn ? "কয়েন" : "coins"} • ${solvedToday}</div>
-        </div>
-      </button>
-      <button type="button" class="apk-compact-tile" data-open-sub="recharge">
-        <span class="apk-tile-icon-sq apk-bg-recharge-grad">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
-        </span>
-        <div class="apk-tile-text">
-          <div class="apk-tile-title">${isBn ? "মোবাইল রিচার্জ" : "Mobile Recharge"}</div>
-          <div class="apk-tile-sub" style="color:#EC0058;">৳20–৳500</div>
-        </div>
-      </button>
-    </div>
-
-    <!-- Referral Bonus Banner -->
-    <button type="button" class="apk-ref-banner" data-nav-tab="refer">
-      <span class="apk-tile-icon-sq apk-bg-blue-grad" style="width:44px;height:44px;">${APK_SVG.gift}</span>
-      <div class="apk-tile-text">
-        <div class="apk-tile-title">${isBn ? "রেফার ও বোনাস" : "Refer & Earn"}</div>
-        <div class="apk-tile-sub" style="color:#475569;font-weight:600;">${isBn ? "বন্ধুদের আমন্ত্রণ জানিয়ে কমিশন আয় করুন" : "Invite friends & earn commission"}</div>
-      </div>
-      <span class="apk-ref-pill">+${Number(state.appConfig.referralCommissionPercent || 10)}% • ${Number(p.referralCount || 0)} ${isBn ? "জন" : ""}</span>
-    </button>
-
-    <!-- Quick Actions 4-Col Card -->
-    <div class="apk-glass-card">
-      <div class="apk-card-heading">${isBn ? "দ্রুত কার্যক্রম" : "Quick Actions"}</div>
-      <div class="apk-quick4-grid">
-        <button type="button" class="apk-quick4-btn" data-nav-tab="my_products">
-          <span class="apk-tile-icon-sq apk-bg-teal" style="width:40px;height:40px;">${APK_SVG.bag}</span>
-          <span>${isBn ? "আমার প্রোডাক্ট" : "My Plans"}</span>
-        </button>
-        <button type="button" class="apk-quick4-btn" data-nav-tab="products">
-          <span class="apk-tile-icon-sq apk-bg-purple" style="width:40px;height:40px;">${APK_SVG.box}</span>
-          <span>${isBn ? "পণ্য" : "Packages"}</span>
-        </button>
-        <button type="button" class="apk-quick4-btn" data-nav-tab="refer">
-          <span class="apk-tile-icon-sq apk-bg-blue" style="width:40px;height:40px;">${APK_SVG.share}</span>
-          <span>${isBn ? "ইনভাইট" : "Invite"}</span>
-        </button>
-        <button type="button" class="apk-quick4-btn" data-open-sub="withdraw">
-          <span class="apk-tile-icon-sq apk-bg-orange" style="width:40px;height:40px;">${APK_SVG.arrowUp}</span>
-          <span>${isBn ? "উত্তোলন" : "Withdraw"}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- History Center (EXACT Screenshot Match) -->
-    <div class="apk-glass-card">
-      <div class="apk-card-heading">${isBn ? "আলাদা আলাদা হিস্টোরি দেখুন" : "Separate History Center"}</div>
-      <div class="apk-hist-grid">
-        <button type="button" class="apk-hist-tile orange" data-open-hist="WITHDRAW">
-          <span class="apk-hist-icon apk-bg-orange">${APK_SVG.arrowUp}</span>
-          <span>${isBn ? "উত্তোলন হিস্টোরি" : "Withdraw History"}</span>
-        </button>
-        <button type="button" class="apk-hist-tile green" data-open-hist="DEPOSIT">
-          <span class="apk-hist-icon apk-bg-green">${APK_SVG.arrowDown}</span>
-          <span>${isBn ? "ডিপোজিট হিস্টোরি" : "Deposit History"}</span>
-        </button>
-        <button type="button" class="apk-hist-tile pink" data-open-hist="MOBILE_RECHARGE">
-          <span class="apk-hist-icon apk-bg-pink">${APK_SVG.phone}</span>
-          <span>${isBn ? "মোবাইল রিচার্জ হিস্টোরি" : "Recharge History"}</span>
-        </button>
-        <button type="button" class="apk-hist-tile blue" data-open-hist="WORK">
-          <span class="apk-hist-icon apk-bg-blue">${APK_SVG.workHist}</span>
-          <span>${isBn ? "কাজের হিস্টোরি" : "Work History"}</span>
-        </button>
-        <button type="button" class="apk-hist-tile purple full" data-open-hist="WITHDRAW_TIMELINE">
-          <span class="apk-hist-icon apk-bg-blue">${APK_SVG.clock}</span>
-          <span>${isBn ? "উত্তোলন সময় ও তারিখ হিস্টোরি" : "Withdraw Time & Date History"}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 2 Metric Tiles: Total Withdraw + Team Members -->
-    <div class="apk-dual-row">
-      <div class="apk-metric-card">
-        <div class="apk-metric-top">
-          <span class="apk-metric-icon" style="background:#FFF0E5;color:#EA580C;">${APK_SVG.arrowUp}</span>
-          <strong class="apk-metric-val">৳${Number(p.totalWithdraw || 0).toLocaleString("en-US")}</strong>
-        </div>
-        <div class="apk-metric-label">${isBn ? "মোট উত্তোলন" : "Total Withdraw"}</div>
-      </div>
-      <div class="apk-metric-card">
-        <div class="apk-metric-top">
-          <span class="apk-metric-icon" style="background:#E8F0FF;color:#2563EB;">${APK_SVG.personAdd}</span>
-          <strong class="apk-metric-val">${Number(p.referralCount || 0)}</strong>
-        </div>
-        <div class="apk-metric-label">${isBn ? "টিম সদস্য" : "Team Members"}</div>
-      </div>
-    </div>
-
-    <!-- Official Notice Card -->
-    ${latestNotice ? `
-      <div class="apk-glass-card">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-          <span class="apk-hist-icon apk-bg-blue">${APK_SVG.megaphone}</span>
-          <strong style="font-size:1.02rem;color:#1E293B;">${isBn ? "অফিসিয়াল নোটিশ" : "Official Notice"}</strong>
-        </div>
-        <div style="font-size:0.9rem;font-weight:800;color:#2563EB;margin-bottom:4px;">
-          ${escapeHtml(isBn ? (latestNotice.titleBn || latestNotice.titleEn) : (latestNotice.titleEn || latestNotice.titleBn))}
-        </div>
-        <div style="font-size:0.84rem;color:#475569;line-height:1.55;">
-          ${escapeHtml(isBn ? (latestNotice.messageBn || latestNotice.messageEn) : (latestNotice.messageEn || latestNotice.messageBn))}
-        </div>
-      </div>
-    ` : ""}
-
-    <!-- Recent Transactions -->
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 2px 0;">
-      <strong style="color:#fff;font-size:1.02rem;">${isBn ? "সাম্প্রতিক লেনদেন" : "Recent Transactions"}</strong>
-      <button type="button" class="apk-top-pill" style="background:rgba(255,255,255,0.28);color:#fff;border-color:rgba(255,255,255,0.45);" data-open-sub="transactions">${isBn ? "সব দেখুন" : "View All"}</button>
-    </div>
-    ${recent.length ? recent.map(txRowHtml).join("") : `<div class="empty-state">${isBn ? "এখনো কোনো লেনদেন নেই।" : "No transactions yet."}</div>`}
   `;
 }
 
@@ -3314,11 +3380,49 @@ function bindAppEvents(root) {
     btn.addEventListener("click", () => refreshUserBalance(btn));
   });
   root.querySelectorAll("[data-banner-idx]").forEach((dot) => {
-    dot.addEventListener("click", () => {
+    dot.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
       state.bannerIdx = parseInt(dot.dataset.bannerIdx, 10) || 0;
       syncBannerCarouselDom();
       startBannerAutoSlide();
     });
+  });
+  root.querySelectorAll("[data-banner-nav]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const viewport = root.querySelector("#apk-banner-viewport");
+      const slides = viewport ? viewport.querySelectorAll(".apk-banner-slide").length : 0;
+      if (slides > 1) {
+        const delta = parseInt(btn.dataset.bannerNav, 10) || 0;
+        state.bannerIdx = (state.bannerIdx + delta + slides) % slides;
+        syncBannerCarouselDom();
+        startBannerAutoSlide();
+      }
+    });
+  });
+  root.querySelectorAll("[data-nx-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const a = btn.dataset.nxAction;
+      if (a === "reselling" || a === "investment") goTab("products");
+      else if (a === "gmail") { state.jobCategory = "SIGNUP"; goTab("jobs"); }
+      else if (a === "facebook") { state.jobCategory = "FACEBOOK"; goTab("jobs"); }
+      else if (a === "instagram") { state.jobCategory = "OTHER"; goTab("jobs"); }
+      else if (a === "jobs") { state.jobCategory = "ALL"; goTab("jobs"); }
+      else if (a === "post_job") openPostJobModal();
+      else if (a === "refer" || a === "team") goTab("refer");
+      else if (a === "support") showHelplineModal();
+      else if (a === "recharge") openSubView("recharge");
+      else if (a === "typing") openSubView("captcha");
+      else if (a === "spin" || a === "gift") showCheckInModal();
+      else if (a === "ads") goTab("ads");
+      else if (a === "daily_monthly") goTab("my_products");
+    });
+  });
+  root.querySelector("#nx-trust-toggle")?.addEventListener("click", () => {
+    state.homeTrustOpen = !state.homeTrustOpen;
+    renderApp();
   });
   const bannerViewport = root.querySelector("#apk-banner-viewport");
   if (bannerViewport) {
@@ -4278,7 +4382,50 @@ function initLandingUi() {
     }
   });
 
-  // App Shell global buttons (EXACT APK Topbar + Floating FABs + Bottom Nav)
+  // App Shell global buttons (New Pastel Dashboard Topbar + Slide Drawer + Floating FAB + Bottom Nav)
+  const closeAppDrawer = () => {
+    document.getElementById("app-drawer-backdrop")?.classList.add("hidden");
+    document.getElementById("app-drawer-panel")?.classList.add("hidden");
+  };
+  const openAppDrawer = () => {
+    document.getElementById("app-drawer-backdrop")?.classList.remove("hidden");
+    document.getElementById("app-drawer-panel")?.classList.remove("hidden");
+  };
+  document.getElementById("open-app-drawer-btn")?.addEventListener("click", openAppDrawer);
+  document.getElementById("close-app-drawer-btn")?.addEventListener("click", closeAppDrawer);
+  document.getElementById("app-drawer-backdrop")?.addEventListener("click", closeAppDrawer);
+  document.querySelectorAll("[data-drawer-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeAppDrawer();
+      goTab(btn.dataset.drawerTab);
+    });
+  });
+  document.querySelectorAll("[data-drawer-sub]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeAppDrawer();
+      openSubView(btn.dataset.drawerSub);
+    });
+  });
+  document.getElementById("drawer-inbox-btn")?.addEventListener("click", () => {
+    closeAppDrawer();
+    showInboxModal();
+  });
+  document.getElementById("drawer-helpline-btn")?.addEventListener("click", () => {
+    closeAppDrawer();
+    showHelplineModal();
+  });
+  document.getElementById("drawer-admin-btn")?.addEventListener("click", () => {
+    closeAppDrawer();
+    if (state.isAdmin) openSubView("admin");
+  });
+  document.getElementById("drawer-logout-btn")?.addEventListener("click", () => {
+    closeAppDrawer();
+    signOut(auth);
+  });
+  document.querySelectorAll("[data-app-go-home]").forEach((btn) => {
+    btn.addEventListener("click", () => goTab("home"));
+  });
+  document.getElementById("top-profile-btn")?.addEventListener("click", () => goTab("profile"));
   document.getElementById("top-admin-btn")?.addEventListener("click", () => {
     if (state.isAdmin) openSubView("admin");
   });

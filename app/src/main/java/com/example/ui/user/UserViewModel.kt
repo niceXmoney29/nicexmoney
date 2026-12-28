@@ -363,6 +363,12 @@ class UserViewModel(
         }
     }
 
+    fun deleteMySponsoredAd(adId: String, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch {
+            onDone(repository.deleteMySponsoredAd(adId))
+        }
+    }
+
     fun claimCaptchaBonus(onDone: (Result<Long>) -> Unit) {
         viewModelScope.launch {
             val res = repository.claimCaptchaDailyBonus()

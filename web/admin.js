@@ -295,6 +295,7 @@ export function renderAdminView(state, helpers) {
           <div class="btn-row">
             <button type="button" class="btn-outline btn-sm" data-adm-utoggle="${escapeHtml(u.id)}">${u.status === "ACTIVE" ? "সাসপেন্ড" : "সক্রিয় করুন"}</button>
             <button type="button" class="btn-success btn-sm" data-adm-uadd="${escapeHtml(u.id)}">+৳ ব্যালেন্স</button>
+            ${(u.id !== state.user?.uid && u.role !== "ADMIN") ? `<button type="button" class="btn-danger btn-sm" data-adm-udel="${escapeHtml(u.id)}">ডিলিট</button>` : ""}
           </div>
         </div>
       `).join("") || `<div class="empty-state">কোনো ইউজার পাওয়া যায়নি।</div>`}
@@ -645,6 +646,40 @@ export function bindAdminEvents(root, ctx) {
         });
         showToast("ইউজার স্ট্যাটাস আপডেট হয়েছে!");
       } catch (err) { showToast(err?.message || "ব্যর্থ।", true); }
+    });
+  });
+  root.querySelectorAll("[data-adm-udel]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const u = (state.adminUsers || []).find((x) => x.id === btn.dataset.admUdel);
+      if (!u) return;
+      if (u.id === state.user?.uid || u.role === "ADMIN") {
+        return showToast("অ্যাডমিন অ্যাকাউন্ট ডিলিট করা যাবে না।", true);
+      }
+      openModal(`
+        <h3 style="margin-bottom:8px;color:#DC2626;">ইউজার ডিলিট করবেন?</h3>
+        <p style="font-size:0.9rem;color:#334155;line-height:1.5;margin-bottom:12px;">
+          <strong>${escapeHtml(u.name || "User")}</strong> (${escapeHtml(u.email || u.phone || u.id)}) অ্যাকাউন্টটি স্থায়ীভাবে অ্যাডমিন প্যানেলের তালিকা ও ডাটাবেস থেকে মুছে ফেলা হবে।
+        </p>
+        <div class="btn-row">
+          <button type="button" class="btn-outline" data-close-modal style="flex:1;">বাতিল</button>
+          <button type="button" id="adm-udel-confirm" class="btn-danger" style="flex:1;">হ্যাঁ, ডিলিট করুন</button>
+        </div>
+      `, (m) => {
+        m.querySelector("#adm-udel-confirm")?.addEventListener("click", async (ev) => {
+          const cBtn = ev.currentTarget;
+          cBtn.disabled = true;
+          try {
+            await deleteDoc(doc(db, "users", u.id));
+            state.adminUsers = (state.adminUsers || []).filter((x) => x.id !== u.id);
+            closeModal();
+            showToast("ইউজার সফলভাবে ডিলিট হয়েছে!");
+            renderApp();
+          } catch (err) {
+            showToast(err?.message || "ইউজার ডিলিট করা যায়নি।", true);
+            cBtn.disabled = false;
+          }
+        });
+      });
     });
   });
   root.querySelectorAll("[data-adm-uadd]").forEach((btn) => {

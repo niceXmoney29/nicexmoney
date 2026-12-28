@@ -97,7 +97,8 @@ fun AdminUsersAndReferralsScreen(
     onSendMessageToAllUsers: (List<UserProfile>, String, String, (Result<Int>) -> Unit) -> Unit = { _, _, _, cb -> cb(Result.success(0)) },
     onDeleteUserMessage: (String, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) },
     onInspectUser: (UserProfile) -> Unit = {},
-    onAdjustUserBalance: (UserProfile, Boolean, Long, String, (Result<Long>) -> Unit) -> Unit = { _, _, _, _, cb -> cb(Result.success(0L)) }
+    onAdjustUserBalance: (UserProfile, Boolean, Long, String, (Result<Long>) -> Unit) -> Unit = { _, _, _, _, cb -> cb(Result.success(0L)) },
+    onDeleteUser: (UserProfile, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) }
 ) {
     val strings = LocalStrings.current
     val context = LocalContext.current
@@ -106,6 +107,8 @@ fun AdminUsersAndReferralsScreen(
     var referralTarget by remember { mutableStateOf<ReferralRecord?>(null) }
     var messageTargetUser by remember { mutableStateOf<UserProfile?>(null) }
     var balanceTargetUser by remember { mutableStateOf<UserProfile?>(null) }
+    var deleteTargetUser by remember { mutableStateOf<UserProfile?>(null) }
+    var deletingUserId by remember { mutableStateOf<String?>(null) }
     var showBroadcastMessageDialog by remember { mutableStateOf(false) }
 
     val filteredUsers = remember(users, searchQuery) {
@@ -239,6 +242,19 @@ fun AdminUsersAndReferralsScreen(
                             color = if (user.status == "ACTIVE") CrimsonError else EmeraldSuccess,
                             maxLines = 1
                         )
+                    }
+                    if (user.role != "ADMIN") {
+                        IconButton(
+                            onClick = { deleteTargetUser = user },
+                            enabled = deletingUserId != user.userId,
+                            modifier = Modifier.testTag("delete_user_${user.userId}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete User",
+                                tint = CrimsonError
+                            )
+                        }
                     }
                 }
             }
@@ -449,6 +465,45 @@ fun AdminUsersAndReferralsScreen(
             },
             dismissButton = {
                 TextButton(enabled = !isSending, onClick = { showBroadcastMessageDialog = false }) { Text(strings.cancel) }
+            }
+        )
+    }
+
+    deleteTargetUser?.let { target ->
+        AlertDialog(
+            onDismissRequest = { if (deletingUserId == null) deleteTargetUser = null },
+            title = { Text("ইউজার ডিলিট করবেন?", fontWeight = FontWeight.Bold) },
+            text = {
+                Text("\"${target.name.ifBlank { "User" }}\" (${target.email.ifBlank { target.phone.ifBlank { target.userId } }}) অ্যাকাউন্টটি অ্যাডমিন প্যানেলের তালিকা ও ডাটাবেস থেকে স্থায়ীভাবে মুছে ফেলা হবে।")
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = deletingUserId == null,
+                    onClick = {
+                        deletingUserId = target.userId
+                        onDeleteUser(target) { res ->
+                            deletingUserId = null
+                            deleteTargetUser = null
+                            if (res.isSuccess) {
+                                topFeedback("ইউজার সফলভাবে ডিলিট হয়েছে!", true)
+                            } else {
+                                topFeedback(res.exceptionOrNull()?.localizedMessage ?: strings.actionFailedMsg, false)
+                            }
+                        }
+                    },
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Text("ডিলিট করুন", color = CrimsonError, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = deletingUserId == null,
+                    onClick = { deleteTargetUser = null },
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Text(strings.cancel)
+                }
             }
         )
     }

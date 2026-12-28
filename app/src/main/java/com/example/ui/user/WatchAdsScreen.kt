@@ -95,13 +95,13 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 private val AdsPageBg = Color(0xFFF8F9FB)
-private val AdsHeroStart = Color(0xFFEA1E63)
-private val AdsHeroEnd = Color(0xFFC6004F)
-private val AdsSoftPink = Color(0xFFFEE9F2)
-private val AdsSoftMint = Color(0xFFFEE9F2)
-private val AdsMintGreen = Color(0xFFD10053)
-private val AdsAmber = Color(0xFFEA1E63)
-private val AdsCardBorder = Color(0xFFF8C6DA)
+private val AdsHeroStart = Color(0xFF16A34A)
+private val AdsHeroEnd = Color(0xFF166534)
+private val AdsSoftPink = Color(0xFFDCFCE7)
+private val AdsSoftMint = Color(0xFFDCFCE7)
+private val AdsMintGreen = Color(0xFF15803D)
+private val AdsAmber = Color(0xFF16A34A)
+private val AdsCardBorder = Color(0xFFBBF7D0)
 
 @Composable
 fun WatchAdsScreen(
@@ -122,7 +122,8 @@ fun WatchAdsScreen(
         rewardCoins: Long,
         targetViews: Long,
         onDone: (Result<String>) -> Unit
-    ) -> Unit
+    ) -> Unit,
+    onDeleteMyAd: (String, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) }
 ) {
     val strings = LocalStrings.current
     val wStr = strings.watchAds
@@ -454,7 +455,17 @@ fun WatchAdsScreen(
     if (showMyAdsDialog) {
         MyPostedAdsDialog(
             myActiveAds = myActiveUncompletedAds,
-            onDismiss = { showMyAdsDialog = false }
+            onDismiss = { showMyAdsDialog = false },
+            onDeleteAd = { adId, cb ->
+                onDeleteMyAd(adId) { res ->
+                    if (res.isSuccess) {
+                        topFeedback(strings.statusCompleted, true)
+                    } else {
+                        topFeedback(res.exceptionOrNull()?.localizedMessage ?: strings.actionFailedMsg, false)
+                    }
+                    cb(res)
+                }
+            }
         )
     }
 
@@ -462,7 +473,17 @@ fun WatchAdsScreen(
         AdWatchHistoryDialog(
             claims = myAdClaims,
             completedPostedAds = myCompletedCampaigns,
-            onDismiss = { showHistoryDialog = false }
+            onDismiss = { showHistoryDialog = false },
+            onDeleteAd = { adId, cb ->
+                onDeleteMyAd(adId) { res ->
+                    if (res.isSuccess) {
+                        topFeedback(strings.statusCompleted, true)
+                    } else {
+                        topFeedback(res.exceptionOrNull()?.localizedMessage ?: strings.actionFailedMsg, false)
+                    }
+                    cb(res)
+                }
+            }
         )
     }
 
@@ -874,7 +895,7 @@ private fun WatchAdDetailScreen(
                     earlyReturnError?.let { errMsg ->
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFFEF2F2),
+                            color = Color(0xFFECFDF5),
                             border = BorderStroke(1.dp, CrimsonError.copy(alpha = 0.45f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -892,7 +913,7 @@ private fun WatchAdDetailScreen(
                     if (isWaitingExternalTab) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFFFF1F2),
+                            color = Color(0xFFECFDF5),
                             border = BorderStroke(1.dp, AdsHeroStart.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -921,7 +942,7 @@ private fun WatchAdDetailScreen(
                     } else if (isInAppFallbackRunning) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFFFF1F2),
+                            color = Color(0xFFECFDF5),
                             border = BorderStroke(1.dp, AdsHeroStart.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {

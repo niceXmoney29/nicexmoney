@@ -128,33 +128,33 @@ private val PackageBdtNumberFormat = object : ThreadLocal<NumberFormat>() {
     override fun initialValue(): NumberFormat = NumberFormat.getNumberInstance(Locale.US)
 }
 
-private val PackageHeroGradientBrush = Brush.linearGradient(listOf(Color(0xFFEA1E63), Color(0xFFD80056), Color(0xFFC6004F)))
-private val PackageSelectedPillBrush = Brush.horizontalGradient(listOf(Color(0xFFEA1E63), Color(0xFFD10053)))
+private val PackageHeroGradientBrush = Brush.linearGradient(listOf(Color(0xFF16A34A), Color(0xFF15803D), Color(0xFF166534)))
+private val PackageSelectedPillBrush = Brush.horizontalGradient(listOf(Color(0xFF16A34A), Color(0xFF15803D)))
 
 private val PackageCoinPalettes = listOf(
-    listOf(Color(0xFFEA1E63), Color(0xFFD10053), Color(0xFFC6004F)),
-    listOf(Color(0xFFFEE9F2), Color(0xFFEA1E63), Color(0xFFD10053)),
-    listOf(Color(0xFFD80056), Color(0xFFC6004F), Color(0xFFEA1E63)),
-    listOf(Color(0xFFEA1E63), Color(0xFFD80056), Color(0xFFC6004F)),
-    listOf(Color(0xFFFFFFFF), Color(0xFFFEE9F2), Color(0xFFEA1E63)),
-    listOf(Color(0xFFD10053), Color(0xFFC6004F), Color(0xFFEA1E63)),
-    listOf(Color(0xFFEA1E63), Color(0xFFD10053), Color(0xFFC6004F)),
-    listOf(Color(0xFFFEE9F2), Color(0xFFD80056), Color(0xFFC6004F)),
-    listOf(Color(0xFFD80056), Color(0xFFEA1E63), Color(0xFFC6004F)),
-    listOf(Color(0xFFEA1E63), Color(0xFFC6004F), Color(0xFFD10053))
+    listOf(Color(0xFF16A34A), Color(0xFF15803D), Color(0xFF166534)),
+    listOf(Color(0xFFDCFCE7), Color(0xFF16A34A), Color(0xFF15803D)),
+    listOf(Color(0xFF15803D), Color(0xFF166534), Color(0xFF16A34A)),
+    listOf(Color(0xFF16A34A), Color(0xFF15803D), Color(0xFF166534)),
+    listOf(Color(0xFFFFFFFF), Color(0xFFDCFCE7), Color(0xFF16A34A)),
+    listOf(Color(0xFF15803D), Color(0xFF166534), Color(0xFF16A34A)),
+    listOf(Color(0xFF16A34A), Color(0xFF15803D), Color(0xFF166534)),
+    listOf(Color(0xFFDCFCE7), Color(0xFF15803D), Color(0xFF166534)),
+    listOf(Color(0xFF15803D), Color(0xFF16A34A), Color(0xFF166534)),
+    listOf(Color(0xFF16A34A), Color(0xFF166534), Color(0xFF15803D))
 )
 
 private val PackageCoinBorderColors = listOf(
-    Color(0xFFF8C6DA),
-    Color(0xFFF8C6DA),
-    Color(0xFFFEE9F2),
-    Color(0xFFF8C6DA),
-    Color(0xFFF8C6DA),
-    Color(0xFFF8C6DA),
-    Color(0xFFFEE9F2),
-    Color(0xFFF8C6DA),
-    Color(0xFFF8C6DA),
-    Color(0xFFF8C6DA)
+    Color(0xFFBBF7D0),
+    Color(0xFFBBF7D0),
+    Color(0xFFDCFCE7),
+    Color(0xFFBBF7D0),
+    Color(0xFFBBF7D0),
+    Color(0xFFBBF7D0),
+    Color(0xFFDCFCE7),
+    Color(0xFFBBF7D0),
+    Color(0xFFBBF7D0),
+    Color(0xFFBBF7D0)
 )
 
 private fun formatBdtDecimals(amount: Long): String =

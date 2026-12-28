@@ -125,11 +125,11 @@ import com.example.ui.theme.TextSecondary
 import java.io.ByteArrayOutputStream
 
 private val JobsPageCanvas = Color(0xFFF8F9FB)
-private val JobsCrimson = Color(0xFFD10053)
-private val JobsPinkBg = Color(0xFFFEE9F2)
-private val JobsPinkBorder = Color(0xFFF8C6DA)
-private val JobsCardBorder = Color(0xFFF8C6DA)
-private val JobsTrackGray = Color(0xFFFEE9F2)
+private val JobsCrimson = Color(0xFF15803D)
+private val JobsPinkBg = Color(0xFFDCFCE7)
+private val JobsPinkBorder = Color(0xFFBBF7D0)
+private val JobsCardBorder = Color(0xFFBBF7D0)
+private val JobsTrackGray = Color(0xFFDCFCE7)
 
 fun microJobCategoryLabel(cat: MicroJobCategory, strings: MyJobsStrings): String = when (cat) {
     MicroJobCategory.FACEBOOK -> strings.catFacebook
@@ -767,7 +767,7 @@ fun MyJobsScreen(
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (hasEnoughBalance || totalBudget == 0L) JobsPinkBg else Color(0xFFFEF2F2),
+                        color = if (hasEnoughBalance || totalBudget == 0L) JobsPinkBg else Color(0xFFECFDF5),
                         border = BorderStroke(1.dp, if (hasEnoughBalance || totalBudget == 0L) JobsPinkBorder else CrimsonError),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1247,15 +1247,15 @@ private fun JobProofSubmissionScreen(
 
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFFFEE9F2),
-                        border = BorderStroke(1.dp, Color(0xFFF8C6DA)),
+                        color = Color(0xFFDCFCE7),
+                        border = BorderStroke(1.dp, Color(0xFFBBF7D0)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .widthIn(max = 860.dp)
                     ) {
                         Text(
                             text = jobStr.ownJobBadge,
-                            color = Color(0xFFC6004F),
+                            color = Color(0xFF166534),
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(16.dp)
                         )

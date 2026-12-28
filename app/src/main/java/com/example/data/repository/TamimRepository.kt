@@ -1751,6 +1751,23 @@ class TamimRepository(
         }
     }
 
+    suspend fun adminDeleteUser(user: UserProfile): Result<Unit> {
+        val path = "users/${user.userId}"
+        return try {
+            val adminUid = requireUserId()
+            require(user.userId != adminUid && user.role != "ADMIN") {
+                "Admin accounts cannot be deleted."
+            }
+            db.collection("users").document(user.userId).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
     suspend fun adminSavePackage(pkg: EarningPackage, isNew: Boolean): Result<Unit> {
         val id = if (isNew) newDocId("pkg") else pkg.id
         val path = "packages/$id"
@@ -2087,6 +2104,28 @@ class TamimRepository(
         return try {
             requireUserId()
             db.collection("sponsored_ads").document(adId).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteMySponsoredAd(adId: String): Result<Unit> {
+        val path = "sponsored_ads/$adId"
+        return try {
+            val uid = requireUserId()
+            val ref = db.collection("sponsored_ads").document(adId)
+            val snap = ref.get().await()
+            if (!snap.exists()) return Result.success(Unit)
+            val ownerUid = snap.getString("creatorUid").orEmpty()
+            val ownerRole = snap.getString("creatorRole").orEmpty()
+            require(ownerUid == uid && ownerRole == "USER") {
+                "You can only delete your own posted ads."
+            }
+            ref.delete().await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e

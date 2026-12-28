@@ -605,7 +605,8 @@ private fun AdminPanelHost(
                 onSendMessageToAllUsers = adminViewModel::sendMessageToAllUsers,
                 onDeleteUserMessage = adminViewModel::deleteUserMessage,
                 onInspectUser = onInspectUser,
-                onAdjustUserBalance = adminViewModel::adjustUserBalance
+                onAdjustUserBalance = adminViewModel::adjustUserBalance,
+                onDeleteUser = adminViewModel::deleteUser
             )
             AdminTab.PACKAGES -> AdminPackagesScreen(
                 packages = packages,

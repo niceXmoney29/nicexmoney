@@ -104,9 +104,9 @@ import com.example.ui.theme.TextSecondary
 import java.text.NumberFormat
 import java.util.Locale
 
-private val RechargeMagentaTop = Color(0xFFEA1E63)
-private val RechargeMagentaBottom = Color(0xFFC6004F)
-private val RechargeAccentPink = Color(0xFFD10053)
+private val RechargeMagentaTop = Color(0xFF16A34A)
+private val RechargeMagentaBottom = Color(0xFF166534)
+private val RechargeAccentPink = Color(0xFF15803D)
 private val RechargeCanvasBg = Color(0xFFF8F9FB)
 
 data class TelecomOperator(
@@ -376,7 +376,7 @@ fun MobileRechargeScreen(
                 Surface(
                     shape = RoundedCornerShape(22.dp),
                     color = Color.White,
-                    border = BorderStroke(1.dp, Color(0xFFFCE7F3)),
+                    border = BorderStroke(1.dp, Color(0xFFDCFCE7)),
                     shadowElevation = 6.dp,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -424,7 +424,7 @@ fun MobileRechargeScreen(
                             }
                             Surface(
                                 shape = RoundedCornerShape(50),
-                                color = Color(0xFFFFF1F2),
+                                color = Color(0xFFECFDF5),
                                 border = BorderStroke(1.dp, RechargeAccentPink.copy(alpha = 0.35f))
                             ) {
                                 Text(

@@ -4361,3 +4361,807 @@ body.app-mode {
 @keyframes apkSpin {
   to { transform: rotate(360deg); }
 }
+
+/* =====================================================================
+   SCREENSHOT 1 & 2 EXACT PASTEL CREAM-PINK + NEUMORPHIC HOME THEME
+   (#app-view only — landing page untouched)
+   ===================================================================== */
+body.app-mode {
+  background:
+    radial-gradient(circle at 92% 17%, rgba(244, 114, 182, 0.42) 0%, rgba(249, 168, 212, 0.18) 14%, transparent 32%),
+    radial-gradient(circle at 6% 32%, rgba(244, 114, 182, 0.24) 0%, transparent 24%),
+    linear-gradient(180deg, #fbf6d9 0%, #fdeddf 34%, #fde6ee 68%, #fbeef2 100%) !important;
+  background-attachment: fixed !important;
+  color: #0f172a;
+}
+
+body.app-mode::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(236, 72, 153, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 72, 153, 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+
+#app-view {
+  position: relative;
+  z-index: 1;
+}
+
+/* Top White/Ice-Blue Header Bar */
+.nx-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 46;
+  background: linear-gradient(180deg, #edf3ff 0%, #f8fbff 100%);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 3px 14px rgba(148, 163, 184, 0.16);
+  padding: 10px 14px;
+}
+
+.nx-topbar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nx-hamburger-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: #1e293b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nx-brand-btn {
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  min-width: 0;
+  padding: 2px 4px;
+}
+
+.nx-brand-logo-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1.5px solid #ec0f65;
+  flex-shrink: 0;
+}
+
+.nx-brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-style: italic;
+}
+
+.nx-bw-dark { color: #0f172a; }
+.nx-bw-pink {
+  color: #ec0f65;
+  font-size: 1.38rem;
+  margin: 0 1px;
+  display: inline-block;
+  transform: translateY(-1px);
+}
+
+.nx-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nx-lang-pill {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid #ec0f65;
+  background: #fff4f8;
+  color: #c8004e;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(236, 15, 101, 0.12);
+}
+
+.nx-avatar-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #ec0f65;
+  background: #ffffff;
+  padding: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.nx-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.nx-avatar-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ec0f65;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+
+@media (max-width: 380px) {
+  .nx-brand-wordmark { font-size: 0.96rem; }
+  .nx-bw-pink { font-size: 1.18rem; }
+  .nx-lang-pill { padding: 0 11px; height: 34px; font-size: 0.78rem; }
+  .nx-avatar-btn { width: 36px; height: 36px; }
+}
+
+/* Slide-over App Drawer */
+.nx-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.nx-drawer-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(300px, 82vw);
+  z-index: 61;
+  background: linear-gradient(180deg, #fff5f9 0%, #ffffff 30%);
+  box-shadow: 8px 0 32px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px 14px 28px;
+}
+
+.nx-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #fce7f3;
+  margin-bottom: 10px;
+}
+
+.nx-drawer-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid #fbcfe8;
+  background: #fff0f6;
+  color: #c8004e;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nx-drawer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nx-drawer-link {
+  width: 100%;
+  border: 1px solid #e8eef8;
+  background: #f8fbff;
+  color: #1e293b;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 12px 14px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+}
+
+.nx-drawer-link:active { transform: scale(0.99); }
+.nx-drawer-admin { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.nx-drawer-logout { background: #fff1f5; border-color: #fecdd3; color: #be123c; margin-top: 8px; }
+.nx-badge-pill {
+  background: #ec0f65;
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* Main Content Area */
+.nx-main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 14px calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Top Scrolling Notice Bar styled gently for pastel theme */
+.nx-main .apk-marquee-notice {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(236, 15, 101, 0.16);
+  box-shadow: 0 4px 12px rgba(236, 15, 101, 0.08);
+  border-radius: 14px;
+}
+.nx-main .apk-marquee-ico {
+  background: #fce7f0;
+  color: #e6005c;
+}
+.nx-main .apk-marquee-track span { color: #334155; }
+
+/* Greeting Row */
+.nx-greeting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px 0;
+}
+
+.nx-greeting-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nx-greeting-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f0126b 0%, #c8004e 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(216, 0, 86, 0.34);
+}
+
+.nx-greeting-title {
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.18;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-greeting-sub {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.nx-refresh-pill {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 15, 101, 0.25);
+  background: rgba(255, 255, 255, 0.9);
+  color: #c8004e;
+  font-weight: 800;
+  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(236, 15, 101, 0.12);
+}
+
+.nx-refresh-pill svg { width: 14px; height: 14px; }
+
+/* Two Glossy Balance Cards (Magenta + Royal Blue) */
+.nx-bal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.nx-bal-card {
+  border: none;
+  border-radius: 20px;
+  padding: 18px 14px 16px;
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s ease;
+}
+
+.nx-bal-card:active { transform: scale(0.98); }
+
+.nx-bal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, transparent 48%);
+  pointer-events: none;
+}
+
+.nx-bal-pink {
+  background: linear-gradient(180deg, #f0126b 0%, #d10053 60%, #b50048 100%);
+  box-shadow: 0 10px 22px rgba(209, 0, 83, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.nx-bal-blue {
+  background: linear-gradient(180deg, #2d6cf6 0%, #1d4ed8 60%, #163c9b 100%);
+  box-shadow: 0 10px 22px rgba(29, 78, 216, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.nx-bal-label-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.96);
+  position: relative;
+}
+
+.nx-bal-num {
+  font-size: 1.56rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+
+/* Hero Banner Carousel */
+.nx-banner-shell {
+  position: relative;
+}
+
+.nx-banner-shell .apk-banner-viewport {
+  border-radius: 20px !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.nx-banner-shell .apk-banner-img {
+  width: 100%;
+  aspect-ratio: 638 / 276;
+  object-fit: cover;
+  display: block;
+}
+
+.nx-banner-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 23, 42, 0.36);
+  color: #ffffff;
+  font-size: 1.25rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nx-banner-arrow.prev { left: 8px; }
+.nx-banner-arrow.next { right: 8px; }
+
+.nx-banner-shell .apk-banner-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 0;
+  z-index: 4;
+}
+
+.nx-banner-shell .apk-banner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  border: none;
+  padding: 0;
+}
+
+.nx-banner-shell .apk-banner-dot.active {
+  width: 22px;
+  background: #ec0f65;
+}
+
+/* 4x4 Neumorphic Soft Ice-Blue-White Tile Grid */
+.nx-grid-16 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.nx-tile {
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f5f9ff 0%, #dbe8fe 100%);
+  box-shadow:
+    0 7px 14px rgba(148, 179, 232, 0.36),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95);
+  padding: 13px 4px 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.nx-tile:active {
+  transform: scale(0.95);
+  box-shadow: 0 3px 8px rgba(148, 179, 232, 0.3);
+}
+
+.nx-tile-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #e6005c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(148, 163, 184, 0.16);
+  flex-shrink: 0;
+}
+
+.nx-tile-label {
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.22;
+  text-align: center;
+  word-break: keep-all;
+}
+
+@media (max-width: 390px) {
+  .nx-grid-16 { gap: 8px; }
+  .nx-tile { padding: 11px 2px 9px; border-radius: 17px; gap: 6px; }
+  .nx-tile-circle { width: 42px; height: 42px; }
+  .nx-tile-label { font-size: 0.7rem; }
+}
+
+/* Soft Blush Trust Accordion Card (১০০% আসল প্রোডাক্ট) */
+.nx-trust-card {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  background: linear-gradient(90deg, #fceef3 0%, #fae7ef 100%);
+  box-shadow: 0 5px 14px rgba(236, 72, 153, 0.1);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.nx-trust-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nx-trust-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f0126b 0%, #c8004e 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(209, 0, 83, 0.28);
+}
+
+.nx-trust-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #d10053;
+  line-height: 1.25;
+}
+
+.nx-trust-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 1px;
+}
+
+.nx-trust-chev {
+  color: #334155;
+  font-size: 1.2rem;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.nx-trust-card.open .nx-trust-chev { transform: rotate(180deg); }
+
+.nx-trust-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+/* Recent Activity Section */
+.nx-activity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px 0;
+}
+
+.nx-activity-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.nx-viewall-pill {
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: #f8fbff;
+  color: #e6005c;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(148, 179, 232, 0.28);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nx-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nx-activity-card {
+  width: 100%;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f2f7ff 0%, #e1ebfe 100%);
+  box-shadow: 0 5px 12px rgba(148, 179, 232, 0.28);
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nx-act-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nx-act-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.nx-act-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-act-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.nx-act-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Exact Screenshot Floating Magenta Circular Helpline FAB */
+.nx-helpline-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  z-index: 44;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(145deg, #f0126b 0%, #c8004e 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(209, 0, 83, 0.45);
+}
+
+.nx-helpline-fab:active { transform: scale(0.94); }
+
+/* Exact Screenshot Clean White Bottom Navigation Bar + Center Glowing Sparkle বোনাস */
+.nx-bottom-nav-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 46;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.nx-bottom-nav {
+  position: relative !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+  border-top: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-radius: 22px 22px 0 0 !important;
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  align-items: end !important;
+  padding: 8px max(6px, calc((100vw - 720px) / 2)) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  pointer-events: auto;
+  height: auto !important;
+  min-height: 68px !important;
+  overflow: visible !important;
+}
+
+.nx-nav-item {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 3px !important;
+  padding: 2px 2px 0 !important;
+  min-height: 50px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #475569 !important;
+  cursor: pointer;
+  overflow: visible !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nx-nav-item.active {
+  color: #e6005c !important;
+  background: transparent !important;
+}
+
+.nx-nav-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.nx-nav-sparkle {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #f74c8f 0%, #e6005c 55%, #c5004e 100%) !important;
+  color: #ffffff !important;
+  border: 4px solid #ffffff !important;
+  margin-top: -32px !important;
+  margin-bottom: 1px !important;
+  box-shadow: 0 8px 22px rgba(230, 0, 92, 0.45), 0 0 0 2px rgba(244, 114, 182, 0.16) !important;
+}
+
+.nx-nav-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: inherit;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-nav-item.active .nx-nav-label {
+  font-weight: 800;
+  color: #e6005c !important;
+}
