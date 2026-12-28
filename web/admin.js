@@ -237,19 +237,25 @@ export function renderAdminView(state, helpers) {
       `).join("") : `<div class="empty-state">কোনো পেন্ডিং ডিপোজিট নেই।</div>`}
 
       <div class="section-row-head"><h2>পেন্ডিং উত্তোলন ও রিচার্জ (${pendingWithdraws.length})</h2></div>
-      ${pendingWithdraws.length ? pendingWithdraws.map((w) => `
+      ${pendingWithdraws.length ? pendingWithdraws.map((w) => {
+        const isRc = String(w.method || "").startsWith("RECHARGE_");
+        const amt = Number(w.amount || 0);
+        const fee = isRc ? 0 : Math.round((amt * 10) / 100);
+        const net = Math.max(0, amt - fee);
+        return `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong>${escapeHtml(w.userName)} • ${escapeHtml(String(w.method || "").replace("RECHARGE_", "রিচার্জ "))}</strong>
-            <span class="reward-pill">৳${Number(w.amount || 0)}</span>
+            <span class="reward-pill">৳${amt}</span>
           </div>
           <div class="spots-text" style="margin-top:4px;">নম্বর: ${escapeHtml(w.accountNumber)}</div>
+          ${!isRc ? `<div class="spots-text" style="margin-top:3px;color:#c8004e;font-weight:800;">কমিশন (১০%): -৳${fee} • পাঠাতে হবে: ৳${net}</div>` : ""}
           <div class="btn-row">
             <button type="button" class="btn-success" data-adm-wd="${escapeHtml(w.id)}" data-adm-act="COMPLETED">✅ পেমেন্ট সম্পন্ন</button>
             <button type="button" class="btn-danger" data-adm-wd="${escapeHtml(w.id)}" data-adm-act="REJECTED">❌ বাতিল ও রিফান্ড</button>
           </div>
         </div>
-      `).join("") : `<div class="empty-state">কোনো পেন্ডিং উত্তোলন বা রিচার্জ নেই।</div>`}
+      `; }).join("") : `<div class="empty-state">কোনো পেন্ডিং উত্তোলন বা রিচার্জ নেই।</div>`}
     `;
   } else if (tab === "jobs") {
     body = `

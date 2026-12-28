@@ -4466,15 +4466,6 @@ body.app-mode::before {
   font-weight: 900;
   line-height: 0.9;
 }
-.nx-bw-heart {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 5px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 4px rgba(217, 4, 72, 0.3));
-}
-.nx-bw-heart svg { display: block; width: 20px; height: 20px; }
 
 .nx-topbar-right {
   display: flex;
@@ -4541,8 +4532,6 @@ body.app-mode::before {
 @media (max-width: 380px) {
   .nx-brand-wordmark { font-size: 1.04rem; }
   .nx-bw-pink { font-size: 1.22rem; }
-  .nx-bw-heart { margin-left: 3px; }
-  .nx-bw-heart svg { width: 17px; height: 17px; }
   .nx-lang-pill { padding: 0 10px; height: 34px; font-size: 0.76rem; }
   .nx-avatar-btn { width: 36px; height: 36px; }
 }
@@ -4666,7 +4655,9 @@ body.app-mode::before {
   font-size: 0.85rem;
   font-weight: 700;
   color: #475569;
+  line-height: 1;
 }
+.nx-drawer-verified svg { display: block; flex-shrink: 0; }
 
 .nx-drawer-bal-pill {
   margin-top: 14px;
@@ -6450,11 +6441,12 @@ body.app-mode::before {
   margin-bottom: 3px;
 }
 
-.nx-prof-name-row span {
+.nx-prof-name-row .nx-prof-name-text {
   font-size: 1.42rem;
   font-weight: 900;
   color: #0f172a;
   letter-spacing: -0.02em;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6462,10 +6454,14 @@ body.app-mode::before {
 
 .nx-prof-verified-ico {
   flex-shrink: 0;
+  width: 21px;
+  height: 21px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 0;
 }
+.nx-prof-verified-ico svg { display: block; width: 21px; height: 21px; }
 
 .nx-prof-sub {
   font-size: 0.9rem;
@@ -6649,22 +6645,6 @@ body.app-mode::before {
   width: 96px;
   height: 96px;
   overflow: hidden;
-}
-
-.nx-prof-cam-badge {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #f0126b 0%, #c8004e 100%);
-  color: #ffffff;
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 4px 10px rgba(209, 0, 83, 0.34);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .nx-prof-avatar-hint {
@@ -6936,6 +6916,123 @@ body.app-mode::before {
   padding: 2px 6px 0;
   margin: 0;
 }
+
+/* ============================================================
+   WITHDRAW PRESET AMOUNTS & 10% COMMISSION BREAKDOWN
+   ============================================================ */
+.nx-wd-preset-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #334155;
+  margin: 12px 0 8px;
+}
+
+.nx-wd-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.nx-wd-preset-btn {
+  min-height: 44px;
+  border-radius: 13px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-wd-preset-btn:active {
+  transform: scale(0.96);
+}
+
+.nx-wd-preset-btn.active {
+  background: linear-gradient(135deg, #ff1670 0%, #c8004e 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(200, 0, 78, 0.28);
+}
+
+.nx-wd-summary {
+  margin-top: 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff5f8 0%, #f1f6ff 100%);
+  border: 1.5px dashed #f59ab8;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nx-wd-sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #c8004e;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(236, 15, 101, 0.14);
+}
+
+.nx-wd-sum-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.nx-wd-sum-row strong {
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+}
+
+.nx-wd-sum-row.fee strong {
+  color: #dc2626;
+}
+
+.nx-wd-sum-row.net {
+  margin-top: 2px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: linear-gradient(95deg, #ec0f65 0%, #1d5bf5 100%);
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.nx-wd-sum-row.net strong {
+  color: #ffffff;
+  font-size: 1.08rem;
+  font-weight: 900;
+}
+
+.nx-wd-hist-fee {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #475569;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fff5f8;
+  border: 1px solid rgba(236, 15, 101, 0.14);
+}
+
+.nx-wd-hist-fee strong.net { color: #1d5bf5; }
+.nx-wd-hist-fee strong.fee { color: #dc2626; }
+
 
 
 

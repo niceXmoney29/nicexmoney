@@ -161,7 +161,7 @@ const state = {
     nagadNumber: cfg.helplineNumber || "01324321220",
     minDeposit: 500,
     maxDeposit: 100000,
-    minWithdraw: 200,
+    minWithdraw: 100,
     referralCommissionPercent: 5,
     appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
     referNoticeMessage: "",
@@ -249,6 +249,14 @@ const state = {
 };
 
 const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const WITHDRAW_FEE_PERCENT = 10;
+const WITHDRAW_PRESETS = ["100", "200", "500", "1000", "2000", "5000"];
+function calcWithdrawFee(amount) {
+  const amt = Math.max(0, Math.floor(Number(amount) || 0));
+  const fee = Math.round((amt * WITHDRAW_FEE_PERCENT) / 100);
+  const net = Math.max(0, amt - fee);
+  return { amt, fee, net };
+}
 const SPIN_PRICE_BDT = 10;
 const SPIN_SLICES = [
   { label: "12 TK", kind: "CASH", amount: 12, color: "#d8ec0a", textColor: "#111827" },
@@ -1882,9 +1890,9 @@ function renderHomeView() {
       <button type="button" id="nx-trust-toggle" class="nx-trust-card ${trustOpen ? "open" : ""}" aria-expanded="${trustOpen}">
         <div class="nx-trust-left">
           <span class="nx-trust-badge" aria-hidden="true">
-            <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#ffffff" d="M12 1.8l2.2 1.75 2.8-.18.88 2.68 2.48 1.35-.72 2.7.72 2.7-2.48 1.35-.88 2.68-2.8-.18L12 22.2l-2.2-1.75-2.8.18-.88-2.68-2.48-1.35.72-2.7-.72-2.7 2.48-1.35.88-2.68 2.8.18L12 1.8z"/>
-              <polyline points="8.3 12.4 10.9 15 15.8 9.6" fill="none" stroke="#e1005a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="display:block;flex-shrink:0;">
+              <path fill="#FFFFFF" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12z"/>
+              <path fill="#D10053" d="M10.09 16.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/>
             </svg>
           </span>
           <div style="min-width:0;">
@@ -2732,12 +2740,15 @@ function renderWithdrawView() {
   const isBn = state.lang !== "en";
   const m = state.withdrawMethod;
   const mLabel = m === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
-  const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 200));
+  const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 100));
   const balInt = Math.max(0, Math.floor(Number(state.profile.balance || 0)));
   const linked = getLinkedEwallet(m);
   const amountHint = isBn
     ? `${minWd.toLocaleString("en-US")} থেকে 500,000 পর্যন্ত`
     : `${minWd.toLocaleString("en-US")} to 500,000`;
+  const draftAmt = parseInt(state.wdAmountDraft || "", 10) || 0;
+  const isExample = draftAmt <= 0;
+  const calc = calcWithdrawFee(isExample ? 100 : draftAmt);
   const cashouts = state.withdrawals.filter((w) => !String(w.method || "").startsWith("RECHARGE_"));
 
   return `
@@ -2786,11 +2797,35 @@ function renderWithdrawView() {
       </div>
 
       <div class="apk-white-card">
+        <div class="nx-wd-preset-label">${isBn ? "পরিমাণ নির্বাচন করুন (স্টেপ বাই স্টেপ)" : "Quick Select Amount"}</div>
+        <div class="nx-wd-preset-grid">
+          ${WITHDRAW_PRESETS.map((amt) => `
+            <button type="button" class="nx-wd-preset-btn ${String(state.wdAmountDraft).trim() === amt ? "active" : ""}" data-wd-preset="${amt}">৳${Number(amt).toLocaleString("en-US")}</button>
+          `).join("")}
+        </div>
         <div class="apk-sky-field">
           <span class="apk-sky-icon-box">${APK_SVG.moneyPlus}</span>
           <input type="number" id="wd-amount" class="apk-sky-input" inputmode="numeric" value="${escapeHtml(state.wdAmountDraft)}" placeholder="${escapeHtml(amountHint)}" />
         </div>
-        <div class="apk-sky-field">
+        <div class="nx-wd-summary" id="wd-fee-summary">
+          <div class="nx-wd-sum-head">
+            <span id="wd-sum-tag">${isExample ? (isBn ? "উদাহরণ হিসাব (১০% কমিশন)" : "Sample Breakdown (10% Fee)") : (isBn ? "উত্তোলন হিসাব (১০% কমিশন)" : "Withdraw Summary (10% Fee)")}</span>
+            <span>${isBn ? `কমিশন: ${toBnDigits(WITHDRAW_FEE_PERCENT)}%` : `Fee: ${WITHDRAW_FEE_PERCENT}%`}</span>
+          </div>
+          <div class="nx-wd-sum-row">
+            <span>${isBn ? "উত্তোলনের পরিমাণ" : "Withdraw Amount"}</span>
+            <strong id="wd-sum-amt">৳${calc.amt.toLocaleString("en-US")}</strong>
+          </div>
+          <div class="nx-wd-sum-row fee">
+            <span>${isBn ? `কমিশন / চার্জ (${toBnDigits(WITHDRAW_FEE_PERCENT)}%)` : `Commission (${WITHDRAW_FEE_PERCENT}%)`}</span>
+            <strong id="wd-sum-fee">-৳${calc.fee.toLocaleString("en-US")}</strong>
+          </div>
+          <div class="nx-wd-sum-row net">
+            <span>${isBn ? "আপনি পাবেন" : "You Will Receive"}</span>
+            <strong id="wd-sum-net">৳${calc.net.toLocaleString("en-US")}</strong>
+          </div>
+        </div>
+        <div class="apk-sky-field" style="margin-top:12px;">
           <span class="apk-sky-icon-box">${APK_SVG.lock}</span>
           <input type="${state.showWdPin ? "text" : "password"}" id="wd-pin" class="apk-sky-input" inputmode="numeric" maxlength="6" value="${escapeHtml(state.wdPinDraft)}" placeholder="${isBn ? "উইথড্র পাসওয়ার্ড লিখুন" : "Enter withdraw password"}" />
           <button type="button" class="apk-eye-btn" id="wd-pin-eye-btn" aria-label="Toggle PIN visibility" style="font-size:0.74rem;font-weight:700;padding:0 8px;">${state.showWdPin ? (isBn ? "লুকান" : "Hide") : (isBn ? "দেখুন" : "Show")}</button>
@@ -2825,6 +2860,13 @@ function renderWithdrawView() {
               <div class="apk-tl-box"><span class="apk-tl-ico green">${APK_SVG.calendar}</span><div style="min-width:0;"><small>${isBn ? "কোন তারিখে" : "Date"}</small><strong>${escapeHtml(tl.date)}</strong></div></div>
               <div class="apk-tl-box"><span class="apk-tl-ico indigo">${APK_SVG.calendar}</span><div style="min-width:0;"><small>${isBn ? "কোন দিনে" : "Day"}</small><strong>${escapeHtml(tl.day)}</strong></div></div>
             </div>
+            ${(() => {
+              const wf = calcWithdrawFee(wd.amount || 0);
+              return `<div class="nx-wd-hist-fee">
+                <span>${isBn ? "কমিশন (১০%):" : "Fee (10%):"} <strong class="fee">-৳${wf.fee.toLocaleString("en-US")}</strong></span>
+                <span>${isBn ? "প্রাপ্য:" : "Net:"} <strong class="net">৳${wf.net.toLocaleString("en-US")}</strong></span>
+              </div>`;
+            })()}
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
               ${done ? `<div class="apk-success-chip-bar" style="margin-top:0;">${CHECK_SVG}<span>${isBn ? "আপনার উত্তোলন পুনরায় সফল হয়েছে" : "Withdrawal completed"}</span></div>` : `<span></span>`}
               ${statusPillHtml(wd.status)}
@@ -3907,18 +3949,15 @@ function renderProfileView() {
         <div class="nx-prof-avatar-lg">
           ${avatarInnerHtml(p.photoBase64, 48)}
         </div>
-        <span class="nx-prof-cam-badge" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>
-        </span>
       </label>
       <input type="file" id="prof-avatar-input" accept="image/*" style="display:none;" />
       <div class="nx-prof-avatar-hint">${isBn ? "ছবি লাগাতে/বদলাতে ট্যাপ করুন" : "Tap photo to upload"}</div>
       <div class="nx-prof-name-row">
-        <span>${escapeHtml(p.name)}</span>
+        <span class="nx-prof-name-text">${escapeHtml(p.name)}</span>
         <span class="nx-prof-verified-ico" title="${isBn ? "ভেরিফাইড" : "Verified"}">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#EC0F65" d="M12 1.8l2.2 1.8 2.8-.2.9 2.7 2.5 1.4-.7 2.7.7 2.7-2.5 1.4-.9 2.7-2.8-.2L12 22.2l-2.2-1.8-2.8.2-.9-2.7-2.5-1.4.7-2.7-.7-2.7 2.5-1.4.9-2.7 2.8.2L12 1.8z"/>
-            <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.8-4.8"/>
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="display:block;flex-shrink:0;">
+            <path fill="#EC0F65" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12z"/>
+            <path fill="#FFFFFF" d="M10.09 16.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/>
           </svg>
         </span>
       </div>
@@ -4904,7 +4943,39 @@ function bindAppEvents(root) {
   });
 
   // Withdraw
-  root.querySelector("#wd-amount")?.addEventListener("input", (e) => { state.wdAmountDraft = e.target.value; });
+  const syncWithdrawSummary = (rawVal) => {
+    const isBn = state.lang !== "en";
+    const parsed = parseInt(String(rawVal || "").trim(), 10) || 0;
+    const isEx = parsed <= 0;
+    const c = calcWithdrawFee(isEx ? 100 : parsed);
+    const tagEl = root.querySelector("#wd-sum-tag");
+    const amtEl = root.querySelector("#wd-sum-amt");
+    const feeEl = root.querySelector("#wd-sum-fee");
+    const netEl = root.querySelector("#wd-sum-net");
+    if (tagEl) {
+      tagEl.textContent = isEx
+        ? (isBn ? "উদাহরণ হিসাব (১০% কমিশন)" : "Sample Breakdown (10% Fee)")
+        : (isBn ? "উত্তোলন হিসাব (১০% কমিশন)" : "Withdraw Summary (10% Fee)");
+    }
+    if (amtEl) amtEl.textContent = `৳${c.amt.toLocaleString("en-US")}`;
+    if (feeEl) feeEl.textContent = `-৳${c.fee.toLocaleString("en-US")}`;
+    if (netEl) netEl.textContent = `৳${c.net.toLocaleString("en-US")}`;
+    root.querySelectorAll("[data-wd-preset]").forEach((pBtn) => {
+      pBtn.classList.toggle("active", pBtn.dataset.wdPreset === String(rawVal || "").trim());
+    });
+  };
+  root.querySelector("#wd-amount")?.addEventListener("input", (e) => {
+    state.wdAmountDraft = e.target.value;
+    syncWithdrawSummary(e.target.value);
+  });
+  root.querySelectorAll("[data-wd-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.wdAmountDraft = btn.dataset.wdPreset;
+      const inp = root.querySelector("#wd-amount");
+      if (inp) inp.value = state.wdAmountDraft;
+      syncWithdrawSummary(state.wdAmountDraft);
+    });
+  });
   root.querySelector("#wd-pin")?.addEventListener("input", (e) => { state.wdPinDraft = e.target.value.replace(/\D/g, "").slice(0, 6); });
   root.querySelector("#wd-pin-eye-btn")?.addEventListener("click", () => { state.showWdPin = !state.showWdPin; renderApp(); });
   root.querySelector("#wd-add-ewallet-btn")?.addEventListener("click", () => showAddEwalletModal(state.withdrawMethod));
@@ -4921,7 +4992,7 @@ function bindAppEvents(root) {
     }
     const amount = parseInt(root.querySelector("#wd-amount")?.value || "", 10);
     const pin = (root.querySelector("#wd-pin")?.value || "").trim();
-    const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 200));
+    const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 100));
     if (!Number.isInteger(amount) || amount < minWd) return showToast(isBn ? `ন্যূনতম ৳${minWd} উত্তোলন করুন।` : `Minimum withdraw is ৳${minWd}.`, true);
     if (amount > Number(state.profile.balance || 0)) return showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই।" : "Insufficient balance.", true);
     if (pin.length < 4) return showToast(isBn ? "সঠিক ওয়ালেট পিন লিখুন।" : "Enter valid wallet PIN.", true);
@@ -4934,10 +5005,13 @@ function bindAppEvents(root) {
       state.wdAmountDraft = "";
       state.wdPinDraft = "";
       const mLabel = state.withdrawMethod === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
+      const wf = calcWithdrawFee(amount);
       showActionSuccessModal(
         isBn ? "উত্তোলন সফল" : "Withdraw Requested",
-        isBn ? "আপনার উত্তোলন রিকোয়েস্ট যাচাইয়ের জন্য পাঠানো হয়েছে।" : "Your withdrawal request has been submitted.",
-        `${mLabel} • ৳${amount}`
+        isBn
+          ? `আপনার উত্তোলন রিকোয়েস্ট যাচাইয়ের জন্য পাঠানো হয়েছে। ১০% কমিশন (৳${wf.fee}) কেটে আপনাকে ৳${wf.net} পাঠানো হবে।`
+          : `Your request has been submitted. After 10% fee (৳${wf.fee}), you will receive ৳${wf.net}.`,
+        `${mLabel} • ৳${amount} → ${isBn ? "পাবেন" : "Net"} ৳${wf.net}`
       );
       renderApp();
     }
@@ -5127,8 +5201,9 @@ async function submitWithdrawal(btn, method, account, amount) {
   btn.disabled = true;
   try {
     const wdId = makeId("wd");
-    const batch = writeBatch(db);
-    batch.set(doc(db, "withdrawals", wdId), {
+    const isRecharge = String(method || "").startsWith("RECHARGE_");
+    const wf = calcWithdrawFee(amount);
+    const wdDoc = {
       userId: state.user.uid,
       userName: String(state.profile.name || "User").slice(0, 80),
       method,
@@ -5137,7 +5212,12 @@ async function submitWithdrawal(btn, method, account, amount) {
       status: "PENDING",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
-    });
+    };
+    if (!isRecharge) {
+      wdDoc.adminNote = `কমিশন ${WITHDRAW_FEE_PERCENT}%: ৳${wf.fee} • পাঠাতে হবে: ৳${wf.net}`;
+    }
+    const batch = writeBatch(db);
+    batch.set(doc(db, "withdrawals", wdId), wdDoc);
     batch.update(doc(db, "users", state.user.uid), {
       balance: Number(state.profile.balance) - amount,
       totalWithdraw: Number(state.profile.totalWithdraw || 0) + amount,
@@ -5149,8 +5229,10 @@ async function submitWithdrawal(btn, method, account, amount) {
       type: "WITHDRAW",
       amount,
       amountPoisha: 0,
-      title: `${method.replace("RECHARGE_", "")} ${method.startsWith("RECHARGE_") ? "Recharge" : "Withdraw"}`,
-      description: `To: ${account}`,
+      title: `${method.replace("RECHARGE_", "")} ${isRecharge ? "Recharge" : "Withdraw"}`,
+      description: isRecharge
+        ? `To: ${account}`
+        : `To: ${account} • চার্জ ${WITHDRAW_FEE_PERCENT}% (৳${wf.fee}) • প্রাপ্য ৳${wf.net}`,
       method,
       referenceId: wdId,
       status: "PENDING",
