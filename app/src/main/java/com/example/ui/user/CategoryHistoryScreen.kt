@@ -128,40 +128,40 @@ fun CategoryHistoryScreen(
         HistoryCategory.WITHDRAW -> HistoryCategoryMeta(
             title = strings.menuWithdrawHistory,
             icon = Icons.Default.ArrowUpward,
-            gradient = listOf(Color(0xFF16A34A), Color(0xFF166534)),
-            accent = Color(0xFF15803D),
+            gradient = listOf(Color(0xFFEC0F65), Color(0xFFC8004E)),
+            accent = Color(0xFFEC0F65),
             count = withdrawOnly.size,
             totalBdt = withdrawOnly.sumOf { it.amount }
         )
         HistoryCategory.WITHDRAW_TIMELINE -> HistoryCategoryMeta(
             title = strings.menuWithdrawTimelineHistory,
             icon = Icons.Default.Schedule,
-            gradient = listOf(Color(0xFF15803D), Color(0xFF166534)),
-            accent = Color(0xFF15803D),
+            gradient = listOf(Color(0xFFEC0F65), Color(0xFFC8004E)),
+            accent = Color(0xFFEC0F65),
             count = withdrawOnly.size,
             totalBdt = withdrawOnly.sumOf { it.amount }
         )
         HistoryCategory.DEPOSIT -> HistoryCategoryMeta(
             title = strings.menuDepositHistory,
             icon = Icons.Default.ArrowDownward,
-            gradient = listOf(Color(0xFF16A34A), Color(0xFF15803D)),
-            accent = Color(0xFF15803D),
+            gradient = listOf(Color(0xFFEC0F65), Color(0xFFEC0F65)),
+            accent = Color(0xFFEC0F65),
             count = deposits.size,
             totalBdt = deposits.sumOf { it.amount }
         )
         HistoryCategory.MOBILE_RECHARGE -> HistoryCategoryMeta(
             title = strings.menuMobileRechargeHistory,
             icon = Icons.Default.PhoneAndroid,
-            gradient = listOf(Color(0xFF16A34A), Color(0xFF166534)),
-            accent = Color(0xFF15803D),
+            gradient = listOf(Color(0xFFEC0F65), Color(0xFFC8004E)),
+            accent = Color(0xFFEC0F65),
             count = mobileRechargeOnly.size,
             totalBdt = mobileRechargeOnly.sumOf { it.amount }
         )
         HistoryCategory.WORK -> HistoryCategoryMeta(
             title = strings.menuWorkHistory,
             icon = Icons.Default.WorkHistory,
-            gradient = listOf(Color(0xFF15803D), Color(0xFF16A34A)),
-            accent = Color(0xFF15803D),
+            gradient = listOf(Color(0xFFEC0F65), Color(0xFFEC0F65)),
+            accent = Color(0xFFEC0F65),
             count = taskSubmissions.size + workTransactions.size,
             totalBdt = taskSubmissions.filter { it.status == "APPROVED" }.sumOf { it.rewardAmount } +
                 workTransactions.filter { it.parsedType == TransactionType.EARNING }.sumOf { it.amount },
@@ -488,7 +488,7 @@ fun CategoryHistoryScreen(
                         EmptyHistoryStateCard(
                             icon = Icons.Default.PhoneAndroid,
                             message = strings.noRechargeOrdersYet,
-                            accent = Color(0xFF16A34A),
+                            accent = Color(0xFFEC0F65),
                             modifier = Modifier.fillMaxWidth().widthIn(max = 860.dp)
                         )
                     }
@@ -506,12 +506,12 @@ fun CategoryHistoryScreen(
                                         modifier = Modifier
                                             .size(40.dp)
                                             .clip(RoundedCornerShape(11.dp))
-                                            .background(Color(0xFF16A34A).copy(alpha = 0.14f))
+                                            .background(Color(0xFFEC0F65).copy(alpha = 0.14f))
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.PhoneAndroid,
                                             contentDescription = null,
-                                            tint = Color(0xFF16A34A),
+                                            tint = Color(0xFFEC0F65),
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
@@ -527,7 +527,7 @@ fun CategoryHistoryScreen(
                                             Text(
                                                 text = "${strings.adminNotePrefix} ${order.adminNote}",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color(0xFF16A34A)
+                                                color = Color(0xFFEC0F65)
                                             )
                                         }
                                         Text(

@@ -163,7 +163,14 @@ const state = {
     maxDeposit: 100000,
     minWithdraw: 200,
     referralCommissionPercent: 5,
-    appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/"
+    appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
+    referNoticeMessage: "",
+    gmailNoticeMessage: "",
+    gmailInstruction: "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।",
+    gmailReportTime: "20-24 ঘন্টা",
+    gmailReward: 15,
+    enableGmailSell: true,
+    enableSpin: true
   },
   transactions: [],
   microJobs: [],
@@ -228,6 +235,7 @@ const state = {
   adminWithdrawals: [],
   adminJobs: [],
   adminTransactions: [],
+  adminGmailSubmissions: [],
   adminUnsubscribers: [],
   webPublic: {},
   unsubscribers: [],
@@ -235,7 +243,9 @@ const state = {
   homeTrustOpen: false,
   spinPlays: [],
   spinRotation: 0,
-  isSpinning: false
+  isSpinning: false,
+  gmailSubmissions: [],
+  currentGmailPair: null
 };
 
 const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
@@ -724,6 +734,7 @@ function clearAdminSubscriptions() {
   state.adminWithdrawals = [];
   state.adminJobs = [];
   state.adminTransactions = [];
+  state.adminGmailSubmissions = [];
 }
 
 function clearSubscriptions() {
@@ -804,6 +815,10 @@ function subscribeAdminData() {
   }, () => {}));
   add(onSnapshot(collection(db, "transactions"), (snap) => {
     state.adminTransactions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    if (state.subView === "admin") renderApp();
+  }, () => {}));
+  add(onSnapshot(collection(db, "gmail_submissions"), (snap) => {
+    state.adminGmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     if (state.subView === "admin") renderApp();
   }, () => {}));
 }
@@ -945,6 +960,11 @@ function subscribeUserData(uid) {
     state.userMessages = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     updateApkChromeLabels();
     renderApp();
+  }, () => {}));
+
+  add(onSnapshot(query(collection(db, "gmail_submissions"), where("userId", "==", uid)), (snap) => {
+    state.gmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    if (state.subView === "gmail_sell") renderApp();
   }, () => {}));
 }
 
@@ -1332,7 +1352,8 @@ function renderApp() {
   }
   const wp = { ...state.appConfig, ...state.webPublic };
   if (state.subView === "captcha") html = wp.enableCaptcha === false && !state.isAdmin ? `<div class="empty-state">ক্যাপচা টাইপিং সাময়িকভাবে বন্ধ আছে।</div>` : renderCaptchaView();
-  else if (state.subView === "spin") html = renderSpinView();
+  else if (state.subView === "spin") html = wp.enableSpin === false && !state.isAdmin ? renderSocialOfflineView() : renderSpinView();
+  else if (state.subView === "gmail_sell") html = wp.enableGmailSell === false && !state.isAdmin ? renderSocialOfflineView() : renderGmailSellView();
   else if (state.subView === "social_offline") html = renderSocialOfflineView();
   else if (state.subView === "deposit") html = renderDepositView();
   else if (state.subView === "withdraw") html = renderWithdrawView();
@@ -1637,16 +1658,29 @@ function drawCaptchaCanvas(canvas) {
   });
 }
 
-function renderScrollingNoticeBar() {
+function renderScrollingNoticeBar(scope = "home") {
   const isBn = state.lang !== "en";
   const latestNotice = state.notices[0];
   const wp = { ...state.appConfig, ...state.webPublic };
-  const liveTicker = String(wp.webTickerMessage || wp.tickerText || "").trim();
-  const noticeMsg = liveTicker
-    || (latestNotice ? (isBn ? (latestNotice.messageBn || latestNotice.titleBn || latestNotice.messageEn) : (latestNotice.messageEn || latestNotice.titleEn || latestNotice.messageBn)) : "")
-    || (isBn
-      ? "স্বাগতম nice X money-এ! বন্ধুদের রেফার করুন এবং জিতে নিন আকর্ষণীয় বোনাস! সকল পেমেন্ট ও আপডেট পেতে অফিসিয়াল টেলিগ্রামে যুক্ত থাকুন।"
-      : "Welcome to nice X money! Invite your friends and earn exciting bonuses. Join our official Telegram for payment updates.");
+  let noticeMsg = "";
+  if (scope === "refer") {
+    const customRefer = String(wp.referNoticeMessage || "").trim();
+    noticeMsg = customRefer || (isBn
+      ? "বন্ধুদের রেফার করুন! আপনার বন্ধু ডিপোজিট করলেই পাবেন সরাসরি ৫% কমিশন বোনাস। আনলিমিটেড রেফার করে প্রতিদিন আয় বাড়ান!"
+      : "Refer friends and earn 5% commission bonus on every deposit! Invite unlimited friends and boost your daily income.");
+  } else if (scope === "gmail") {
+    const customGmail = String(wp.gmailNoticeMessage || "").trim();
+    noticeMsg = customGmail || (isBn
+      ? "জরুরি নোটিশ: জিমেইল খুলে জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইলটি লগআউট করে দিন। ভুল তথ্য বা ডুপ্লিকেট জিমেইল দিলে রিজেক্ট হবে।"
+      : "Important: After creating and submitting a Gmail account, please log it out from your mobile device immediately. Duplicates will be rejected.");
+  } else {
+    const liveTicker = String(wp.webTickerMessage || wp.tickerText || "").trim();
+    noticeMsg = liveTicker
+      || (latestNotice ? (isBn ? (latestNotice.messageBn || latestNotice.titleBn || latestNotice.messageEn) : (latestNotice.messageEn || latestNotice.titleEn || latestNotice.messageBn)) : "")
+      || (isBn
+        ? "স্বাগতম nice X money-এ! বন্ধুদের রেফার করুন এবং জিতে নিন আকর্ষণীয় বোনাস! সকল পেমেন্ট ও আপডেট পেতে অফিসিয়াল টেলিগ্রামে যুক্ত থাকুন।"
+        : "Welcome to nice X money! Invite your friends and earn exciting bonuses. Join our official Telegram for payment updates.");
+  }
   const safeText = escapeHtml(String(noticeMsg).replace(/\s+/g, " ").trim());
   return `
     <div class="apk-marquee-notice" role="marquee" aria-label="${isBn ? "গুরুত্বপূর্ণ নোটিশ" : "Notice"}">
@@ -3374,6 +3408,220 @@ async function handleSpinClick() {
   }, 4350);
 }
 
+function copyPlainText(text, okMsg) {
+  const str = String(text || "");
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(str)
+      .then(() => showToast(okMsg))
+      .catch(() => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = str;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(okMsg);
+        } catch {
+          showToast("কপি করা যায়নি", true);
+        }
+      });
+  } else {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(okMsg);
+    } catch {
+      showToast("কপি করা যায়নি", true);
+    }
+  }
+}
+
+const GMAIL_FIRST_NAMES = [
+  "aaron", "adam", "alex", "andrew", "arjun", "blake", "brian", "caleb", "chris", "daniel",
+  "david", "dylan", "elijah", "ethan", "evan", "felix", "gavin", "henry", "isaac", "jacob",
+  "james", "jason", "jordan", "joshua", "kevin", "liam", "logan", "lucas", "mason", "matthew",
+  "nathan", "noah", "oliver", "owen", "ryan", "samuel", "sophia", "maya", "aria", "chloe",
+  "emma", "grace", "hannah", "lily", "nora", "olivia", "rachel", "sara", "zoe", "amina"
+];
+const GMAIL_LAST_NAMES = [
+  "walton", "miller", "carter", "brooks", "parker", "turner", "hayes", "bennett", "foster", "coleman",
+  "reed", "bailey", "morgan", "cooper", "hughes", "fisher", "murray", "graham", "ward", "bell",
+  "shaw", "stone", "ford", "lane", "hunt", "ross", "webb", "sims", "west", "ellis",
+  "grant", "perry", "powell", "long", "price", "wood", "hart", "palmer", "wells", "clark"
+];
+
+function secureRandInt(max) {
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    const arr = new Uint32Array(1);
+    window.crypto.getRandomValues(arr);
+    return arr[0] % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
+function generateUnlimitedGmailPair() {
+  const first = GMAIL_FIRST_NAMES[secureRandInt(GMAIL_FIRST_NAMES.length)];
+  const last = GMAIL_LAST_NAMES[secureRandInt(GMAIL_LAST_NAMES.length)];
+  const num = String(10000 + secureRandInt(90000));
+  const email = `${first}${num}${last}@gmail.com`;
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnpqrstuvwxyz";
+  const digits = "23456789";
+  let password = "";
+  for (let i = 0; i < 4; i++) password += upper[secureRandInt(upper.length)];
+  for (let i = 0; i < 4; i++) password += lower[secureRandInt(lower.length)];
+  for (let i = 0; i < 2; i++) password += digits[secureRandInt(digits.length)];
+  const chars = password.split("");
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = secureRandInt(i + 1);
+    const tmp = chars[i];
+    chars[i] = chars[j];
+    chars[j] = tmp;
+  }
+  return { email, password: chars.join("") };
+}
+
+function openGmailHistoryModal() {
+  const isBn = state.lang !== "en";
+  const list = state.gmailSubmissions || [];
+  const totalCount = list.length;
+  const approvedCount = list.filter((x) => x.status === "APPROVED").length;
+  const pendingCount = list.filter((x) => x.status === "PENDING").length;
+
+  openModal(`
+    <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <strong style="font-size:1.05rem;color:#0f172a;">${isBn ? "জিমেইল হিস্ট্রি" : "Gmail History"}</strong>
+      <button type="button" class="modal-close-btn" data-close-modal aria-label="${isBn ? "বন্ধ করুন" : "Close"}">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:0.74rem;color:#64748b;font-weight:700;">${isBn ? "মোট জমা" : "Total"}</div>
+        <div style="font-size:1.1rem;font-weight:900;color:#0f172a;">${isBn ? toBnDigits(totalCount) : totalCount}</div>
+      </div>
+      <div style="background:#fef9c3;border:1px solid #fde047;border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:0.74rem;color:#854d0e;font-weight:700;">${isBn ? "পেন্ডিং" : "Pending"}</div>
+        <div style="font-size:1.1rem;font-weight:900;color:#854d0e;">${isBn ? toBnDigits(pendingCount) : pendingCount}</div>
+      </div>
+      <div style="background:#fde4ee;border:1px solid #f9a8d4;border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:0.74rem;color:#c8004e;font-weight:700;">${isBn ? "অনুমোদিত" : "Approved"}</div>
+        <div style="font-size:1.1rem;font-weight:900;color:#c8004e;">${isBn ? toBnDigits(approvedCount) : approvedCount}</div>
+      </div>
+    </div>
+    <div style="max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+      ${list.length ? list.map((item) => `
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:11px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:800;font-size:0.86rem;color:#0f172a;word-break:break-all;">${escapeHtml(item.email)}</div>
+              <div style="font-size:0.76rem;color:#64748b;margin-top:2px;">পাস: ${escapeHtml(item.password)} • ৳${Number(item.rewardAmount || 0)}</div>
+              <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">${escapeHtml(formatTimestamp(item.createdAt))}</div>
+              ${item.adminNote ? `<div style="font-size:0.74rem;color:#c8004e;margin-top:4px;font-weight:700;">নোট: ${escapeHtml(item.adminNote)}</div>` : ""}
+            </div>
+            ${statusPillHtml(item.status || "PENDING")}
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">${isBn ? "এখনো কোনো জিমেইল জমা দেননি।" : "No Gmail submissions yet."}</div>`}
+    </div>
+  `);
+}
+
+function renderGmailSellView() {
+  const isBn = state.lang !== "en";
+  const wp = { ...state.appConfig, ...state.webPublic };
+  if (!state.currentGmailPair) state.currentGmailPair = generateUnlimitedGmailPair();
+  const { email, password } = state.currentGmailPair;
+  const reward = Math.max(0, Number(wp.gmailReward ?? 15));
+  const reportTime = String(wp.gmailReportTime || (isBn ? "20-24 ঘন্টা" : "20-24 hours")).trim();
+  const logoutInstruction = String(
+    wp.gmailInstruction ||
+    (isBn
+      ? "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।"
+      : "After submitting, please log out of this Gmail account from your mobile device immediately.")
+  ).trim();
+  const copyIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  const skipIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="4,5 12,12 4,19"/><polygon points="11,5 19,12 11,19"/><rect x="19" y="5" width="2.4" height="14" rx="1"/></svg>`;
+  const checkCircleIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.4l2.7 2.7 5.5-5.8" fill="none" stroke="#d9045a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const clockIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-dasharray="2.5 2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-dasharray="none"/></svg>`;
+  const warnIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+
+  return `
+    ${renderScrollingNoticeBar("gmail")}
+    <div class="nx-gm-shell">
+      <div class="nx-gm-top-bar">
+        <button type="button" class="top-pill" data-nav-tab="home" style="padding:7px 13px;font-size:0.84rem;font-weight:800;">
+          ← ${isBn ? "ড্যাশবোর্ড" : "Dashboard"}
+        </button>
+        <span class="nx-gm-rate-chip">${isBn ? `প্রতি জিমেইল: ৳${reward}` : `Rate: ৳${reward}`}</span>
+      </div>
+
+      <div class="nx-gm-logout-notice" role="alert">
+        ${warnIcon}
+        <div>
+          <strong>${isBn ? "জরুরি নির্দেশনা (লগআউট বাধ্যতামূলক)" : "Important Notice (Logout Required)"}</strong>
+          <span>${escapeHtml(logoutInstruction)}</span>
+        </div>
+      </div>
+
+      <div class="nx-gm-cred-card">
+        <div class="nx-gm-cred-label">${isBn ? "জিমেইল ঠিকানা" : "Gmail Address"}</div>
+        <div class="nx-gm-cred-value" id="nx-gm-email-val">${escapeHtml(email)}</div>
+        <button type="button" id="nx-gm-copy-email" class="nx-gm-copy-btn">
+          ${copyIcon}
+          <span>${isBn ? "কপি" : "Copy"}</span>
+        </button>
+      </div>
+
+      <div class="nx-gm-cred-card">
+        <div class="nx-gm-cred-label">${isBn ? "পাসওয়ার্ড" : "Password"}</div>
+        <div class="nx-gm-cred-value" id="nx-gm-pass-val">${escapeHtml(password)}</div>
+        <button type="button" id="nx-gm-copy-pass" class="nx-gm-copy-btn">
+          ${copyIcon}
+          <span>${isBn ? "কপি" : "Copy"}</span>
+        </button>
+      </div>
+
+      <div class="nx-gm-report-box">
+        <span class="nx-gm-info-ico" aria-hidden="true">i</span>
+        <div>
+          <h4>${isBn ? `রিপোর্ট টাইম: ${escapeHtml(reportTime)}` : `Report Time: ${escapeHtml(reportTime)}`}</h4>
+          <p>${isBn
+            ? "এই সময়ের মধ্যে আপনার একাউন্ট চেক করে ব্যালেন্স যোগ করা হবে।"
+            : "Your account will be reviewed and credited within this time window."}</p>
+        </div>
+      </div>
+
+      <div class="nx-gm-btn-row">
+        <button type="button" id="nx-gm-skip-btn" class="nx-gm-skip-btn">
+          <span>${isBn ? "বাদ দিন" : "Skip"}</span>
+          ${skipIcon}
+        </button>
+        <button type="button" id="nx-gm-submit-btn" class="nx-gm-submit-btn">
+          <span>${isBn ? "জমা দিন" : "Submit"}</span>
+          ${checkCircleIcon}
+        </button>
+      </div>
+
+      <button type="button" id="nx-gm-hist-btn" class="nx-gm-hist-btn">
+        ${clockIcon}
+        <span>${isBn ? "জিমেইল হিস্ট্রি দেখুন" : "View Gmail History"}</span>
+      </button>
+
+      <p class="nx-gm-caution">${isBn
+        ? "জিমেইল জমা দেওয়ার আগে ভালো করে মিলিয়ে নিন। রিজেক্ট হলে সেটি আর জমা দেওয়া যাবে না।"
+        : "Please double-check the Gmail details before submitting. Rejected accounts cannot be resubmitted."}</p>
+    </div>
+  `;
+}
+
 // ---------- REFER TAB (EXACT MATCH TO SCREENSHOT 2) ----------
 function renderSocialOfflineView() {
   const isBn = state.lang !== "en";
@@ -3438,7 +3686,7 @@ function renderReferView() {
     : `Join nice X money & earn! Invite Code: ${code} • ${link}`;
 
   return `
-    ${renderScrollingNoticeBar()}
+    ${renderScrollingNoticeBar("refer")}
 
     <div class="nx-ref-card" style="padding:20px 18px;">
       <div class="nx-spin-pill" style="margin-bottom:8px;">
@@ -4041,7 +4289,7 @@ function bindAppEvents(root) {
     btn.addEventListener("click", () => {
       const a = btn.dataset.nxAction;
       if (a === "reselling" || a === "investment") goTab("products");
-      else if (a === "gmail") { state.jobCategory = "SIGNUP"; goTab("jobs"); }
+      else if (a === "gmail") openSubView("gmail_sell");
       else if (a === "facebook" || a === "instagram") openSubView("social_offline");
       else if (a === "jobs") { state.jobCategory = "ALL"; goTab("jobs"); }
       else if (a === "post_job") openPostJobModal();
@@ -4057,6 +4305,50 @@ function bindAppEvents(root) {
   });
   root.querySelector("#nx-spin-now-btn")?.addEventListener("click", handleSpinClick);
   root.querySelector("#nx-buy-spin-btn")?.addEventListener("click", openBuySpinModal);
+  root.querySelector("#nx-gm-copy-email")?.addEventListener("click", () => {
+    const email = state.currentGmailPair?.email || "";
+    copyPlainText(email, state.lang !== "en" ? "জিমেইল কপি হয়েছে!" : "Gmail copied!");
+  });
+  root.querySelector("#nx-gm-copy-pass")?.addEventListener("click", () => {
+    const pass = state.currentGmailPair?.password || "";
+    copyPlainText(pass, state.lang !== "en" ? "পাসওয়ার্ড কপি হয়েছে!" : "Password copied!");
+  });
+  root.querySelector("#nx-gm-skip-btn")?.addEventListener("click", () => {
+    state.currentGmailPair = generateUnlimitedGmailPair();
+    renderApp();
+    showToast(state.lang !== "en" ? "নতুন জিমেইল তৈরি হয়েছে!" : "Generated a new Gmail!");
+  });
+  root.querySelector("#nx-gm-hist-btn")?.addEventListener("click", openGmailHistoryModal);
+  root.querySelector("#nx-gm-submit-btn")?.addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget;
+    if (!state.user || !state.profile) return;
+    if (!state.currentGmailPair) state.currentGmailPair = generateUnlimitedGmailPair();
+    const { email, password } = state.currentGmailPair;
+    const wp = { ...state.appConfig, ...state.webPublic };
+    const reward = Math.max(0, Math.min(10000, Math.floor(Number(wp.gmailReward ?? 15))));
+    btn.disabled = true;
+    try {
+      const subId = makeId("gmsub");
+      await setDoc(doc(db, "gmail_submissions", subId), {
+        userId: state.user.uid,
+        userName: String(state.profile.name || "User").trim().slice(0, 80) || "User",
+        email: email.slice(0, 120),
+        password: password.slice(0, 80),
+        rewardAmount: reward,
+        status: "PENDING",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      state.currentGmailPair = generateUnlimitedGmailPair();
+      showToast(state.lang !== "en"
+        ? "জিমেইল জমা হয়েছে! মোবাইল থেকে লগআউট করতে ভুলবেন না।"
+        : "Gmail submitted! Remember to log it out from your phone.");
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || (state.lang !== "en" ? "জমা দেওয়া যায়নি।" : "Could not submit."), true);
+      btn.disabled = false;
+    }
+  });
   root.querySelector("#nx-trust-toggle")?.addEventListener("click", () => {
     state.homeTrustOpen = !state.homeTrustOpen;
     renderApp();

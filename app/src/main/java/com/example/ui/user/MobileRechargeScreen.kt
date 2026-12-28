@@ -104,9 +104,9 @@ import com.example.ui.theme.TextSecondary
 import java.text.NumberFormat
 import java.util.Locale
 
-private val RechargeMagentaTop = Color(0xFF16A34A)
-private val RechargeMagentaBottom = Color(0xFF166534)
-private val RechargeAccentPink = Color(0xFF15803D)
+private val RechargeMagentaTop = Color(0xFFEC0F65)
+private val RechargeMagentaBottom = Color(0xFFC8004E)
+private val RechargeAccentPink = Color(0xFFEC0F65)
 private val RechargeCanvasBg = Color(0xFFF8F9FB)
 
 data class TelecomOperator(
@@ -376,7 +376,7 @@ fun MobileRechargeScreen(
                 Surface(
                     shape = RoundedCornerShape(22.dp),
                     color = Color.White,
-                    border = BorderStroke(1.dp, Color(0xFFDCFCE7)),
+                    border = BorderStroke(1.dp, Color(0xFFFDE4EE)),
                     shadowElevation = 6.dp,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -424,7 +424,7 @@ fun MobileRechargeScreen(
                             }
                             Surface(
                                 shape = RoundedCornerShape(50),
-                                color = Color(0xFFECFDF5),
+                                color = Color(0xFFFFF0F5),
                                 border = BorderStroke(1.dp, RechargeAccentPink.copy(alpha = 0.35f))
                             ) {
                                 Text(
@@ -869,12 +869,12 @@ private fun OperatorVectorArtwork(code: String) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Canvas(modifier = Modifier.size(28.dp)) {
                     drawCircle(
-                        color = Color(0xFF16A34A),
+                        color = Color(0xFFEC0F65),
                         radius = size.minDimension * 0.42f,
                         style = Stroke(width = 5f)
                     )
                     drawLine(
-                        color = Color(0xFF16A34A),
+                        color = Color(0xFFEC0F65),
                         start = Offset(size.width * 0.2f, size.height * 0.5f),
                         end = Offset(size.width * 0.8f, size.height * 0.5f),
                         strokeWidth = 5f,
@@ -884,7 +884,7 @@ private fun OperatorVectorArtwork(code: String) {
                 Text(
                     text = "টেলিটক",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF16A34A),
+                    color = Color(0xFFEC0F65),
                     fontWeight = FontWeight.ExtraBold
                 )
             }

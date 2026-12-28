@@ -28,11 +28,13 @@ export function renderAdminView(state, helpers) {
   const pendingDeposits = (state.adminDeposits || []).filter((d) => d.status === "PENDING");
   const pendingWithdraws = (state.adminWithdrawals || []).filter((w) => w.status === "PENDING");
   const pendingJobs = (state.adminJobs || []).filter((j) => j.status === "PENDING");
+  const pendingGmail = (state.adminGmailSubmissions || []).filter((g) => g.status === "PENDING");
   const activeAds = (state.sponsoredAds || []).filter((a) => a.active !== false);
 
   const tabs = [
     { id: "updates", label: "🌐 ওয়েবসাইট আপডেট" },
     { id: "overview", label: "📊 ওভারভিউ" },
+    { id: "gmail", label: `📧 জিমেইল (${pendingGmail.length})` },
     { id: "finance", label: `💰 লেনদেন (${pendingDeposits.length + pendingWithdraws.length})` },
     { id: "jobs", label: `💼 জবস (${pendingJobs.length})` },
     { id: "content", label: "📢 নোটিশ ও অ্যাড" },
@@ -55,12 +57,36 @@ export function renderAdminView(state, helpers) {
         <label class="form-label">বর্ণনা (Hero Subtitle)</label>
         <textarea id="adm-hero-subtitle" class="plain-textarea">${escapeHtml(wp.webHeroSubtitle || ac.webHeroSubtitle || "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ, রেফার এবং আরও অনেক সুযোগ — সবকিছু এক জায়গায়।")}</textarea>
 
-        <label class="form-label">উপরের স্ক্রলিং নোটিফিকেশন / নোটিশ বার (ওয়েবসাইটের উপরে যা দেখাতে চান লিখুন)</label>
+        <label class="form-label">১) হোম পেজের স্ক্রলিং নোটিশ বার</label>
         <textarea id="adm-ticker" class="plain-textarea" maxlength="400" placeholder="যেমন: স্বাগতম! আজ নতুন মাইক্রো জব ও অ্যাড যোগ হয়েছে — এখনই কাজ শুরু করুন!">${escapeHtml(wp.webTickerMessage ?? ac.webTickerMessage ?? "")}</textarea>
-        <div class="field-hint" style="margin-top:2px;">এখানে যা লিখবেন সেটি ওয়েবসাইটের একেবারে উপরের চলমান নোটিফিকেশন বারে সাথে সাথে দেখাবে (সর্বোচ্চ ৪০০ অক্ষর)।</div>
+        <div class="field-hint" style="margin-top:2px;">হোম পেজের একেবারে উপরের চলমান নোটিশ বারে দেখাবে (সর্বোচ্চ ৪০০ অক্ষর)।</div>
+
+        <label class="form-label">২) রেফার পেজের স্ক্রলিং নোটিশ বার</label>
+        <textarea id="adm-refer-notice" class="plain-textarea" maxlength="400" placeholder="যেমন: বন্ধুদের রেফার করুন এবং প্রতিটি ডিপোজিটে ৫% কমিশন বোনাস নিন!">${escapeHtml(wp.referNoticeMessage ?? ac.referNoticeMessage ?? "")}</textarea>
+        <div class="field-hint" style="margin-top:2px;">রেফার ও আয় পেজের উপরের চলমান নোটিশ বারে দেখাবে।</div>
+
+        <label class="form-label">৩) জিমেইল সেল পেজের স্ক্রলিং নোটিশ বার</label>
+        <textarea id="adm-gmail-notice" class="plain-textarea" maxlength="400" placeholder="যেমন: জিমেইল জমা দেওয়ার পর অবশ্যই মোবাইল থেকে লগআউট করে দিন!">${escapeHtml(wp.gmailNoticeMessage ?? ac.gmailNoticeMessage ?? "")}</textarea>
+        <div class="field-hint" style="margin-top:2px;">জিমেইল সেল পেজের উপরের চলমান নোটিশ বারে দেখাবে।</div>
 
         <label class="form-label">ওয়েবসাইট ভার্সন ট্যাগ</label>
         <input type="text" id="adm-version" class="plain-input" value="${escapeHtml(wp.webVersion || ac.webVersion || "v1.0.0")}" />
+      </div>
+
+      <div class="section-card">
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">📧 জিমেইল সেল সেটিংস</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="form-label">প্রতি জিমেইল রেট (৳)</label>
+            <input type="number" id="adm-gmail-reward" class="plain-input" min="0" max="10000" value="${Number(wp.gmailReward ?? ac.gmailReward ?? 15)}" />
+          </div>
+          <div>
+            <label class="form-label">রিপোর্ট টাইম</label>
+            <input type="text" id="adm-gmail-report-time" class="plain-input" maxlength="80" value="${escapeHtml(wp.gmailReportTime || ac.gmailReportTime || "20-24 ঘন্টা")}" />
+          </div>
+        </div>
+        <label class="form-label">জিমেইল লগআউট নির্দেশনা (নোটিশ বক্স)</label>
+        <textarea id="adm-gmail-instruction" class="plain-textarea" maxlength="500">${escapeHtml(wp.gmailInstruction || ac.gmailInstruction || "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।")}</textarea>
       </div>
 
       <div class="section-card">
@@ -73,6 +99,10 @@ export function renderAdminView(state, helpers) {
         <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(String(wp.popupButtonText || ac.popupButtonText || "আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন").replace(/[\u{2708}\u{FE0F}]/gu, "").trim())}" />
         <label class="form-label">টেলিগ্রাম লিংক</label>
         <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/shopxmoneyn")}" />
+        <label class="form-label">হোয়াটসঅ্যাপ লিংক (ঐচ্ছিক)</label>
+        <input type="url" id="adm-wa-url" class="plain-input" placeholder="https://wa.me/8801..." value="${escapeHtml(wp.whatsappUrl || ac.whatsappUrl || "")}" />
+        <label class="form-label">ইউটিউব লিংক</label>
+        <input type="url" id="adm-yt-url" class="plain-input" value="${escapeHtml(wp.youtubeUrl || ac.youtubeUrl || "https://www.youtube.com/")}" />
         <label class="form-label">imo হেল্প লাইন নম্বর</label>
         <input type="tel" id="adm-helpline" class="plain-input" value="${escapeHtml(wp.helplineNumber || ac.helplineNumber || "01954421577")}" />
       </div>
@@ -101,6 +131,14 @@ export function renderAdminView(state, helpers) {
         <label class="toggle-row">
           <span>প্যাকেজ সমূহ (Packages) চালু রাখুন</span>
           <input type="checkbox" id="adm-en-pkgs" ${(wp.enablePackages ?? ac.enablePackages ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>জিমেইল সেল (Gmail Sell) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-gmail" ${(wp.enableGmailSell ?? ac.enableGmailSell ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>স্পিন হুইল (Spin & Win) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-spin" ${(wp.enableSpin ?? ac.enableSpin ?? true) ? "checked" : ""} />
         </label>
       </div>
 
@@ -145,14 +183,41 @@ export function renderAdminView(state, helpers) {
         <div class="admin-kpi warn"><span>পেন্ডিং ডিপোজিট</span><strong>${pendingDeposits.length}</strong></div>
         <div class="admin-kpi rose"><span>পেন্ডিং উত্তোলন/রিচার্জ</span><strong>${pendingWithdraws.length}</strong></div>
         <div class="admin-kpi warn"><span>পেন্ডিং মাই জবস</span><strong>${pendingJobs.length}</strong></div>
+        <div class="admin-kpi warn"><span>পেন্ডিং জিমেইল</span><strong>${pendingGmail.length}</strong></div>
         <div class="admin-kpi green"><span>অ্যাক্টিভ অ্যাড</span><strong>${activeAds.length}</strong></div>
         <div class="admin-kpi"><span>মোট নোটিশ</span><strong>${(state.notices || []).length}</strong></div>
       </div>
       <div class="section-card">
         <p style="font-size:0.9rem;color:#334155;line-height:1.55;">
-          <strong>টিপস:</strong> "ওয়েবসাইট আপডেট" ট্যাব থেকে যেকোনো লেখা, ব্যানার, ভার্সন, টেলিগ্রাম পপআপ, মেইনটেন্যান্স মোড বা পেমেন্ট নম্বর সেভ করলে সেটি একই সাথে <strong>ওয়েবসাইট এবং অ্যান্ড্রয়েড অ্যাপ</strong> দুটোতেই রিয়েল-টাইমে আপডেট হয়ে যাবে।
+          <strong>টিপস:</strong> "ওয়েবসাইট আপডেট" ট্যাব থেকে যেকোনো লেখা, ৩টি চলমান নোটিশ, জিমেইল রেট, ভার্সন, টেলিগ্রাম পপআপ, মেইনটেন্যান্স মোড বা পেমেন্ট নম্বর সেভ করলে সেটি একই সাথে <strong>ওয়েবসাইট এবং অ্যান্ড্রয়েড অ্যাপ</strong> দুটোতেই রিয়েল-টাইমে আপডেট হয়ে যাবে।
         </p>
       </div>
+    `;
+  } else if (tab === "gmail") {
+    const gmList = state.adminGmailSubmissions || [];
+    body = `
+      <div class="section-row-head"><h2>জিমেইল সাবমিশন (${gmList.length} • পেন্ডিং ${pendingGmail.length})</h2></div>
+      ${gmList.length ? gmList.slice(0, 80).map((g) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <strong style="word-break:break-all;font-size:0.92rem;">${escapeHtml(g.email)}</strong>
+              <div class="spots-text" style="margin-top:2px;word-break:break-all;">পাসওয়ার্ড: <strong>${escapeHtml(g.password)}</strong></div>
+              <div class="spots-text" style="margin-top:2px;">ইউজার: ${escapeHtml(g.userName)} • রেট: <strong>৳${Number(g.rewardAmount || 0)}</strong></div>
+            </div>
+            ${statusPillHtml(g.status || "PENDING")}
+          </div>
+          <div class="btn-row" style="flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn-outline btn-sm" data-adm-gm-copy="${escapeHtml(g.email)}">ইমেইল কপি</button>
+            <button type="button" class="btn-outline btn-sm" data-adm-gm-copy="${escapeHtml(g.password)}">পাস কপি</button>
+            ${g.status === "PENDING" ? `
+              <button type="button" class="btn-success btn-sm" data-adm-gm="${escapeHtml(g.id)}" data-adm-gm-act="APPROVED">✅ অনুমোদন (+৳${Number(g.rewardAmount || 0)})</button>
+              <button type="button" class="btn-danger btn-sm" data-adm-gm="${escapeHtml(g.id)}" data-adm-gm-act="REJECTED">❌ বাতিল</button>
+            ` : ""}
+            <button type="button" class="btn-danger btn-sm" data-adm-gm-del="${escapeHtml(g.id)}">মুছুন</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">কোনো জিমেইল সাবমিশন নেই।</div>`}
     `;
   } else if (tab === "finance") {
     body = `
@@ -336,7 +401,8 @@ export function bindAdminEvents(root, ctx) {
     const minDep = Math.max(10, parseInt(root.querySelector("#adm-min-dep").value || "100", 10));
     const maxDep = Math.max(minDep, parseInt(root.querySelector("#adm-max-dep").value || "100000", 10));
     const minWd = Math.max(10, parseInt(root.querySelector("#adm-min-wd").value || "50", 10));
-    const refPct = Math.min(50, Math.max(0, parseInt(root.querySelector("#adm-ref-pct").value || "10", 10)));
+    const refPct = Math.min(50, Math.max(0, parseInt(root.querySelector("#adm-ref-pct").value || "5", 10)));
+    const gmailReward = Math.min(10000, Math.max(0, parseInt(root.querySelector("#adm-gmail-reward")?.value || "15", 10)));
     const apkRaw = root.querySelector("#adm-apk-url").value.trim();
     const apkUrl = safeUrl(apkRaw) || "https://nicexmoney.netlify.app/";
     const bkash = root.querySelector("#adm-bkash").value.trim();
@@ -345,16 +411,28 @@ export function bindAdminEvents(root, ctx) {
       return showToast("সঠিক bKash ও Nagad নম্বর দিন।", true);
     }
 
+    const waRaw = root.querySelector("#adm-wa-url")?.value.trim() || "";
+    const ytRaw = root.querySelector("#adm-yt-url")?.value.trim() || "";
+    const waSafe = waRaw ? safeUrl(waRaw) : "";
+    const ytSafe = ytRaw ? safeUrl(ytRaw) : "https://www.youtube.com/";
+
     const webFields = {
       webHeroBadge: root.querySelector("#adm-hero-badge").value.trim().slice(0, 160),
       webHeroTitle: root.querySelector("#adm-hero-title").value.trim().slice(0, 160),
       webHeroSubtitle: root.querySelector("#adm-hero-subtitle").value.trim().slice(0, 400),
       webTickerMessage: root.querySelector("#adm-ticker").value.trim().slice(0, 400),
+      referNoticeMessage: (root.querySelector("#adm-refer-notice")?.value || "").trim().slice(0, 400),
+      gmailNoticeMessage: (root.querySelector("#adm-gmail-notice")?.value || "").trim().slice(0, 400),
+      gmailInstruction: (root.querySelector("#adm-gmail-instruction")?.value || "").trim().slice(0, 500),
+      gmailReportTime: (root.querySelector("#adm-gmail-report-time")?.value || "20-24 ঘন্টা").trim().slice(0, 80),
+      gmailReward,
       webVersion: root.querySelector("#adm-version").value.trim().slice(0, 40) || "v1.0.0",
       popupTitle: root.querySelector("#adm-popup-title").value.trim().slice(0, 120),
       popupMessage: root.querySelector("#adm-popup-msg").value.trim().slice(0, 500),
       popupButtonText: root.querySelector("#adm-popup-btn").value.trim().slice(0, 100),
       telegramUrl: safeUrl(root.querySelector("#adm-tg-url").value.trim()) || "https://t.me/shopxmoneyn",
+      whatsappUrl: waSafe,
+      youtubeUrl: ytSafe || "https://www.youtube.com/",
       helplineNumber: root.querySelector("#adm-helpline").value.trim().slice(0, 30) || "01954421577",
       appDownloadUrl: apkUrl,
       maintenanceMode: root.querySelector("#adm-maint-mode").checked,
@@ -363,6 +441,8 @@ export function bindAdminEvents(root, ctx) {
       enableWatchAds: root.querySelector("#adm-en-ads").checked,
       enableCaptcha: root.querySelector("#adm-en-captcha").checked,
       enablePackages: root.querySelector("#adm-en-pkgs").checked,
+      enableGmailSell: root.querySelector("#adm-en-gmail")?.checked ?? true,
+      enableSpin: root.querySelector("#adm-en-spin")?.checked ?? true,
       updatedAt: serverTimestamp()
     };
 
@@ -388,6 +468,76 @@ export function bindAdminEvents(root, ctx) {
     } finally {
       btn.disabled = false;
     }
+  });
+
+  // Copy Gmail email/password
+  root.querySelectorAll("[data-adm-gm-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.dataset.admGmCopy || "";
+      navigator.clipboard?.writeText(val).then(() => showToast("কপি হয়েছে!")).catch(() => showToast("কপি করা যায়নি", true));
+    });
+  });
+
+  // Approve / Reject Gmail submission
+  root.querySelectorAll("[data-adm-gm]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const subId = btn.dataset.admGm;
+      const act = btn.dataset.admGmAct;
+      const sub = (state.adminGmailSubmissions || []).find((x) => x.id === subId);
+      if (!sub || sub.status !== "PENDING") return;
+      btn.disabled = true;
+      try {
+        const reward = Math.max(0, Math.floor(Number(sub.rewardAmount || 0)));
+        const batch = writeBatch(db);
+        batch.update(doc(db, "gmail_submissions", subId), {
+          status: act,
+          adminNote: act === "APPROVED" ? "অ্যাডমিন অনুমোদন করেছে" : "ভুল তথ্য বা লগআউট না করায় বাতিল",
+          updatedAt: serverTimestamp()
+        });
+        if (act === "APPROVED" && reward > 0) {
+          const usnap = await getDoc(doc(db, "users", sub.userId));
+          if (usnap.exists()) {
+            const u = usnap.data();
+            batch.update(doc(db, "users", sub.userId), {
+              balance: Number(u.balance || 0) + reward,
+              totalIncome: Number(u.totalIncome || 0) + reward,
+              updatedAt: serverTimestamp()
+            });
+          }
+          batch.set(doc(db, "transactions", `gmsub_${subId}`), {
+            userId: sub.userId,
+            type: "EARNING",
+            amount: reward,
+            amountPoisha: 0,
+            title: "জিমেইল সেল আয়",
+            description: String(sub.email || "").slice(0, 120),
+            method: "GMAIL_SELL",
+            referenceId: subId,
+            status: "COMPLETED",
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        }
+        await batch.commit();
+        showToast(act === "APPROVED" ? `জিমেইল অনুমোদিত ও +৳${reward} যোগ হয়েছে!` : "জিমেইল বাতিল করা হয়েছে।");
+      } catch (err) {
+        showToast(err?.message || "ব্যর্থ হয়েছে।", true);
+        btn.disabled = false;
+      }
+    });
+  });
+
+  // Delete Gmail submission
+  root.querySelectorAll("[data-adm-gm-del]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const subId = btn.dataset.admGmDel;
+      try {
+        await deleteDoc(doc(db, "gmail_submissions", subId));
+        showToast("জিমেইল রেকর্ড মুছে ফেলা হয়েছে।");
+      } catch (err) {
+        showToast(err?.message || "মুছে ফেলা যায়নি।", true);
+      }
+    });
   });
 
   // Approve / Reject Deposit

@@ -95,13 +95,13 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 private val AdsPageBg = Color(0xFFF8F9FB)
-private val AdsHeroStart = Color(0xFF16A34A)
-private val AdsHeroEnd = Color(0xFF166534)
-private val AdsSoftPink = Color(0xFFDCFCE7)
-private val AdsSoftMint = Color(0xFFDCFCE7)
-private val AdsMintGreen = Color(0xFF15803D)
-private val AdsAmber = Color(0xFF16A34A)
-private val AdsCardBorder = Color(0xFFBBF7D0)
+private val AdsHeroStart = Color(0xFFEC0F65)
+private val AdsHeroEnd = Color(0xFFC8004E)
+private val AdsSoftPink = Color(0xFFFDE4EE)
+private val AdsSoftMint = Color(0xFFFDE4EE)
+private val AdsMintGreen = Color(0xFFEC0F65)
+private val AdsAmber = Color(0xFFEC0F65)
+private val AdsCardBorder = Color(0xFFF8BBD0)
 
 @Composable
 fun WatchAdsScreen(
@@ -895,7 +895,7 @@ private fun WatchAdDetailScreen(
                     earlyReturnError?.let { errMsg ->
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFECFDF5),
+                            color = Color(0xFFFFF0F5),
                             border = BorderStroke(1.dp, CrimsonError.copy(alpha = 0.45f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -913,7 +913,7 @@ private fun WatchAdDetailScreen(
                     if (isWaitingExternalTab) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFECFDF5),
+                            color = Color(0xFFFFF0F5),
                             border = BorderStroke(1.dp, AdsHeroStart.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -942,7 +942,7 @@ private fun WatchAdDetailScreen(
                     } else if (isInAppFallbackRunning) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFECFDF5),
+                            color = Color(0xFFFFF0F5),
                             border = BorderStroke(1.dp, AdsHeroStart.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {

@@ -404,7 +404,7 @@ fun UserAppShell(
                 topBar = {
                     TopAppBar(
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color(0xFF16A34A),
+                            containerColor = Color(0xFFEC0F65),
                             titleContentColor = Color.White
                         ),
                         title = {
@@ -430,7 +430,7 @@ fun UserAppShell(
                                 Surface(
                                     onClick = { showInboxDialog = true },
                                     shape = RoundedCornerShape(50),
-                                    color = if (unreadMsgCount > 0) Color(0xFF15803D) else Color.White.copy(alpha = 0.96f),
+                                    color = if (unreadMsgCount > 0) Color(0xFFEC0F65) else Color.White.copy(alpha = 0.96f),
                                     border = BorderStroke(1.dp, Color.White),
                                     modifier = Modifier.padding(end = 6.dp).testTag("topbar_inbox_button")
                                 ) {
@@ -576,7 +576,7 @@ fun UserAppShell(
                     Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                         if (isReadOnlyInspect) {
                             Surface(
-                                color = Color(0xFF166534),
+                                color = Color(0xFFC8004E),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("admin_inspect_banner")
@@ -859,8 +859,8 @@ fun UserAppShell(
                         userMessages.take(8).forEach { msg ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (!msg.read) Color(0xFFDCFCE7) else Color.White,
-                                border = BorderStroke(1.dp, if (!msg.read) Color(0xFF16A34A) else Color(0xFFBBF7D0)),
+                                color = if (!msg.read) Color(0xFFFDE4EE) else Color.White,
+                                border = BorderStroke(1.dp, if (!msg.read) Color(0xFFEC0F65) else Color(0xFFF8BBD0)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {

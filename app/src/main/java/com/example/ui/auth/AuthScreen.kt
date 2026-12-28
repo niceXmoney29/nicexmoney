@@ -179,7 +179,7 @@ fun AuthScreen(
                         Text(
                             text = strings.tagline,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFDCFCE7)
+                            color = Color(0xFFFDE4EE)
                         )
                     }
                 }

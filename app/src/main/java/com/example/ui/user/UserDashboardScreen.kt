@@ -124,19 +124,19 @@ import com.example.ui.theme.VioletGlow
 import kotlinx.coroutines.delay
 
 private val DashHeroBorderBrush = Brush.horizontalGradient(
-    listOf(Color(0xFF16A34A), Color(0xFF15803D), Color(0xFF166534))
+    listOf(Color(0xFFEC0F65), Color(0xFFEC0F65), Color(0xFFC8004E))
 )
 private val DashWatchAdsBrush = Brush.linearGradient(
-    listOf(Color(0xFF16A34A), Color(0xFF166534))
+    listOf(Color(0xFFEC0F65), Color(0xFFC8004E))
 )
 private val DashCaptchaBrush = Brush.linearGradient(
-    listOf(Color(0xFF15803D), Color(0xFF16A34A))
+    listOf(Color(0xFFEC0F65), Color(0xFFEC0F65))
 )
 private val DashRechargeBrush = Brush.linearGradient(
-    listOf(Color(0xFF16A34A), Color(0xFF166534))
+    listOf(Color(0xFFEC0F65), Color(0xFFC8004E))
 )
 private val DashReferralBrush = Brush.linearGradient(
-    listOf(Color(0xFF15803D), Color(0xFF166534))
+    listOf(Color(0xFFEC0F65), Color(0xFFC8004E))
 )
 
 @Composable
@@ -294,7 +294,7 @@ fun UserDashboardScreen(
                             label = strings.totalIncome,
                             value = formatWalletBdt(profile.totalIncome, profile.totalIncomePoisha),
                             bgColor = PastelPinkCard,
-                            valueColor = Color(0xFF166534),
+                            valueColor = Color(0xFFC8004E),
                             modifier = Modifier.weight(1f)
                         )
                         PastelMiniTile(
@@ -501,7 +501,7 @@ fun UserDashboardScreen(
                 val remainingInQueue = (activeQueue.size - watchedInQueue).coerceAtLeast(0)
                 val nextAdReward = activeQueue.firstOrNull { it.id !in watchedAdIds }?.rewardCoins
                     ?: DefaultCatalog.AD_WATCH_REWARD_COINS
-                val myJobsCrimson = Color(0xFF15803D)
+                val myJobsCrimson = Color(0xFFEC0F65)
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -549,7 +549,7 @@ fun UserDashboardScreen(
                         subtitle = "${profile.typingCoins} ${strings.coinsUnit} • $solvedToday",
                         icon = Icons.Default.Keyboard,
                         iconBrush = DashCaptchaBrush,
-                        accentColor = Color(0xFF15803D),
+                        accentColor = Color(0xFFEC0F65),
                         onClick = onGoCaptcha,
                         modifier = Modifier
                             .weight(1f)
@@ -561,7 +561,7 @@ fun UserDashboardScreen(
                         subtitle = "৳${DefaultCatalog.MOBILE_RECHARGE_MIN}–৳${DefaultCatalog.MOBILE_RECHARGE_MAX}",
                         icon = Icons.Default.PhoneAndroid,
                         iconBrush = DashRechargeBrush,
-                        accentColor = Color(0xFF16A34A),
+                        accentColor = Color(0xFFEC0F65),
                         onClick = onGoMobileRecharge,
                         modifier = Modifier
                             .weight(1f)
@@ -695,7 +695,7 @@ fun UserDashboardScreen(
                                 label = strings.menuWithdrawHistory,
                                 icon = Icons.Default.ArrowUpward,
                                 accentColor = MenuOrange,
-                                bgColor = Color(0xFFDCFCE7),
+                                bgColor = Color(0xFFFDE4EE),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.WITHDRAW) },
                                 modifier = Modifier.weight(1f).testTag("dash_hist_withdraw_btn")
                             )
@@ -703,7 +703,7 @@ fun UserDashboardScreen(
                                 label = strings.menuDepositHistory,
                                 icon = Icons.Default.ArrowDownward,
                                 accentColor = MenuGreen,
-                                bgColor = Color(0xFFDCFCE7),
+                                bgColor = Color(0xFFFDE4EE),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.DEPOSIT) },
                                 modifier = Modifier.weight(1f).testTag("dash_hist_deposit_btn")
                             )
@@ -715,8 +715,8 @@ fun UserDashboardScreen(
                             HistoryOptionTile(
                                 label = strings.menuMobileRechargeHistory,
                                 icon = Icons.Default.PhoneAndroid,
-                                accentColor = Color(0xFF16A34A),
-                                bgColor = Color(0xFFDCFCE7),
+                                accentColor = Color(0xFFEC0F65),
+                                bgColor = Color(0xFFFDE4EE),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.MOBILE_RECHARGE) },
                                 modifier = Modifier.weight(1f).testTag("dash_hist_recharge_btn")
                             )
@@ -724,7 +724,7 @@ fun UserDashboardScreen(
                                 label = strings.menuWorkHistory,
                                 icon = Icons.Default.WorkHistory,
                                 accentColor = MenuBlue,
-                                bgColor = Color(0xFFDCFCE7),
+                                bgColor = Color(0xFFFDE4EE),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.WORK) },
                                 modifier = Modifier.weight(1f).testTag("dash_hist_work_btn")
                             )
@@ -733,7 +733,7 @@ fun UserDashboardScreen(
                             label = strings.menuWithdrawTimelineHistory,
                             icon = Icons.Default.Schedule,
                             accentColor = RoyalPurple,
-                            bgColor = Color(0xFFDCFCE7),
+                            bgColor = Color(0xFFFDE4EE),
                             onClick = { onOpenHistoryCategory(HistoryCategory.WITHDRAW_TIMELINE) },
                             modifier = Modifier.fillMaxWidth().testTag("dash_hist_withdraw_timeline_btn")
                         )
@@ -800,7 +800,7 @@ fun UserDashboardScreen(
                             if (unreadCount > 0) {
                                 Surface(
                                     shape = RoundedCornerShape(50),
-                                    color = Color(0xFF16A34A)
+                                    color = Color(0xFFEC0F65)
                                 ) {
                                     Text(
                                         text = "$unreadCount ${strings.unreadBadgeLabel}",
@@ -817,10 +817,10 @@ fun UserDashboardScreen(
                             userMessages.take(4).forEach { msg ->
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
-                                    color = if (!msg.read) Color(0xFFDCFCE7) else Color.White,
+                                    color = if (!msg.read) Color(0xFFFDE4EE) else Color.White,
                                     border = BorderStroke(
                                         width = if (!msg.read) 1.4.dp else 1.dp,
-                                        color = if (!msg.read) Color(0xFF16A34A).copy(alpha = 0.65f) else Color(0xFFBBF7D0)
+                                        color = if (!msg.read) Color(0xFFEC0F65).copy(alpha = 0.65f) else Color(0xFFF8BBD0)
                                     ),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -1134,8 +1134,8 @@ private fun QuickActionButton(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
-        color = Color(0xFFDCFCE7),
-        border = BorderStroke(1.dp, Color(0xFFBBF7D0)),
+        color = Color(0xFFFDE4EE),
+        border = BorderStroke(1.dp, Color(0xFFF8BBD0)),
         modifier = modifier
     ) {
         Column(

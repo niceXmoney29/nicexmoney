@@ -173,7 +173,7 @@ private val DhakaTimeOnlyFormat = object : ThreadLocal<SimpleDateFormat>() {
         SimpleDateFormat("hh:mm a", Locale.US).apply { timeZone = DhakaTimeZone }
 }
 private val NavActiveBrush = Brush.linearGradient(
-    listOf(Color(0xFF16A34A), Color(0xFF15803D))
+    listOf(Color(0xFFEC0F65), Color(0xFFEC0F65))
 )
 
 data class WithdrawTimelineDetails(
@@ -333,7 +333,7 @@ fun TopCheckmarkBannerOverlay(
             .testTag("top_checkmark_banner")
     ) {
         banner?.let { activeBanner ->
-            val bgColor = if (activeBanner.isSuccess) Color(0xFF15803D) else CrimsonError
+            val bgColor = if (activeBanner.isSuccess) Color(0xFFEC0F65) else CrimsonError
             Surface(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(50),
@@ -1135,7 +1135,7 @@ fun ActionSuccessDialog(
                         .clip(RoundedCornerShape(22.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFF16A34A), Color(0xFF15803D))
+                                listOf(Color(0xFFEC0F65), Color(0xFFEC0F65))
                             )
                         )
                         .border(2.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(22.dp))
@@ -1257,7 +1257,7 @@ fun OfficialTelegramWelcomeDialog(
                         drawPath(
                             path = path,
                             brush = Brush.linearGradient(
-                                colors = listOf(Color(0xFF16A34A), Color(0xFF166534))
+                                colors = listOf(Color(0xFFEC0F65), Color(0xFFC8004E))
                             )
                         )
                     }
@@ -1333,7 +1333,7 @@ fun OfficialTelegramWelcomeDialog(
                             onDismiss()
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF15803D),
+                            containerColor = Color(0xFFEC0F65),
                             contentColor = Color.White
                         ),
                         shape = RoundedCornerShape(14.dp),
@@ -1352,7 +1352,7 @@ fun OfficialTelegramWelcomeDialog(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
                                 contentDescription = null,
-                                tint = Color(0xFF15803D),
+                                tint = Color(0xFFEC0F65),
                                 modifier = Modifier.size(14.dp)
                             )
                         }
@@ -1377,7 +1377,7 @@ fun OfficialTelegramWelcomeDialog(
                                 onDismiss()
                             },
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFDCFCE7),
+                            color = Color(0xFFFDE4EE),
                             modifier = Modifier
                                 .size(48.dp)
                                 .testTag("telegram_popup_link_chip")
@@ -1386,7 +1386,7 @@ fun OfficialTelegramWelcomeDialog(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.Send,
                                     contentDescription = strings.telegramJoinBtn,
-                                    tint = Color(0xFF16A34A),
+                                    tint = Color(0xFFEC0F65),
                                     modifier = Modifier.size(21.dp)
                                 )
                             }
@@ -1397,7 +1397,7 @@ fun OfficialTelegramWelcomeDialog(
                                 openImoContact(context, DefaultCatalog.OFFICIAL_HELPLINE_NUMBER, strings.imoReadyToast)
                             },
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFDCFCE7),
+                            color = Color(0xFFFDE4EE),
                             modifier = Modifier
                                 .size(48.dp)
                                 .testTag("telegram_popup_support_btn")
@@ -1406,7 +1406,7 @@ fun OfficialTelegramWelcomeDialog(
                                 Icon(
                                     imageVector = Icons.Default.Forum,
                                     contentDescription = strings.helplinePhoneLabel,
-                                    tint = Color(0xFF15803D),
+                                    tint = Color(0xFFEC0F65),
                                     modifier = Modifier.size(21.dp)
                                 )
                             }
@@ -1415,7 +1415,7 @@ fun OfficialTelegramWelcomeDialog(
                         Surface(
                             onClick = { openExternalUrl(context, DefaultCatalog.PUBLIC_APP_URL) },
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFDCFCE7),
+                            color = Color(0xFFFDE4EE),
                             modifier = Modifier
                                 .size(48.dp)
                                 .testTag("telegram_popup_web_btn")
@@ -1424,7 +1424,7 @@ fun OfficialTelegramWelcomeDialog(
                                 Icon(
                                     imageVector = Icons.Default.PlayCircleFilled,
                                     contentDescription = strings.appName,
-                                    tint = Color(0xFF166534),
+                                    tint = Color(0xFFC8004E),
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -1507,7 +1507,7 @@ fun FloatingHelplineFab(
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF16A34A), Color(0xFF166534))
+                        listOf(Color(0xFFEC0F65), Color(0xFFC8004E))
                     )
                 )
                 .border(2.dp, Color.White, CircleShape)
@@ -1521,7 +1521,7 @@ fun FloatingHelplineFab(
         }
         Surface(
             shape = RoundedCornerShape(50),
-            color = Color(0xFF166534),
+            color = Color(0xFFC8004E),
             shadowElevation = 4.dp,
             modifier = Modifier.offset(y = (-7).dp)
         ) {
@@ -1582,7 +1582,7 @@ fun HelplineDialog(
                             Text(
                                 text = strings.helplineSubtitle,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFFDCFCE7)
+                                color = Color(0xFFFDE4EE)
                             )
                         }
                     }
@@ -1731,7 +1731,7 @@ fun HelplineDialog(
                             )
                         },
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFFDCFCE7),
+                        color = Color(0xFFFDE4EE),
                         border = BorderStroke(1.dp, RoyalPurple.copy(alpha = 0.3f)),
                         modifier = Modifier.fillMaxWidth().testTag("helpline_email_card")
                     ) {
@@ -1865,7 +1865,7 @@ fun FloatingCheckInFab(
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF16A34A), Color(0xFF15803D))
+                        listOf(Color(0xFFEC0F65), Color(0xFFEC0F65))
                     )
                 )
                 .border(2.dp, Color.White, CircleShape)
@@ -1879,7 +1879,7 @@ fun FloatingCheckInFab(
         }
         Surface(
             shape = RoundedCornerShape(50),
-            color = Color(0xFF166534),
+            color = Color(0xFFC8004E),
             shadowElevation = 4.dp,
             modifier = Modifier.offset(y = (-7).dp)
         ) {
@@ -1909,7 +1909,7 @@ fun <T> FloatingBottomNavBar(
     modifier: Modifier = Modifier
 ) {
     val barBrush = Brush.horizontalGradient(
-        listOf(Color(0xFF16A34A), Color(0xFF15803D), Color(0xFF16A34A))
+        listOf(Color(0xFFEC0F65), Color(0xFFEC0F65), Color(0xFFEC0F65))
     )
     val elevateCenter = items.size == 5
     Box(
@@ -2002,7 +2002,7 @@ fun <T> FloatingBottomNavBar(
                     )
                     .clip(RoundedCornerShape(18.dp))
                     .background(
-                        Brush.linearGradient(listOf(Color(0xFF16A34A), Color(0xFF166534)))
+                        Brush.linearGradient(listOf(Color(0xFFEC0F65), Color(0xFFC8004E)))
                     )
                     .border(3.5.dp, Color.White, RoundedCornerShape(18.dp))
                     .clickable { onSelect(centerItem.tab) }

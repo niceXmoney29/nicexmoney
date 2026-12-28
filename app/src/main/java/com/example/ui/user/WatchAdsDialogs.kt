@@ -77,7 +77,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import java.util.Locale
 
-private val AdsCrimson = Color(0xFF15803D)
+private val AdsCrimson = Color(0xFFEC0F65)
 
 internal fun formatCoinsAsBdt(coins: Long): String =
     String.format(Locale.US, "%.2f", coins.coerceAtLeast(0L) / 1000.0)
@@ -243,7 +243,7 @@ fun PostSponsoredAdDialog(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = if (hasEnoughBalance) Color(0xFFECFDF5) else Color(0xFFFEF2F2),
+                    color = if (hasEnoughBalance) Color(0xFFFFF0F5) else Color(0xFFFEF2F2),
                     border = BorderStroke(1.dp, if (hasEnoughBalance) AdsCrimson.copy(alpha = 0.25f) else CrimsonError.copy(alpha = 0.4f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -375,7 +375,7 @@ fun MyPostedAdsDialog(
             ) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFFECFDF5),
+                    color = Color(0xFFFFF0F5),
                     border = BorderStroke(1.dp, AdsCrimson.copy(alpha = 0.2f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -430,7 +430,7 @@ fun MyPostedAdsDialog(
                                         Icon(
                                             imageVector = Icons.Default.Delete,
                                             contentDescription = "Delete Ad",
-                                            tint = Color(0xFF166534)
+                                            tint = Color(0xFFC8004E)
                                         )
                                     }
                                 }
@@ -458,7 +458,7 @@ fun MyPostedAdsDialog(
                                     Text(
                                         text = "${wStr.remainingLabel} ${ad.remainingViews}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF166534),
+                                        color = Color(0xFFC8004E),
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -492,7 +492,7 @@ fun MyPostedAdsDialog(
                     },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Delete", color = Color(0xFF166534), fontWeight = FontWeight.Bold)
+                    Text("Delete", color = Color(0xFFC8004E), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -592,7 +592,7 @@ fun AdWatchHistoryDialog(
                                             modifier = Modifier
                                                 .size(34.dp)
                                                 .clip(RoundedCornerShape(10.dp))
-                                                .background(Color(0xFFDCFCE7))
+                                                .background(Color(0xFFFDE4EE))
                                         ) {
                                             Icon(
                                                 Icons.Default.CheckCircle,
@@ -671,7 +671,7 @@ fun AdWatchHistoryDialog(
                                         Icon(
                                             imageVector = Icons.Default.Delete,
                                             contentDescription = "Delete Ad",
-                                            tint = Color(0xFF166534)
+                                            tint = Color(0xFFC8004E)
                                         )
                                     }
                                 }
@@ -705,7 +705,7 @@ fun AdWatchHistoryDialog(
                     },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Delete", color = Color(0xFF166534), fontWeight = FontWeight.Bold)
+                    Text("Delete", color = Color(0xFFC8004E), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {

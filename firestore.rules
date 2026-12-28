@@ -63,11 +63,18 @@ service cloud.firestore {
              (!('webHeroTitle' in data) || (data.webHeroTitle is string && data.webHeroTitle.size() <= 160)) &&
              (!('webHeroSubtitle' in data) || (data.webHeroSubtitle is string && data.webHeroSubtitle.size() <= 400)) &&
              (!('webTickerMessage' in data) || (data.webTickerMessage is string && data.webTickerMessage.size() <= 400)) &&
+             (!('referNoticeMessage' in data) || (data.referNoticeMessage is string && data.referNoticeMessage.size() <= 400)) &&
+             (!('gmailNoticeMessage' in data) || (data.gmailNoticeMessage is string && data.gmailNoticeMessage.size() <= 400)) &&
+             (!('gmailInstruction' in data) || (data.gmailInstruction is string && data.gmailInstruction.size() <= 500)) &&
+             (!('gmailReportTime' in data) || (data.gmailReportTime is string && data.gmailReportTime.size() <= 80)) &&
+             (!('gmailReward' in data) || (data.gmailReward is int && data.gmailReward >= 0 && data.gmailReward <= 10000)) &&
              (!('webVersion' in data) || (data.webVersion is string && data.webVersion.size() <= 40)) &&
              (!('popupTitle' in data) || (data.popupTitle is string && data.popupTitle.size() <= 120)) &&
              (!('popupMessage' in data) || (data.popupMessage is string && data.popupMessage.size() <= 500)) &&
              (!('popupButtonText' in data) || (data.popupButtonText is string && data.popupButtonText.size() <= 100)) &&
              (!('telegramUrl' in data) || (data.telegramUrl is string && data.telegramUrl.size() <= 300)) &&
+             (!('whatsappUrl' in data) || (data.whatsappUrl is string && data.whatsappUrl.size() <= 300)) &&
+             (!('youtubeUrl' in data) || (data.youtubeUrl is string && data.youtubeUrl.size() <= 300)) &&
              (!('helplineNumber' in data) || (data.helplineNumber is string && data.helplineNumber.size() <= 30)) &&
              (!('maintenanceMode' in data) || data.maintenanceMode is bool) &&
              (!('maintenanceMessage' in data) || (data.maintenanceMessage is string && data.maintenanceMessage.size() <= 400)) &&
@@ -75,6 +82,8 @@ service cloud.firestore {
              (!('enableWatchAds' in data) || data.enableWatchAds is bool) &&
              (!('enableCaptcha' in data) || data.enableCaptcha is bool) &&
              (!('enablePackages' in data) || data.enablePackages is bool) &&
+             (!('enableGmailSell' in data) || data.enableGmailSell is bool) &&
+             (!('enableSpin' in data) || data.enableSpin is bool) &&
              isValidTimestamp(data.updatedAt);
     }
 
@@ -83,11 +92,18 @@ service cloud.firestore {
              (!('webHeroTitle' in data) || (data.webHeroTitle is string && data.webHeroTitle.size() <= 160)) &&
              (!('webHeroSubtitle' in data) || (data.webHeroSubtitle is string && data.webHeroSubtitle.size() <= 400)) &&
              (!('webTickerMessage' in data) || (data.webTickerMessage is string && data.webTickerMessage.size() <= 400)) &&
+             (!('referNoticeMessage' in data) || (data.referNoticeMessage is string && data.referNoticeMessage.size() <= 400)) &&
+             (!('gmailNoticeMessage' in data) || (data.gmailNoticeMessage is string && data.gmailNoticeMessage.size() <= 400)) &&
+             (!('gmailInstruction' in data) || (data.gmailInstruction is string && data.gmailInstruction.size() <= 500)) &&
+             (!('gmailReportTime' in data) || (data.gmailReportTime is string && data.gmailReportTime.size() <= 80)) &&
+             (!('gmailReward' in data) || (data.gmailReward is int && data.gmailReward >= 0 && data.gmailReward <= 10000)) &&
              (!('webVersion' in data) || (data.webVersion is string && data.webVersion.size() <= 40)) &&
              (!('popupTitle' in data) || (data.popupTitle is string && data.popupTitle.size() <= 120)) &&
              (!('popupMessage' in data) || (data.popupMessage is string && data.popupMessage.size() <= 500)) &&
              (!('popupButtonText' in data) || (data.popupButtonText is string && data.popupButtonText.size() <= 100)) &&
              (!('telegramUrl' in data) || (data.telegramUrl is string && data.telegramUrl.size() <= 300)) &&
+             (!('whatsappUrl' in data) || (data.whatsappUrl is string && data.whatsappUrl.size() <= 300)) &&
+             (!('youtubeUrl' in data) || (data.youtubeUrl is string && data.youtubeUrl.size() <= 300)) &&
              (!('helplineNumber' in data) || (data.helplineNumber is string && data.helplineNumber.size() <= 30)) &&
              (!('appDownloadUrl' in data) || (data.appDownloadUrl is string && data.appDownloadUrl.size() <= 500)) &&
              (!('maintenanceMode' in data) || data.maintenanceMode is bool) &&
@@ -96,6 +112,20 @@ service cloud.firestore {
              (!('enableWatchAds' in data) || data.enableWatchAds is bool) &&
              (!('enableCaptcha' in data) || data.enableCaptcha is bool) &&
              (!('enablePackages' in data) || data.enablePackages is bool) &&
+             (!('enableGmailSell' in data) || data.enableGmailSell is bool) &&
+             (!('enableSpin' in data) || data.enableSpin is bool) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGmailSubmission(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80 &&
+             data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+             data.password is string && data.password.size() >= 4 && data.password.size() <= 80 &&
+             data.rewardAmount is int && data.rewardAmount >= 0 && data.rewardAmount <= 10000 &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 200)) &&
+             isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
     }
 
@@ -1282,6 +1312,20 @@ service cloud.firestore {
 
       allow update: if false;
       allow delete: if isAdmin() && isValidId(playId);
+    }
+
+    match /gmail_submissions/{subId} {
+      allow get: if isValidId(subId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() && isValidId(subId) && isValidGmailSubmission(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING';
+
+      allow update: if isAdmin() && isValidId(subId) && isValidGmailSubmission(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isValidId(subId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid && existing().status == 'PENDING'));
     }
   }
 }
