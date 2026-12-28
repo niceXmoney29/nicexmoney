@@ -125,7 +125,7 @@ export function renderAdminView(state, helpers) {
           </div>
           <div>
             <label class="form-label">রেফার কমিশন (%)</label>
-            <input type="number" id="adm-ref-pct" class="plain-input" min="0" max="50" value="${Number(ac.referralCommissionPercent ?? 10)}" />
+            <input type="number" id="adm-ref-pct" class="plain-input" min="0" max="50" value="${Number(ac.referralCommissionPercent ?? 5)}" />
           </div>
           <div>
             <label class="form-label">ম্যাক্স ডিপোজিট</label>

@@ -162,7 +162,7 @@ const state = {
     minDeposit: 500,
     maxDeposit: 100000,
     minWithdraw: 200,
-    referralCommissionPercent: 10,
+    referralCommissionPercent: 5,
     appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/"
   },
   transactions: [],
@@ -232,8 +232,24 @@ const state = {
   webPublic: {},
   unsubscribers: [],
   telegramShown: false,
-  homeTrustOpen: false
+  homeTrustOpen: false,
+  spinPlays: [],
+  spinRotation: 0,
+  isSpinning: false
 };
+
+const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const SPIN_PRICE_BDT = 10;
+const SPIN_SLICES = [
+  { label: "12 TK", kind: "CASH", amount: 12, color: "#d8ec0a", textColor: "#111827" },
+  { label: "30 TK", kind: "CASH", amount: 30, color: "#10d808", textColor: "#0f172a" },
+  { label: "2 TK", kind: "CASH", amount: 2, color: "#720264", textColor: "#ffffff" },
+  { label: "20 TK", kind: "CASH", amount: 20, color: "#e600df", textColor: "#ffffff" },
+  { label: "5 TK", kind: "CASH", amount: 5, color: "#ff0000", textColor: "#ffffff" },
+  { label: "15 TK", kind: "CASH", amount: 15, color: "#0a0a0a", textColor: "#ffffff" },
+  { label: "FREE SPIN", kind: "FREE_SPIN", amount: 0, color: "#0717f0", textColor: "#ffffff" },
+  { label: "50 TK", kind: "CASH", amount: 50, color: "#ffffff", textColor: "#0f172a" }
+];
 
 const APK_BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 const APK_EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -293,12 +309,24 @@ function updateApkChromeLabels() {
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
   setText("top-lang-label", isBn ? "English" : "বাংলা");
   setText("drawer-user-sub", state.profile?.phone || state.profile?.email || (isBn ? "অনলাইন" : "Online"));
+  setText("drawer-user-name", state.profile?.name || "nice X money");
+  setText("drawer-verified-label", isBn ? "ভেরিফাইড" : "Verified");
+  setText("drawer-balance-label", isBn ? "মোট ব্যালেন্স" : "Total Balance");
+  if (state.profile) {
+    setText("drawer-balance-val", formatWalletBdt(state.profile.balance, state.profile.balancePoisha || 0, true));
+  }
   const navMap = isBn
     ? { home: "হোম", jobs: "মাইক্রো জব", bonus: "বোনাস", refer: "রেফার", profile: "প্রোফাইল" }
     : { home: "Home", jobs: "Micro Jobs", bonus: "Bonus", refer: "Refer", profile: "Profile" };
   document.querySelectorAll("[data-nav-label]").forEach((el) => {
     const k = el.dataset.navLabel;
     if (navMap[k]) el.textContent = navMap[k];
+  });
+  document.querySelectorAll(".nx-drawer-pill-btn[data-drawer-tab]").forEach((el) => {
+    el.classList.toggle("active", !state.subView && state.activeTab === el.dataset.drawerTab);
+  });
+  document.querySelectorAll(".nx-drawer-pill-btn[data-drawer-sub]").forEach((el) => {
+    el.classList.toggle("active", state.subView === el.dataset.drawerSub);
   });
   const unread = (state.userMessages || []).filter((m) => !m.read).length;
   const inboxBtn = document.getElementById("top-inbox-btn");
@@ -756,6 +784,11 @@ function subscribeUserData(uid) {
     renderApp();
   }, () => {}));
 
+  add(onSnapshot(collection(db, "spin_plays"), (snap) => {
+    state.spinPlays = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() }))).slice(0, 40);
+    if (state.subView === "spin" && !state.isSpinning) renderApp();
+  }, () => {}));
+
   add(onSnapshot(query(collection(db, "micro_jobs"), where("status", "==", "ACTIVE")), (snap) => {
     state.microJobs = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     renderApp();
@@ -1030,7 +1063,7 @@ function showInboxModal() {
       <div style="border:1px solid ${m.read ? "#E2E8F0" : "#9333EA"};background:${m.read ? "#F8FAFC" : "#F5F3FF"};border-radius:12px;padding:10px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
           <strong style="font-size:0.88rem;color:#1E293B;">${escapeHtml(m.title)}</strong>
-          ${!m.read ? `<button type="button" class="btn-sm btn-green-pill" data-read-msg="${escapeHtml(m.id)}">${isBn ? "পড়া হয়েছে" : "Read"}</button>` : `<span style="color:#16A34A;font-size:0.75rem;font-weight:800;">✓</span>`}
+          ${!m.read ? `<button type="button" class="btn-sm btn-green-pill" data-read-msg="${escapeHtml(m.id)}">${isBn ? "পড়া হয়েছে" : "Read"}</button>` : `<span class="nx-tx-check-circle" aria-label="Read" style="width:22px;height:22px;">${CHECK_SVG}</span>`}
         </div>
         <p style="font-size:0.8rem;color:#475569;margin-top:4px;">${escapeHtml(m.body)}</p>
         <small style="color:#94A3B8;">${escapeHtml(formatTimestamp(m.createdAt))}</small>
@@ -1168,7 +1201,7 @@ function showAboutModal() {
 // ---------- Navigation Helpers ----------
 function goTab(tab) {
   if (tab === "bonus") {
-    showCheckInModal();
+    openSubView("spin");
     return;
   }
   if (state.adTimer.opened && !state.adTimer.ready && tab !== "ads") {
@@ -1228,6 +1261,7 @@ function renderApp() {
   }
   const wp = { ...state.appConfig, ...state.webPublic };
   if (state.subView === "captcha") html = wp.enableCaptcha === false && !state.isAdmin ? `<div class="empty-state">ক্যাপচা টাইপিং সাময়িকভাবে বন্ধ আছে।</div>` : renderCaptchaView();
+  else if (state.subView === "spin") html = renderSpinView();
   else if (state.subView === "deposit") html = renderDepositView();
   else if (state.subView === "withdraw") html = renderWithdrawView();
   else if (state.subView === "recharge") html = renderRechargeView();
@@ -1272,11 +1306,11 @@ function txRowHtml(tx) {
         <div class="tx-title">${escapeHtml(tx.title || tx.method || "Transaction")}</div>
         <div class="tx-desc">${escapeHtml(tx.description || "")}</div>
         <div class="tx-desc">${escapeHtml(formatTimestamp(tx.createdAt))}</div>
-        ${done ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#E8F8EE;color:#16A34A;border:1px solid rgba(22,163,74,.28);border-radius:8px;padding:3px 8px;font-size:.72rem;font-weight:700;margin-top:5px;">✓ ${isBn ? "আপনার কাজ পুনরায় সফল হয়েছে" : "Completed successfully"}</div>` : ""}
+        ${done ? `<div class="apk-success-chip-bar">${CHECK_SVG}<span>${isBn ? "আপনার কাজ সফল হয়েছে" : "Completed successfully"}</span></div>` : ""}
       </div>
       <div class="tx-status-col">
         <div class="tx-amount ${isCredit ? "credit" : "debit"}">${sign}${amtStr}</div>
-        ${done ? `<div style="width:28px;height:28px;border-radius:50%;background:#16A34A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;margin-left:auto;">✓</div>` : statusPillHtml(tx.status)}
+        ${done ? `<div class="nx-tx-check-circle" aria-label="Completed">${CHECK_SVG}</div>` : statusPillHtml(tx.status)}
       </div>
     </div>
   `;
@@ -1422,7 +1456,7 @@ function showActionSuccessModal(title, subtitle, amountLabel) {
   const isBn = state.lang !== "en";
   openModal(`
     <div class="apk-success-modal">
-      <div class="apk-success-circle">✓</div>
+      <div class="apk-success-circle">${CHECK_SVG}</div>
       <h3 style="font-size:1.2rem;font-weight:900;color:#0F172A;margin:0 0 6px;">${escapeHtml(title)}</h3>
       <p style="font-size:0.88rem;color:#475569;margin:0;line-height:1.45;">${escapeHtml(subtitle)}</p>
       ${amountLabel ? `<div class="apk-success-amt-pill">${escapeHtml(amountLabel)}</div>` : ""}
@@ -1449,7 +1483,7 @@ function showRechargeHistoryModal() {
             <div style="min-width:0;flex:1;">
               <strong style="font-size:0.86rem;color:#0F172A;">${escapeHtml(opName)} • ${escapeHtml(order.accountNumber)}</strong>
               <div style="font-size:0.72rem;color:#64748B;">${escapeHtml(formatTimestamp(order.createdAt))}</div>
-              ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">✓ ${isBn ? "রিচার্জ সফল হয়েছে" : "Recharge successful"}</div>` : ""}
+              ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">${CHECK_SVG}<span>${isBn ? "রিচার্জ সফল হয়েছে" : "Recharge successful"}</span></div>` : ""}
             </div>
             <div style="text-align:right;flex-shrink:0;">
               <strong style="color:#E11D48;font-size:0.9rem;">৳${Number(order.amount || 0)}</strong>
@@ -1876,7 +1910,7 @@ function activePkgCardHtml(up) {
           <div class="apk-active-pkg-title">${escapeHtml(up.packageNameBn || up.packageNameEn)}</div>
           <div class="apk-active-pkg-meta">৳${Number(up.price || 0)}.00 • ${dur} ${isBn ? "দিন" : "days"} • ${isBn ? "প্রতিদিন কালেক্ট:" : "Daily:"} ৳${daily}.00</div>
         </div>
-        <span class="apk-status-active">✓ ${up.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(up.status)}</span>
+        <span class="apk-status-active">${CHECK_SVG}<span>${up.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(up.status)}</span></span>
       </div>
       <div class="apk-progress-track"><div class="apk-progress-fill" style="width:${pct}%;"></div></div>
       <div class="apk-active-pkg-stats">
@@ -1888,7 +1922,7 @@ function activePkgCardHtml(up) {
           ${canCollect ? (isBn ? `কালেক্ট করুন (৳${daily})` : `Collect (৳${daily})`) : (remMs > 0 ? formatCooldown(remMs) : (isBn ? "সম্পন্ন" : "Done"))}
         </button>
         <button type="button" class="apk-work-proof-btn" data-open-task-proof="${escapeHtml(up.id)}">
-          ✓ ${isBn ? "কাজ জমা দিন" : "Submit Work"}
+          ${CHECK_SVG}<span>${isBn ? "কাজ জমা দিন" : "Submit Work"}</span>
         </button>
       </div>
     </div>
@@ -2449,11 +2483,11 @@ function walletMethodSelectorHtml(selectedMethod, dataAttr) {
     <div class="apk-method-row">
       <button type="button" class="apk-method-tile ${selectedMethod === "BKASH" ? "selected" : ""}" ${dataAttr}="BKASH" aria-label="bKash">
         <img src="assets/bkash.jpg" alt="bKash" />
-        ${selectedMethod === "BKASH" ? `<span class="apk-method-check">✓</span>` : `<span class="apk-method-bar bkash"></span>`}
+        ${selectedMethod === "BKASH" ? `<span class="apk-method-check">${CHECK_SVG}</span>` : `<span class="apk-method-bar bkash"></span>`}
       </button>
       <button type="button" class="apk-method-tile ${selectedMethod === "NAGAD" ? "selected" : ""}" ${dataAttr}="NAGAD" aria-label="Nagad">
         <img src="assets/nagad.jpg" alt="Nagad" />
-        ${selectedMethod === "NAGAD" ? `<span class="apk-method-check">✓</span>` : `<span class="apk-method-bar nagad"></span>`}
+        ${selectedMethod === "NAGAD" ? `<span class="apk-method-check">${CHECK_SVG}</span>` : `<span class="apk-method-bar nagad"></span>`}
       </button>
     </div>
   `;
@@ -2479,6 +2513,19 @@ function renderDepositView() {
         <div class="apk-wallet-seg">
           <button type="button" class="apk-wallet-seg-btn active" data-open-sub="deposit">${isBn ? "রিচার্জ" : "Deposit"}</button>
           <button type="button" class="apk-wallet-seg-btn" data-open-sub="withdraw">${isBn ? "উত্তোলন" : "Withdraw"}</button>
+        </div>
+      </div>
+
+      <div class="nx-dep-notice">
+        <span class="nx-dep-notice-ico" aria-hidden="true">${APK_SVG.megaphone}</span>
+        <div style="min-width:0;flex:1;">
+          <h4>${isBn ? "জরুরি ডিপোজিট নোটিশ" : "Important Deposit Notice"}</h4>
+          <ul>
+            <li>${isBn ? "শুধুমাত্র নিচের অফিসিয়াল বিকাশ/নগদ নম্বরে <strong>সেন্ড মানি</strong> করুন।" : "Use <strong>Send Money</strong> to the official bKash/Nagad number below."}</li>
+            <li>${isBn ? "সঠিক <strong>TrxID</strong> ও প্রেরক নম্বর দিন; ভুয়া তথ্য দিলে অ্যাকাউন্ট বাতিল হবে।" : "Submit a valid <strong>TrxID</strong> and sender number; fake requests are rejected."}</li>
+            <li>${isBn ? `ডিপোজিট সীমা: <strong>৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • অ্যাডমিন যাচাইয়ের পর ব্যালেন্স যোগ হবে।` : `Limits: <strong>৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • Credited after admin verification.`}</li>
+          </ul>
+          <div class="nx-dep-ref-chip">${CHECK_SVG}<span>${isBn ? "রেফার বোনাস: বন্ধু ডিপোজিটে ৫% কমিশন (৳১,০০০-এ ৫০ টাকা)!" : "Refer Bonus: 5% commission on friend deposits (৳50 per ৳1,000)!"}</span></div>
         </div>
       </div>
 
@@ -2533,7 +2580,7 @@ function renderDepositView() {
         </div>
 
         <label class="apk-attach-btn ${state.depositProofBase64 ? "attached" : ""}" for="dep-proof-file">
-          ${state.depositProofBase64 ? "<span>✓</span>" : APK_SVG.clip}
+          ${state.depositProofBase64 ? `<span class="nx-check-inline" style="color:#16a34a;">${CHECK_SVG}</span>` : APK_SVG.clip}
           <span>${state.depositProofBase64 ? (isBn ? "স্ক্রিনশট সংযুক্ত হয়েছে" : "Screenshot attached") : (isBn ? "পেমেন্ট স্ক্রিনশট নির্বাচন করুন (ঐচ্ছিক)" : "Attach payment screenshot (optional)")}</span>
         </label>
         <input type="file" id="dep-proof-file" accept="image/*" style="display:none;" />
@@ -2559,7 +2606,7 @@ function renderDepositView() {
                 <strong style="font-size:0.92rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(mName)} • TrxID: ${escapeHtml(d.transactionId)}</strong>
                 <div style="font-size:0.76rem;color:#64748B;">${isBn ? "প্রেরক:" : "From:"} ${escapeHtml(d.senderNumber || "")}</div>
                 <div style="font-size:0.72rem;color:#94A3B8;">${escapeHtml(formatTimestamp(d.createdAt))}</div>
-                ${done ? `<div class="apk-success-chip-bar">✓ ${isBn ? "আপনার ডিপোজিট পুনরায় সফল হয়েছে" : "Deposit credited successfully"}</div>` : ""}
+                ${done ? `<div class="apk-success-chip-bar">${CHECK_SVG}<span>${isBn ? "আপনার ডিপোজিট সফল হয়েছে" : "Deposit credited successfully"}</span></div>` : ""}
               </div>
               <div style="text-align:right;flex-shrink:0;">
                 <div style="color:#16A34A;font-size:1rem;font-weight:900;">৳${Number(d.amount || 0)}</div>
@@ -2670,7 +2717,7 @@ function renderWithdrawView() {
               <div class="apk-tl-box"><span class="apk-tl-ico indigo">${APK_SVG.calendar}</span><div style="min-width:0;"><small>${isBn ? "কোন দিনে" : "Day"}</small><strong>${escapeHtml(tl.day)}</strong></div></div>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
-              ${done ? `<div class="apk-success-chip-bar" style="margin-top:0;">✓ ${isBn ? "আপনার উত্তোলন পুনরায় সফল হয়েছে" : "Withdrawal completed"}</div>` : `<span></span>`}
+              ${done ? `<div class="apk-success-chip-bar" style="margin-top:0;">${CHECK_SVG}<span>${isBn ? "আপনার উত্তোলন পুনরায় সফল হয়েছে" : "Withdrawal completed"}</span></div>` : `<span></span>`}
               ${statusPillHtml(wd.status)}
             </div>
           </div>`;
@@ -2723,7 +2770,7 @@ function renderRechargeView() {
           <button type="button" class="apk-op-tile ${op === o.id ? "selected" : ""}" data-op-id="${o.id}">
             <img src="${o.img}" alt="${escapeHtml(isBn ? o.labelBn : o.label)}" />
             <span class="apk-op-name">${escapeHtml(isBn ? o.labelBn : o.label)}</span>
-            ${op === o.id ? `<span class="apk-op-check">✓</span>` : ""}
+            ${op === o.id ? `<span class="apk-op-check">${CHECK_SVG}</span>` : ""}
           </button>`).join("")}
       </div>
 
@@ -2782,7 +2829,7 @@ function renderRechargeView() {
                   <div style="min-width:0;">
                     <strong style="font-size:0.9rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ordName)} • ${escapeHtml(order.accountNumber)}</strong>
                     <div style="font-size:0.74rem;color:#64748B;">${escapeHtml(formatTimestamp(order.createdAt))}</div>
-                    ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">✓ ${isBn ? "আপনার রিচার্জ সফল হয়েছে" : "Recharge successful"}</div>` : ""}
+                    ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">${CHECK_SVG}<span>${isBn ? "আপনার রিচার্জ সফল হয়েছে" : "Recharge successful"}</span></div>` : ""}
                   </div>
                 </div>
                 <div style="text-align:right;flex-shrink:0;">
@@ -2948,64 +2995,427 @@ function renderTransactionsView() {
   `;
 }
 
-// ---------- REFER TAB (EXACT APK SCREENSHOT 6) ----------
-function renderReferView() {
+// ---------- SPIN & WIN VIEW (EXACT MATCH TO SCREENSHOTS 3, 4 & 5) ----------
+function buildSpinWheelSvg() {
+  const cx = 150, cy = 150, r = 132, rimR = 141;
+  const slices = SPIN_SLICES.map((sl, i) => {
+    const startDeg = i * 45 - 90;
+    const endDeg = startDeg + 45;
+    const rad1 = (startDeg * Math.PI) / 180;
+    const rad2 = (endDeg * Math.PI) / 180;
+    const x1 = cx + r * Math.cos(rad1);
+    const y1 = cy + r * Math.sin(rad1);
+    const x2 = cx + r * Math.cos(rad2);
+    const y2 = cy + r * Math.sin(rad2);
+    const midDeg = startDeg + 22.5;
+    const midRad = (midDeg * Math.PI) / 180;
+    const tx = cx + 86 * Math.cos(midRad);
+    const ty = cy + 86 * Math.sin(midRad);
+    return `
+      <path d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 0,1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${sl.color}" />
+      <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" fill="${sl.textColor}" font-size="${sl.label.length > 6 ? 12.5 : 14.5}" font-weight="900" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle" dominant-baseline="central" transform="rotate(${midDeg + 90} ${tx.toFixed(2)} ${ty.toFixed(2)})">${sl.label}</text>
+    `;
+  }).join("");
+  const dots = Array.from({ length: 36 }).map((_, i) => {
+    const a = (i * 10 * Math.PI) / 180;
+    const dx = cx + rimR * Math.cos(a);
+    const dy = cy + rimR * Math.sin(a);
+    return `<circle cx="${dx.toFixed(2)}" cy="${dy.toFixed(2)}" r="2.7" fill="#ffffff" />`;
+  }).join("");
+  return `<svg viewBox="0 0 300 300" aria-label="Spin Wheel">
+    <circle cx="150" cy="150" r="149" fill="#0f172a" />
+    ${slices}
+    <circle cx="150" cy="150" r="${r}" fill="none" stroke="rgba(15,23,42,0.18)" stroke-width="1.5" />
+    ${dots}
+  </svg>`;
+}
+
+function renderSpinView() {
   const isBn = state.lang !== "en";
-  const code = state.profile.referralCode || "";
-  const link = cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev";
-  const commPct = Number(state.appConfig.referralCommissionPercent || 10);
-  const totalRefIncome = state.referrals.reduce((s, r) => s + Number(r.commissionAmount || 0), 0);
+  const p = state.profile;
+  const credits = Number(p.spinCredits || 0);
+  const doneCount = Number(p.totalSpinsDone || 0);
+  const winners = state.spinPlays || [];
 
   return `
     ${renderScrollingNoticeBar()}
-    <div class="apk-glass-card" style="text-align:center;padding:20px 18px;">
-      <div style="display:inline-flex;align-items:center;gap:6px;background:#EAF1FF;color:#2563EB;border:1px solid rgba(37,99,235,0.22);border-radius:999px;padding:6px 14px;font-size:0.84rem;font-weight:800;margin-bottom:10px;">
-        ${APK_SVG.gift} <span>${isBn ? "রেফার ও বোনাস" : "REFER & EARN"}</span>
-      </div>
-      <p style="font-size:0.9rem;color:#475569;line-height:1.5;">
-        ${isBn ? "আপনার বন্ধুদের আমন্ত্রণ জানান এবং তারা অ্যাকাউন্ট ভেরিফাই করলেই আকর্ষণীয় বোনাস পান!" : "Invite your friends and earn exciting bonuses when they join!"}
-      </p>
-    </div>
 
-    <div class="apk-ref-stats-row">
-      <div class="apk-ref-stat-blue">
-        <div class="apk-ref-stat-icon" style="background:rgba(255,255,255,0.2);color:#fff;">${APK_SVG.wallet}</div>
-        <div style="font-size:0.84rem;opacity:0.9;font-weight:600;">${isBn ? "মোট ইনকাম" : "Total Income"}</div>
-        <div style="font-size:1.5rem;font-weight:800;margin-top:3px;">৳${totalRefIncome.toLocaleString("en-US")}</div>
+    <div class="nx-spin-rules">
+      <div class="nx-spin-rules-ico" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-5.5-1.65l-.5.67-.5-.68A3 3 0 0 0 6 6c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2zm-5-2a1 1 0 1 1 0 2h-1.5l.65-1.26A1 1 0 0 1 15 5zM9 5a1 1 0 0 1 .85.74L10.5 7H9a1 1 0 0 1 0-2zm2 14H6v-7h5v7zm7 0h-5v-7h5v7z"/></svg>
       </div>
-      <div class="apk-ref-stat-white">
-        <div class="apk-ref-stat-icon" style="background:#EAF1FF;color:#2563EB;">${APK_SVG.group}</div>
-        <div style="font-size:0.84rem;color:#475569;font-weight:600;">${isBn ? "মোট রেফার" : "Total Refer"}</div>
-        <div style="font-size:1.55rem;font-weight:800;color:#1E293B;margin-top:3px;">${Number(state.profile.referralCount || 0)} <span style="font-size:0.88rem;color:#475569;font-weight:600;">${isBn ? "জন" : "users"}</span></div>
+      <div>
+        <h3>${isBn ? "স্পিন নিয়মাবলী" : "Spin Rules"}</h3>
+        <p>${isBn ? `স্পিন ঘুরিয়ে আপনি দারুণ সব প্রাইজ জিততে পারেন। জেতা টাকা সাথে সাথে আপনার মেইন ব্যালেন্সে যোগ হয়ে যাবে! (ব্যালেন্স ছাড়া স্পিন করা যাবে না — প্রতি স্পিন ৳${toBnDigits(SPIN_PRICE_BDT)})` : `Spin to win instant cash prizes added straight to your main balance! (Paid spins only: ৳${SPIN_PRICE_BDT} per spin)`}</p>
       </div>
     </div>
 
-    <div class="apk-glass-card" style="text-align:center;padding:20px 18px;">
-      <h3 style="font-size:1.12rem;font-weight:800;color:#1E293B;margin-bottom:13px;">${isBn ? "আপনার ইউনিক রেফারেল লিংক" : "Your Unique Referral Link"}</h3>
-      <div class="apk-ref-link-box">
-        <div style="font-size:0.9rem;font-weight:700;color:#1E293B;word-break:break-all;">${escapeHtml(link)}</div>
-        <button type="button" class="apk-ref-copy-btn" id="copy-ref-link-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${APK_SVG.copy} <span>${isBn ? "কপি করুন" : "Copy Link"}</span></button>
+    <div class="nx-spin-card">
+      <div class="nx-spin-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/></svg>
+        <span>${isBn ? "স্পিন করুন ও জিতুন" : "Spin & Win"}</span>
       </div>
-      <button type="button" class="apk-ref-code-bar" id="copy-ref-code-btn">
-        <span style="color:#475569;font-weight:600;">${isBn ? "আপনার ইনভাইট কোড" : "Your Invite Code"}</span>
-        <strong style="display:inline-flex;align-items:center;gap:6px;">${escapeHtml(code)} ${APK_SVG.copy}</strong>
+      <h2 class="nx-spin-heading">${isBn ? "ভাগ্য পরীক্ষা করুন" : "Try Your Luck"}</h2>
+
+      <div class="nx-spin-wheel-wrap">
+        <div class="nx-spin-pointer" aria-hidden="true"></div>
+        <div class="nx-spin-outer-glow">
+          <div id="nx-spin-rotator" class="nx-spin-rotator" style="transform:rotate(${state.spinRotation || 0}deg);">
+            ${buildSpinWheelSvg()}
+          </div>
+          <div class="nx-spin-cap" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <button type="button" id="nx-spin-now-btn" class="nx-spin-cta" ${state.isSpinning ? "disabled" : ""}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="#fff"/><polygon points="10,8 16,12 10,16" fill="#e6005c"/></svg>
+        <span>${state.isSpinning ? (isBn ? "ঘুরছে..." : "Spinning...") : (isBn ? "ঘুরাতে ক্লিক করুন" : "Click to Spin")}</span>
       </button>
-      <div class="apk-share-row">
-        <button type="button" class="apk-share-pill" style="color:#2563EB;display:inline-flex;align-items:center;justify-content:center;gap:5px;" id="share-native-btn">${APK_SVG.share} <span>${isBn ? "শেয়ার করুন" : "Share"}</span></button>
-        <a href="https://wa.me/?text=${encodeURIComponent(`nice X money • Code: ${code} • ${link}`)}" target="_blank" rel="noopener" class="apk-share-pill" style="color:#16A34A;border-color:rgba(22,163,74,.35);">${isBn ? "হোয়াটসঅ্যাপ" : "WhatsApp"}</a>
-        <a href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`nice X money • Code: ${code}`)}" target="_blank" rel="noopener" class="apk-share-pill" style="color:#0088CC;border-color:rgba(0,136,204,.35);">${isBn ? "টেলিগ্রাম" : "Telegram"}</a>
+    </div>
+
+    <div class="nx-spin-count-card">
+      <div class="nx-spin-count-title">${isBn ? "আপনার স্পিন সংখ্যা" : "Your Spin Count"}</div>
+      <div class="nx-spin-count-box">${isBn ? toBnDigits(credits) : credits}</div>
+      <div class="nx-spin-done-pill">
+        ${isBn ? `আপনি মোট ${toBnDigits(doneCount)} বার স্পিন করেছেন` : `Total spins played: ${doneCount}`}
       </div>
-      <p style="font-size:0.78rem;color:#475569;margin-top:11px;line-height:1.45;">
-        ${isBn ? `ইনভাইট করা সদস্য সফলভাবে নিবন্ধন করে বৈধ প্যাকেজ বা কাজ সম্পন্ন করলে যাচাইকৃত কমিশন যোগ হবে। (${commPct}%)` : `Verified referral commission (${commPct}%) applies once invited members register and qualify.`}
+      <div>
+        <button type="button" id="nx-buy-spin-btn" class="nx-spin-buy-btn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/></svg>
+          <span>${isBn ? "আরও স্পিন কিনুন" : "Buy More Spins"}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nx-winner-card">
+      <div class="nx-winner-head">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span>${isBn ? "গ্লোবাল উইনার লিস্ট" : "Global Winner List"}</span>
+      </div>
+      ${winners.length ? winners.map((w) => {
+        const nm = String(w.userName || "User").trim();
+        const ini = nm.charAt(0).toUpperCase();
+        const isFree = w.kind === "FREE_SPIN";
+        return `
+          <div class="nx-winner-row">
+            <span class="nx-winner-avatar">${escapeHtml(ini)}</span>
+            <div style="min-width:0;flex:1;">
+              <div class="nx-winner-name">${escapeHtml(nm)}</div>
+              <div class="nx-winner-time">${escapeHtml(relativeTimeText(w.createdAt, isBn))}</div>
+            </div>
+            <span class="nx-winner-amt ${isFree ? "free" : ""}">${isFree ? (isBn ? "ফ্রি স্পিন" : "FREE SPIN") : `+ ৳${Number(w.prizeAmount || 0).toFixed(2)}`}</span>
+          </div>
+        `;
+      }).join("") : `
+        <div style="text-align:center;color:#64748b;font-weight:700;padding:24px 8px;">
+          ${isBn ? "এখনো কোনো স্পিন উইনার নেই — প্রথম উইনার হোন আপনিই!" : "No spin winners yet — be the first!"}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function openBuySpinModal() {
+  const isBn = state.lang !== "en";
+  const bal = Math.floor(Number(state.profile?.balance || 0));
+  const packs = [1, 3, 5, 10];
+  openModal(`
+    <div class="modal-header">
+      <h3 style="font-size:1.1rem;font-weight:900;color:#0f172a;">${isBn ? "স্পিন কিনুন (ব্যালেন্স দিয়ে)" : "Buy Spins with Balance"}</h3>
+      <button type="button" class="modal-close-btn" data-close-modal>✕</button>
+    </div>
+    <p style="font-size:0.86rem;color:#475569;font-weight:600;margin-bottom:4px;">
+      ${isBn ? `বর্তমান ব্যালেন্স: <strong style="color:#e6005c;">৳${bal}</strong> • প্রতি স্পিন <strong>৳${toBnDigits(SPIN_PRICE_BDT)}</strong>` : `Balance: <strong style="color:#e6005c;">৳${bal}</strong> • ৳${SPIN_PRICE_BDT} per spin`}
+    </p>
+    <div class="nx-buy-pack-grid">
+      ${packs.map((q) => `
+        <button type="button" class="nx-buy-pack" data-buy-spin-qty="${q}">
+          <strong>${isBn ? `${toBnDigits(q)}টি স্পিন` : `${q} Spin${q > 1 ? "s" : ""}`}</strong>
+          <span>৳${q * SPIN_PRICE_BDT}</span>
+        </button>
+      `).join("")}
+    </div>
+    <button type="button" class="apk-ref-copy-cta" data-open-sub-modal="deposit" style="margin-top:6px;">
+      ${isBn ? "ব্যালেন্স কম? ডিপোজিট করুন" : "Low balance? Deposit Now"}
+    </button>
+  `);
+  const modal = document.getElementById("modal-root");
+  modal?.querySelector("[data-open-sub-modal='deposit']")?.addEventListener("click", () => {
+    closeModal();
+    openSubView("deposit");
+  });
+  modal?.querySelectorAll("[data-buy-spin-qty]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const qty = parseInt(btn.dataset.buySpinQty, 10) || 1;
+      const cost = qty * SPIN_PRICE_BDT;
+      if (cost > Math.floor(Number(state.profile?.balance || 0))) {
+        showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই! আগে ডিপোজিট করুন।" : "Insufficient balance! Deposit first.", true);
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const txId = makeId("sbuy");
+        const prevBal = Math.floor(Number(state.profile.balance || 0));
+        const prevSpins = Number(state.profile.spinCredits || 0);
+        const batch = writeBatch(db);
+        batch.update(doc(db, "users", state.user.uid), {
+          balance: prevBal - cost,
+          spinCredits: prevSpins + qty,
+          lastSpinBuyId: txId,
+          updatedAt: serverTimestamp()
+        });
+        batch.set(doc(db, "transactions", txId), {
+          userId: state.user.uid,
+          type: "WITHDRAW",
+          amount: cost,
+          amountPoisha: 0,
+          title: isBn ? `স্পিন ক্রয় (${toBnDigits(qty)}টি)` : `Bought ${qty} Spins`,
+          description: isBn ? `প্রতি স্পিন ৳${toBnDigits(SPIN_PRICE_BDT)}` : `৳${SPIN_PRICE_BDT} each`,
+          method: "SPIN_BUY",
+          referenceId: state.user.uid,
+          status: "COMPLETED",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        await batch.commit();
+        closeModal();
+        showActionSuccessModal(
+          isBn ? "স্পিন ক্রয় সফল!" : "Spins Purchased!",
+          isBn ? `আপনার একাউন্টে ${toBnDigits(qty)}টি স্পিন যোগ হয়েছে।` : `${qty} spin(s) added to your account.`,
+          `৳${cost} • +${qty} Spin`
+        );
+      } catch (err) {
+        showToast(err?.message || (isBn ? "স্পিন কেনা যায়নি।" : "Could not purchase spins."), true);
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function pickWeightedSpinIndex() {
+  // Balanced weighted odds matching real wheel slices
+  const weights = [
+    { idx: 2, w: 30 }, // 2 TK
+    { idx: 4, w: 28 }, // 5 TK
+    { idx: 0, w: 16 }, // 12 TK
+    { idx: 5, w: 10 }, // 15 TK
+    { idx: 6, w: 8 },  // FREE SPIN
+    { idx: 3, w: 4 },  // 20 TK
+    { idx: 1, w: 3 },  // 30 TK
+    { idx: 7, w: 1 }   // 50 TK
+  ];
+  const total = weights.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const item of weights) {
+    r -= item.w;
+    if (r <= 0) return item.idx;
+  }
+  return 2;
+}
+
+async function handleSpinClick() {
+  const isBn = state.lang !== "en";
+  if (state.isSpinning) return;
+  const credits = Number(state.profile?.spinCredits || 0);
+  if (credits < 1) {
+    showToast(isBn ? "ব্যালেন্স ছাড়া স্পিন করা যাবে না! আগে স্পিন কিনুন।" : "Please buy spins with your balance first!", true);
+    openBuySpinModal();
+    return;
+  }
+  state.isSpinning = true;
+  const btn = document.getElementById("nx-spin-now-btn");
+  if (btn) btn.disabled = true;
+
+  const idx = pickWeightedSpinIndex();
+  const prize = SPIN_SLICES[idx];
+  const targetOffset = (360 - (idx * 45 + 22.5)) % 360;
+  const current = state.spinRotation || 0;
+  const currentMod = ((current % 360) + 360) % 360;
+  const delta = ((targetOffset - currentMod) + 360) % 360;
+  const nextRot = current + 360 * 6 + delta;
+  state.spinRotation = nextRot;
+
+  const rotator = document.getElementById("nx-spin-rotator");
+  if (rotator) rotator.style.transform = `rotate(${nextRot}deg)`;
+
+  setTimeout(async () => {
+    try {
+      const playId = makeId("splay");
+      const prevBal = Math.floor(Number(state.profile?.balance || 0));
+      const prevInc = Math.floor(Number(state.profile?.totalIncome || 0));
+      const prevSpins = Number(state.profile?.spinCredits || 0);
+      const prevDone = Number(state.profile?.totalSpinsDone || 0);
+      const isFree = prize.kind === "FREE_SPIN";
+      const cashAmt = isFree ? 0 : prize.amount;
+
+      const batch = writeBatch(db);
+      batch.set(doc(db, "spin_plays", playId), {
+        userId: state.user.uid,
+        userName: String(state.profile?.name || "User").slice(0, 80),
+        kind: prize.kind,
+        prizeAmount: cashAmt,
+        spinCost: 1,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      batch.update(doc(db, "users", state.user.uid), {
+        balance: prevBal + cashAmt,
+        totalIncome: prevInc + cashAmt,
+        spinCredits: isFree ? prevSpins : Math.max(0, prevSpins - 1),
+        totalSpinsDone: prevDone + 1,
+        lastSpinPlayId: playId,
+        updatedAt: serverTimestamp()
+      });
+      if (!isFree) {
+        batch.set(doc(db, "transactions", `swin_${playId}`), {
+          userId: state.user.uid,
+          type: "EARNING",
+          amount: cashAmt,
+          amountPoisha: 0,
+          title: isBn ? `স্পিন উইন (+৳${cashAmt})` : `Spin Win (+৳${cashAmt})`,
+          description: isBn ? "লাকি স্পিন থেকে সরাসরি আয়" : "Won from Lucky Spin",
+          method: "SPIN_WIN",
+          referenceId: playId,
+          status: "COMPLETED",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      await batch.commit();
+      state.isSpinning = false;
+      renderApp();
+      showActionSuccessModal(
+        isFree ? (isBn ? "অভিনন্দন! ফ্রি স্পিন!" : "Free Spin Won!") : (isBn ? "অভিনন্দন! আপনি জিতেছেন!" : "Congratulations!"),
+        isFree
+          ? (isBn ? "আপনি ১টি ফ্রি স্পিন জিতেছেন! আবার ঘুরান।" : "You won 1 FREE spin! Spin again.")
+          : (isBn ? "জেতা টাকা সরাসরি আপনার মেইন ব্যালেন্সে যোগ হয়েছে।" : "Prize credited directly to your main balance."),
+        isFree ? "FREE SPIN" : `+ ৳${cashAmt}.00`
+      );
+    } catch (err) {
+      state.isSpinning = false;
+      renderApp();
+      showToast(err?.message || (isBn ? "স্পিন রেজাল্ট সেভ হয়নি।" : "Could not record spin."), true);
+    }
+  }, 4350);
+}
+
+// ---------- REFER TAB (EXACT MATCH TO SCREENSHOT 2) ----------
+function renderReferView() {
+  const isBn = state.lang !== "en";
+  const code = state.profile.referralCode || "";
+  const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+  const commPct = Number(state.appConfig.referralCommissionPercent || 5);
+  const totalRefIncome = state.referrals.reduce((s, r) => s + Number(r.commissionAmount || 0), 0);
+  const shareMsg = isBn
+    ? `nice X money-তে যোগ দিন এবং আয় করুন! রেফার কোড: ${code} • ${link}`
+    : `Join nice X money & earn! Invite Code: ${code} • ${link}`;
+
+  return `
+    ${renderScrollingNoticeBar()}
+
+    <div class="nx-ref-card" style="padding:20px 18px;">
+      <div class="nx-spin-pill" style="margin-bottom:8px;">
+        ${APK_SVG.gift} <span>${isBn ? "রেফার ও আয়" : "REFER & EARN"}</span>
+      </div>
+      <h2 style="font-size:1.3rem;font-weight:900;color:#0f172a;margin:0 0 6px;">${isBn ? "রেফার করুন এবং আয় করুন" : "Refer Friends & Earn"}</h2>
+      <p style="font-size:0.88rem;font-weight:600;color:#475569;line-height:1.5;margin:0;">
+        ${isBn
+          ? `আপনার বন্ধু ডিপোজিট করলেই পাবেন <strong>${toBnDigits(commPct)}% কমিশন</strong> (যেমন ৳১,০০০ ডিপোজিটে সরাসরি <strong>৫০ টাকা</strong> বোনাস)!`
+          : `Earn <strong>${commPct}% commission</strong> on every friend's deposit (৳50 bonus per ৳1,000 deposit)!`}
       </p>
     </div>
 
-    <div class="apk-section-title-white" style="font-size:1.02rem;">${isBn ? "নিবন্ধিত রেফারসমূহ" : "Registered Referrals"}</div>
+    <div class="nx-bal-grid">
+      <div class="nx-ref-stat-pink">
+        <div class="apk-ref-stat-icon" style="background:rgba(255,255,255,0.22);color:#fff;margin:0 auto 8px;">${APK_SVG.wallet}</div>
+        <div style="font-size:0.84rem;opacity:0.94;font-weight:700;">${isBn ? "মোট আয়" : "Total Income"}</div>
+        <div style="font-size:1.58rem;font-weight:900;margin-top:3px;">৳${totalRefIncome.toLocaleString("en-US")}.00</div>
+      </div>
+      <div class="nx-ref-stat-ice">
+        <div class="apk-ref-stat-icon" style="background:#fde4ee;color:#e6005c;margin:0 auto 8px;">${APK_SVG.group}</div>
+        <div style="font-size:0.84rem;color:#475569;font-weight:700;">${isBn ? "মোট রেফার" : "Total Refer"}</div>
+        <div style="font-size:1.58rem;font-weight:900;color:#0f172a;margin-top:3px;">${Number(state.profile.referralCount || 0)} <span style="font-size:0.88rem;color:#475569;font-weight:700;">${isBn ? "জন" : "users"}</span></div>
+      </div>
+    </div>
+
+    <!-- Exact Screenshot 2 Referral Link + Official Branded Social Share Buttons -->
+    <div class="nx-ref-card">
+      <h3>${isBn ? "আপনার ইউনিক রেফারেল লিঙ্ক" : "Your Unique Referral Link"}</h3>
+      <div class="nx-ref-link-inner">
+        <div class="nx-ref-url-box">${escapeHtml(link)}</div>
+        <button type="button" class="nx-ref-copy-cta" id="copy-ref-link-btn">
+          <span>${isBn ? "কপি করুন" : "Copy Link"}</span>
+          ${APK_SVG.copy}
+        </button>
+      </div>
+
+      <button type="button" class="apk-ref-code-bar" id="copy-ref-code-btn" style="margin-top:12px;">
+        <span style="color:#475569;font-weight:700;">${isBn ? "আপনার ইনভাইট কোড" : "Your Invite Code"}</span>
+        <strong style="display:inline-flex;align-items:center;gap:6px;color:#c8004e;">${escapeHtml(code)} ${APK_SVG.copy}</strong>
+      </button>
+
+      <div class="nx-social-grid">
+        <a href="https://wa.me/?text=${encodeURIComponent(shareMsg)}" target="_blank" rel="noopener" class="nx-soc-btn nx-soc-wa">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.94 9.94 0 0 0-8.46 15.16L2 22l4.98-1.3A9.94 9.94 0 1 0 12.04 2zm0 18.14a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.09.8.82-3.01-.2-.31a8.2 8.2 0 1 1 6.95 3.85zm4.5-6.13c-.25-.13-1.46-.72-1.69-.8-.22-.08-.39-.13-.55.12-.17.25-.64.8-.79.96-.14.17-.29.19-.54.06a6.77 6.77 0 0 1-1.99-1.23 7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.31-.22.25-.85.83-.85 2.02s.87 2.34.99 2.5c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.29z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}" target="_blank" rel="noopener" class="nx-soc-btn nx-soc-fb">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.04c-5.5 0-9.96 4.46-9.96 9.96 0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9v-2.89h2.58V9.8c0-2.55 1.52-3.96 3.84-3.96 1.11 0 2.28.2 2.28.2v2.5h-1.29c-1.27 0-1.66.79-1.66 1.6v1.91h2.83l-.45 2.89h-2.38v6.99C18.38 21.16 22 17.03 22 12c0-5.5-4.46-9.96-10-9.96z"/></svg>
+          <span>Facebook</span>
+        </a>
+        <a href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareMsg)}" target="_blank" rel="noopener" class="nx-soc-btn nx-soc-tg">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.64 6.8l-1.56 7.36c-.12.53-.43.66-.86.41l-2.39-1.76-1.15 1.11c-.13.13-.24.24-.48.24l.17-2.43 4.42-4c.19-.17-.04-.27-.3-.1l-5.46 3.44-2.35-.73c-.51-.16-.52-.51.11-.76l9.19-3.54c.43-.16.8.1.66.76z"/></svg>
+          <span>Telegram</span>
+        </a>
+        <button type="button" class="nx-soc-btn nx-soc-more" id="share-native-btn">
+          ${APK_SVG.share}
+          <span>${isBn ? "আরও" : "More"}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Exact Screenshot 2 "কীভাবে কাজ করে?" Card (Steps 1, 2, 3) -->
+    <div class="nx-how-card">
+      <div class="nx-how-head">
+        <span class="nx-how-info-ico" aria-hidden="true">i</span>
+        <span>${isBn ? "কীভাবে কাজ করে?" : "How It Works?"}</span>
+      </div>
+
+      <div class="nx-how-step">
+        <span class="nx-step-num">${isBn ? "১" : "1"}</span>
+        <div>
+          <h4>${isBn ? "লিঙ্ক শেয়ার করুন" : "Share Your Link"}</h4>
+          <p>${isBn ? "আপনার রেফারেল লিঙ্কটি কপি করে বন্ধুদের সাথে হোয়াটসঅ্যাপ, ফেসবুক বা টেলিগ্রামে শেয়ার করুন।" : "Copy your referral link and share it with friends on WhatsApp, Facebook, or Telegram."}</p>
+        </div>
+      </div>
+
+      <div class="nx-how-step">
+        <span class="nx-step-num">${isBn ? "২" : "2"}</span>
+        <div>
+          <h4>${isBn ? "একাউন্ট তৈরি ও ডিপোজিট" : "Sign Up & Deposit"}</h4>
+          <p>${isBn ? "আপনার বন্ধু আপনার পাঠানো লিঙ্ক ব্যবহার করে নতুন একাউন্ট খুলে ডিপোজিট সম্পন্ন করবে।" : "Your friend creates a new account using your referral link and completes a deposit."}</p>
+        </div>
+      </div>
+
+      <div class="nx-how-step highlight">
+        <span class="nx-step-check" aria-hidden="true">${CHECK_SVG}</span>
+        <div>
+          <h4>${isBn ? "বোনাস বুঝে নিন!" : "Claim Your Bonus!"}</h4>
+          <p>${isBn
+            ? `আপনার বন্ধু ডিপোজিট করার সাথে সাথেই আপনি পাবেন <strong>${toBnDigits(commPct)}% কমিশন</strong> — যেমন ৳১,০০০ ডিপোজিট করলে সরাসরি <strong>৫০ টাকা</strong> আপনার ব্যালেন্সে যোগ হবে!`
+            : `As soon as your friend deposits, you receive <strong>${commPct}% commission</strong> — for example, ৳50 bonus for every ৳1,000 deposit!`}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nx-activity-head" style="padding-top:4px;">
+      <h2 class="nx-activity-title">${isBn ? "নিবন্ধিত রেফারসমূহ" : "Registered Referrals"}</h2>
+    </div>
     ${state.referrals.length ? state.referrals.map((r) => `
       <div class="tx-card">
         <div><div class="tx-title">${escapeHtml(r.referredName)}</div><div class="tx-desc">${escapeHtml(formatTimestamp(r.createdAt))}</div></div>
         <div class="tx-status-col"><div class="tx-amount credit">৳${Number(r.commissionAmount || 0)}</div>${statusPillHtml(r.status)}</div>
-      </div>`).join("") : `<div class="apk-glass-card" style="text-align:center;color:#475569;">${isBn ? "এখনো কোনো রেফার নেই।" : "No referrals yet."}</div>`}
+      </div>`).join("") : `<div class="empty-state">${isBn ? "এখনো কোনো রেফার নেই।" : "No referrals yet."}</div>`}
   `;
 }
 
@@ -3030,7 +3440,7 @@ function renderProfileView() {
               <div class="apk-hero-sub">${escapeHtml(p.phone || "")} • ${escapeHtml(p.email || "")}</div>
             </div>
           </div>
-          <span class="apk-status-active">✓ ${p.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(p.status)}</span>
+          <span class="apk-status-active">${CHECK_SVG}<span>${p.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(p.status)}</span></span>
         </div>
         <div class="apk-balance-label">${isBn ? "মোট ব্যালেন্স" : "Total Balance"}</div>
         <div class="apk-balance-row">
@@ -3146,7 +3556,7 @@ function openPostJobModal() {
         previewImgEl.src = `data:image/jpeg;base64,${b64}`;
         previewWrapEl.classList.remove("hidden");
         sampleLblEl.classList.add("attached");
-        sampleLblEl.innerHTML = `<span>✓ কাজের স্ক্রিনশট যুক্ত হয়েছে (পরিবর্তন করুন)</span>`;
+        sampleLblEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span class="nx-check-inline" style="color:#16a34a;display:inline-flex;">${CHECK_SVG}</span>কাজের স্ক্রিনশট যুক্ত হয়েছে (পরিবর্তন করুন)</span>`;
       } catch (err) {
         sampleImageBase64 = "";
         sampleFileEl.value = "";
@@ -3415,11 +3825,14 @@ function bindAppEvents(root) {
       else if (a === "support") showHelplineModal();
       else if (a === "recharge") openSubView("recharge");
       else if (a === "typing") openSubView("captcha");
-      else if (a === "spin" || a === "gift") showCheckInModal();
+      else if (a === "spin") openSubView("spin");
+      else if (a === "gift") showCheckInModal();
       else if (a === "ads") goTab("ads");
       else if (a === "daily_monthly") goTab("my_products");
     });
   });
+  root.querySelector("#nx-spin-now-btn")?.addEventListener("click", handleSpinClick);
+  root.querySelector("#nx-buy-spin-btn")?.addEventListener("click", openBuySpinModal);
   root.querySelector("#nx-trust-toggle")?.addEventListener("click", () => {
     state.homeTrustOpen = !state.homeTrustOpen;
     renderApp();
@@ -4169,14 +4582,15 @@ function bindAppEvents(root) {
     showToast("ইনভাইট কোড কপি হয়েছে!");
   });
   root.querySelector("#copy-ref-link-btn")?.addEventListener("click", () => {
-    const link = cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev";
+    const code = state.profile.referralCode || "";
+    const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
     navigator.clipboard?.writeText(link).catch(() => {});
     showToast("রেফারেল লিংক কপি হয়েছে!");
   });
   root.querySelector("#share-native-btn")?.addEventListener("click", () => {
     const code = state.profile.referralCode || "";
-    const link = cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev";
-    const text = `nice X money — Invite Code: ${code} — ${link}`;
+    const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+    const text = `nice X money — রেফার কোড: ${code} — ${link}`;
     if (navigator.share) navigator.share({ title: "nice X money", text, url: link }).catch(() => {});
     else { navigator.clipboard?.writeText(text).catch(() => {}); showToast("শেয়ার টেক্সট কপি হয়েছে!"); }
   });
@@ -4405,6 +4819,10 @@ function initLandingUi() {
       closeAppDrawer();
       openSubView(btn.dataset.drawerSub);
     });
+  });
+  document.getElementById("drawer-post-job-btn")?.addEventListener("click", () => {
+    closeAppDrawer();
+    openPostJobModal();
   });
   document.getElementById("drawer-inbox-btn")?.addEventListener("click", () => {
     closeAppDrawer();

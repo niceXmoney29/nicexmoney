@@ -305,36 +305,110 @@
       </div>
     </header>
 
-    <!-- Slide-over App Menu Drawer -->
+    <!-- Slide-over App Menu Drawer (EXACT MATCH to Screenshot 1) -->
     <div id="app-drawer-backdrop" class="nx-drawer-backdrop hidden"></div>
     <aside id="app-drawer-panel" class="nx-drawer-panel hidden" aria-label="নেভিগেশন মেনু">
-      <div class="nx-drawer-head">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="assets/logo.png" alt="nice X money" style="width:40px;height:40px;border-radius:12px;object-fit:cover;border:2px solid #E6005C;" />
-          <div>
-            <strong style="display:block;font-size:0.98rem;color:#0F172A;">nice X money</strong>
-            <span id="drawer-user-sub" style="font-size:0.74rem;color:#64748B;">অনলাইন</span>
-          </div>
+      <div class="nx-drawer-hero">
+        <div class="nx-drawer-wave" aria-hidden="true">
+          <div class="nx-drawer-sphere"></div>
         </div>
         <button type="button" id="close-app-drawer-btn" class="nx-drawer-close" aria-label="বন্ধ করুন">✕</button>
+        <div class="nx-drawer-avatar-ring">
+          <div class="nx-drawer-avatar">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.2c-4.1 0-7.5 2.1-7.5 4.8V20h15v-1c0-2.7-3.4-4.8-7.5-4.8z"/></svg>
+          </div>
+        </div>
+        <div id="drawer-user-name" class="nx-drawer-username">nice X money</div>
+        <div class="nx-drawer-verified">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EC0F65" d="M12 1.8l2.2 1.8 2.8-.2.9 2.7 2.5 1.4-.7 2.7.7 2.7-2.5 1.4-.9 2.7-2.8-.2L12 22.2l-2.2-1.8-2.8.2-.9-2.7-2.5-1.4.7-2.7-.7-2.7 2.5-1.4.9-2.7 2.8.2L12 1.8z"/>
+            <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.8-4.8"/>
+          </svg>
+          <span id="drawer-verified-label">ভেরিফাইড</span>
+        </div>
+        <button type="button" class="nx-drawer-bal-pill" data-drawer-sub="deposit">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 13h2"/><path d="M4 7V6a2 2 0 0 1 2-2h11"/></svg>
+          <span id="drawer-balance-label">মোট ব্যালেন্স</span>
+          <strong id="drawer-balance-val">৳0.00</strong>
+        </button>
       </div>
+
       <div class="nx-drawer-links">
-        <button type="button" class="nx-drawer-link" data-drawer-tab="home"><span>হোম ড্যাশবোর্ড</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="jobs"><span>মাইক্রো জব</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="products"><span>রিসেলিং / ইনভেস্টমেন্ট</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="my_products"><span>আমার প্রোডাক্ট</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="ads"><span>অ্যাড দেখুন</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-sub="captcha"><span>ক্যাপচা টাইপিং</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-sub="deposit"><span>ডিপোজিট (রিচার্জ)</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-sub="withdraw"><span>উত্তোলন</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-sub="recharge"><span>মোবাইল রিচার্জ</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="refer"><span>রেফার ও টিম</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="profile"><span>প্রোফাইল</span><span>›</span></button>
-        <button type="button" id="drawer-inbox-btn" class="nx-drawer-link hidden"><span>ইনবক্স মেসেজ</span><span id="drawer-inbox-badge" class="nx-badge-pill">0</span></button>
-        <button type="button" id="drawer-helpline-btn" class="nx-drawer-link"><span>হেল্প লাইন (imo)</span><span>›</span></button>
-        <button type="button" id="drawer-admin-btn" class="nx-drawer-link nx-drawer-admin hidden"><span>অ্যাডমিন প্যানেল</span><span>›</span></button>
-        <button type="button" id="drawer-logout-btn" class="nx-drawer-link nx-drawer-logout"><span>লগআউট</span><span>→</span></button>
+        <button type="button" class="nx-drawer-pill-btn active" data-drawer-tab="home">
+          <span class="nx-dp-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
+          <span>ড্যাশবোর্ড</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="jobs">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg></span>
+          <span>মাইক্রো জব</span>
+        </button>
+        <button type="button" id="drawer-post-job-btn" class="nx-drawer-pill-btn">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <span>জব পোস্ট</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="spin">
+          <span class="nx-dp-ico gold"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg></span>
+          <span>বোনাস ও স্পিন</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="transactions">
+          <span class="nx-dp-ico green"><svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.39 1.66 2.91-.05.87 2.78 2.41 1.63-.95 2.75.95 2.75-2.41 1.63-.87 2.78-2.91-.05L12 22l-2.39-1.66-2.91.05-.87-2.78-2.41-1.63.95-2.75-.95-2.75 2.41-1.63.87-2.78 2.91.05L12 2z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.8-4.8"/></svg></span>
+          <span>পেমেন্ট প্রুফ</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="refer">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-5.5-1.65l-.5.67-.5-.68A3 3 0 0 0 6 6c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2zm-5-2a1 1 0 1 1 0 2h-1.5l.65-1.26A1 1 0 0 1 15 5zM9 5a1 1 0 0 1 .85.74L10.5 7H9a1 1 0 0 1 0-2zm2 14H6v-7h5v7zm7 0h-5v-7h5v7z"/></svg></span>
+          <span>রেফার ও আয়</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="products">
+          <span class="nx-dp-ico green"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/></svg></span>
+          <span>শপ ও রিসেল</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="my_products">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>
+          <span>ইনকাম ও প্রোডাক্ট</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="ads">
+          <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="currentColor"/><text x="12" y="15.2" text-anchor="middle" fill="#fff" font-size="8.8" font-weight="900" font-family="Plus Jakarta Sans,sans-serif">Ad</text></svg></span>
+          <span>অ্যাড দেখুন</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="captcha">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM7 9h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"/></svg></span>
+          <span>ক্যাপচা টাইপিং</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="deposit">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+          <span>ডিপোজিট (রিচার্জ)</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="withdraw">
+          <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+          <span>উত্তোলন</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="recharge">
+          <span class="nx-dp-ico gold"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+          <span>মোবাইল রিচার্জ</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="profile">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 3.5a3.2 3.2 0 1 1-3.2 3.2A3.2 3.2 0 0 1 12 5.5zm0 14.3a7.8 7.8 0 0 1-5.8-2.6c.03-1.93 3.87-3 5.8-3s5.77 1.07 5.8 3a7.8 7.8 0 0 1-5.8 2.6z"/></svg></span>
+          <span>প্রোফাইল</span>
+        </button>
+        <button type="button" id="drawer-inbox-btn" class="nx-drawer-pill-btn hidden">
+          <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+          <span style="flex:1;text-align:left;">ইনবক্স মেসেজ</span>
+          <span id="drawer-inbox-badge" class="nx-badge-pill">0</span>
+        </button>
+        <button type="button" id="drawer-helpline-btn" class="nx-drawer-pill-btn">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+          <span>হেল্প লাইন (imo)</span>
+        </button>
+        <button type="button" id="drawer-admin-btn" class="nx-drawer-pill-btn nx-drawer-admin hidden">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
+          <span>অ্যাডমিন প্যানেল</span>
+        </button>
+        <button type="button" id="drawer-logout-btn" class="nx-drawer-pill-btn nx-drawer-logout">
+          <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+          <span>লগআউট</span>
+        </button>
       </div>
+      <div id="drawer-user-sub" class="hidden">অনলাইন</div>
     </aside>
 
     <main id="app-content" class="app-container nx-main"></main>

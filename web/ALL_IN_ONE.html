@@ -4582,67 +4582,204 @@ body.app-mode::before {
   top: 0;
   left: 0;
   bottom: 0;
-  width: min(300px, 82vw);
+  width: min(312px, 84vw);
   z-index: 61;
-  background: linear-gradient(180deg, #fff5f9 0%, #ffffff 30%);
-  box-shadow: 8px 0 32px rgba(15, 23, 42, 0.22);
+  background: linear-gradient(180deg, #fff5f8 0%, #f9fbff 32%, #f4f7fc 100%);
+  box-shadow: 10px 0 38px rgba(15, 23, 42, 0.28);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 16px 14px 28px;
+  overflow-x: hidden;
+  padding: 0 0 28px;
 }
 
-.nx-drawer-head {
+.nx-drawer-hero {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #fce7f3;
-  margin-bottom: 10px;
+  padding: 0 16px 18px;
+  text-align: center;
+}
+
+.nx-drawer-wave {
+  position: relative;
+  width: 118%;
+  height: 116px;
+  background: linear-gradient(135deg, #ff1675 0%, #e6005c 52%, #c90051 100%);
+  border-radius: 0 0 50% 50% / 0 0 42% 42%;
+  box-shadow: 0 8px 22px rgba(230, 0, 92, 0.28);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.nx-drawer-sphere {
+  position: absolute;
+  right: 14%;
+  top: 24px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffe1ee 0%, #f472b6 45%, #be125c 100%);
+  box-shadow: 0 6px 16px rgba(131, 14, 63, 0.35);
 }
 
 .nx-drawer-close {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  border: 1px solid #fbcfe8;
-  background: #fff0f6;
-  color: #c8004e;
-  font-size: 1rem;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 0.96rem;
   font-weight: 800;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.nx-drawer-avatar-ring {
+  position: relative;
+  z-index: 2;
+  margin-top: -54px;
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  padding: 5px;
+  background: linear-gradient(145deg, #fff5d6 0%, #ffd4e5 55%, #f9a8d4 100%);
+  box-shadow: 0 10px 26px rgba(230, 0, 92, 0.22);
+}
+
+.nx-drawer-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fff1f5;
+  color: #e6005c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nx-drawer-username {
+  margin-top: 12px;
+  font-size: 1.28rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nx-drawer-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.nx-drawer-bal-pill {
+  margin-top: 14px;
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 18px;
+  background: linear-gradient(180deg, #ff1b78 0%, #e6005c 58%, #be004b 100%);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(209, 0, 83, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.nx-drawer-bal-pill strong {
+  font-size: 1.18rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
 
 .nx-drawer-links {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 9px;
+  padding: 4px 14px 0;
 }
 
-.nx-drawer-link {
+.nx-drawer-pill-btn {
   width: 100%;
-  border: 1px solid #e8eef8;
-  background: #f8fbff;
+  min-height: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 17px;
+  background: linear-gradient(180deg, #ffffff 0%, #e9f1fe 100%);
+  box-shadow: 0 5px 12px rgba(148, 179, 232, 0.25), inset 0 1px 0 #ffffff;
   color: #1e293b;
-  font-weight: 700;
-  font-size: 0.9rem;
-  padding: 12px 14px;
-  border-radius: 14px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 11px 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 13px;
   cursor: pointer;
   text-align: left;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
-.nx-drawer-link:active { transform: scale(0.99); }
-.nx-drawer-admin { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
-.nx-drawer-logout { background: #fff1f5; border-color: #fecdd3; color: #be123c; margin-top: 8px; }
+.nx-drawer-pill-btn:active { transform: scale(0.98); }
+
+.nx-drawer-pill-btn.active {
+  background: linear-gradient(180deg, #ff1b78 0%, #e6005c 62%, #c5004e 100%);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(216, 0, 86, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.nx-dp-ico {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: inherit;
+}
+.nx-dp-ico.muted { color: #64748b; }
+.nx-dp-ico.gold { color: #eab308; }
+.nx-dp-ico.green { color: #16a34a; }
+.nx-dp-ico.pink { color: #e6005c; }
+.nx-dp-ico.blue { color: #2563eb; }
+.nx-drawer-pill-btn.active .nx-dp-ico { color: #ffffff !important; }
+
+.nx-drawer-admin {
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+.nx-drawer-logout {
+  background: linear-gradient(180deg, #fff5f8 0%, #ffe4ee 100%);
+  color: #be123c;
+  border-color: #fecdd3;
+  margin-top: 6px;
+}
 .nx-badge-pill {
   background: #ec0f65;
   color: #fff;
   border-radius: 999px;
-  padding: 1px 8px;
+  padding: 2px 8px;
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -5198,6 +5335,696 @@ body.app-mode::before {
   font-weight: 800;
   color: #e6005c !important;
 }
+
+/* =====================================================================
+   GLOBAL PASTEL THEME COHESION & CRISP CHECKMARK FIXES
+   ===================================================================== */
+.nx-main .apk-section-title-white {
+  color: #0f172a !important;
+}
+.nx-main .apk-swipe-divider {
+  color: #475569 !important;
+}
+.nx-main .apk-swipe-divider::before,
+.nx-main .apk-swipe-divider::after {
+  background: rgba(230, 0, 92, 0.22) !important;
+}
+.nx-main .apk-glass-card {
+  background: linear-gradient(180deg, #f8fbff 0%, #ebf2ff 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 8px 22px rgba(148, 179, 232, 0.26) !important;
+  border-radius: 22px !important;
+}
+.nx-main .apk-wallet-sheet,
+.nx-main .apk-recharge-sheet {
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 0 20px !important;
+}
+.nx-main .apk-wallet-arch {
+  display: none !important;
+}
+.nx-main .apk-wallet-seg {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(236, 15, 101, 0.16) !important;
+}
+.nx-main .apk-wallet-seg-btn.active {
+  background: linear-gradient(180deg, #ff1b78 0%, #e6005c 100%) !important;
+  color: #fff !important;
+}
+.nx-main .apk-back-pill {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1.5px solid rgba(236, 15, 101, 0.22) !important;
+  color: #c8004e !important;
+}
+.nx-main .apk-emerald-hero {
+  background: linear-gradient(145deg, #f0126b 0%, #c8004e 58%, #9d003e 100%) !important;
+  box-shadow: 0 12px 28px rgba(200, 0, 78, 0.32) !important;
+}
+.nx-main .apk-emerald-hero-label {
+  color: #ffe4ef !important;
+}
+.nx-main .apk-crimson-cta,
+.nx-main .apk-ref-copy-btn {
+  background: linear-gradient(180deg, #ff1b78 0%, #e6005c 62%, #c4004e 100%) !important;
+  box-shadow: 0 8px 20px rgba(216, 0, 86, 0.32) !important;
+}
+.nx-main .apk-white-card {
+  background: linear-gradient(180deg, #f8fbff 0%, #ecf3ff 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 7px 18px rgba(148, 179, 232, 0.24) !important;
+}
+.nx-main .tx-card {
+  background: linear-gradient(180deg, #f6faff 0%, #e6effe 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 5px 14px rgba(148, 179, 232, 0.22) !important;
+}
+.nx-main .empty-state {
+  background: linear-gradient(180deg, #f8fbff 0%, #ecf3ff 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  color: #475569 !important;
+}
+
+/* Uniform crisp checkmarks & badges (fixes tiny/squished ✓ marks) */
+.apk-method-check,
+.apk-op-check {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 3px 9px rgba(15, 23, 42, 0.22) !important;
+  line-height: 1 !important;
+  font-size: 0.92rem !important;
+}
+.apk-method-check svg,
+.apk-op-check svg {
+  width: 14px !important;
+  height: 14px !important;
+  display: block;
+}
+.apk-status-active {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 5px 11px !important;
+  font-size: 0.78rem !important;
+  line-height: 1.1 !important;
+}
+.apk-success-chip-bar {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 10px !important;
+  font-size: 0.76rem !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  border-radius: 999px !important;
+}
+.apk-success-chip-bar svg,
+.apk-status-active svg,
+.nx-check-inline svg {
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0 !important;
+  display: inline-block;
+}
+.apk-success-circle {
+  width: 68px !important;
+  height: 68px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.apk-success-circle svg {
+  width: 34px !important;
+  height: 34px !important;
+}
+.nx-tx-check-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #22c55e, #15803d);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.3);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Updated Deposit Notice Card matching pastel cream-pink theme */
+.nx-dep-notice {
+  background: linear-gradient(135deg, #fff1f6 0%, #eef5ff 100%);
+  border: 1.5px solid rgba(236, 15, 101, 0.24);
+  border-radius: 20px;
+  padding: 15px 16px;
+  box-shadow: 0 6px 18px rgba(236, 15, 101, 0.1);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.nx-dep-notice-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #ff1b78, #c8004e);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 5px 14px rgba(200, 0, 78, 0.26);
+}
+.nx-dep-notice h4 {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #c8004e;
+  margin: 0 0 5px;
+}
+.nx-dep-notice ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.55;
+}
+.nx-dep-notice li strong {
+  color: #1d4ed8;
+}
+.nx-dep-ref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  background: #dcfce7;
+  border: 1px solid rgba(22, 163, 74, 0.35);
+  color: #166534;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* =====================================================================
+   SPIN & WIN PAGE (EXACT MATCH TO SCREENSHOTS 3, 4 & 5)
+   ===================================================================== */
+.nx-spin-rules {
+  background: linear-gradient(180deg, #f6faff 0%, #e5eeff 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 22px;
+  padding: 18px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 8px 20px rgba(148, 179, 232, 0.28);
+}
+.nx-spin-rules-ico {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: #fde4ee;
+  color: #e6005c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.nx-spin-rules h3 {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0 0 4px;
+}
+.nx-spin-rules p {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.nx-spin-card {
+  background: linear-gradient(180deg, #f8fbff 0%, #e4eeff 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 26px;
+  padding: 24px 16px 26px;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(148, 179, 232, 0.3);
+}
+.nx-spin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: #fde6ef;
+  color: #c8004e;
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.nx-spin-heading {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0 0 18px;
+}
+
+.nx-spin-wheel-wrap {
+  position: relative;
+  width: min(296px, 82vw);
+  height: min(296px, 82vw);
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nx-spin-pointer {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: 0;
+  height: 0;
+  border-left: 19px solid transparent;
+  border-right: 19px solid transparent;
+  border-top: 34px solid #e6005c;
+  filter: drop-shadow(0 5px 8px rgba(200, 0, 78, 0.45));
+}
+.nx-spin-pointer::after {
+  content: "";
+  position: absolute;
+  top: -32px;
+  left: -15px;
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-top: 26px solid #e6005c;
+}
+.nx-spin-outer-glow {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  padding: 8px;
+  background: linear-gradient(145deg, #ff7eb3 0%, #e6005c 50%, #ff7eb3 100%);
+  box-shadow:
+    0 0 0 6px rgba(244, 114, 182, 0.25),
+    0 14px 32px rgba(230, 0, 92, 0.3);
+  position: relative;
+}
+.nx-spin-rotator {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: transform 4.2s cubic-bezier(0.16, 0.85, 0.22, 1);
+  will-change: transform;
+}
+.nx-spin-rotator svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+}
+.nx-spin-cap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #ffffff 0%, #fff0f6 58%, #f472b6 100%);
+  border: 4px solid #ffffff;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.28);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.nx-spin-cta {
+  width: 100%;
+  max-width: 310px;
+  min-height: 56px;
+  border: none;
+  border-radius: 17px;
+  background: linear-gradient(180deg, #ff1b78 0%, #e6005c 62%, #c5004e 100%);
+  color: #ffffff;
+  font-size: 1.08rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  box-shadow: 0 9px 22px rgba(216, 0, 86, 0.36);
+}
+.nx-spin-cta:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.nx-spin-count-card {
+  background: linear-gradient(180deg, #f8fbff 0%, #e4eeff 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 26px;
+  padding: 24px 18px;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(148, 179, 232, 0.28);
+}
+.nx-spin-count-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #1e293b;
+  margin-bottom: 14px;
+}
+.nx-spin-count-box {
+  width: 120px;
+  min-height: 82px;
+  margin: 0 auto 12px;
+  border-radius: 20px;
+  background: #f8fbff;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 2px 6px rgba(148, 163, 184, 0.14), 0 4px 14px rgba(148, 179, 232, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.35rem;
+  font-weight: 900;
+  color: #e6005c;
+  font-variant-numeric: tabular-nums;
+}
+.nx-spin-done-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fff1f5;
+  border: 1px solid rgba(236, 15, 101, 0.22);
+  color: #c8004e;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+.nx-spin-buy-btn {
+  width: 100%;
+  max-width: 260px;
+  min-height: 52px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #334155 0%, #1e293b 65%, #0f172a 100%);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.3);
+}
+
+.nx-winner-card {
+  background: linear-gradient(180deg, #f8fbff 0%, #e4eeff 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 26px;
+  padding: 18px 14px 10px;
+  box-shadow: 0 10px 26px rgba(148, 179, 232, 0.28);
+}
+.nx-winner-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #0f172a;
+  padding: 2px 6px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+.nx-winner-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+}
+.nx-winner-row:last-child { border-bottom: none; }
+.nx-winner-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f0126b, #be004b);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(200, 0, 78, 0.22);
+}
+.nx-winner-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx-winner-time {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 2px;
+}
+.nx-winner-amt {
+  background: #15803d;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.88rem;
+  padding: 7px 14px;
+  border-radius: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.nx-winner-amt.free {
+  background: #1d4ed8;
+}
+
+.nx-buy-pack-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.nx-buy-pack {
+  border: 2px solid #e2e8f0;
+  background: #f8fbff;
+  border-radius: 16px;
+  padding: 13px 10px;
+  text-align: center;
+  cursor: pointer;
+}
+.nx-buy-pack strong {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+.nx-buy-pack span {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #e6005c;
+  margin-top: 2px;
+}
+.nx-buy-pack:active { transform: scale(0.97); }
+
+/* =====================================================================
+   REFER PAGE (EXACT MATCH TO SCREENSHOT 2)
+   ===================================================================== */
+.nx-ref-stat-pink {
+  background: linear-gradient(145deg, #f0126b 0%, #c8004e 100%);
+  color: #ffffff;
+  border-radius: 22px;
+  padding: 18px 14px;
+  text-align: center;
+  box-shadow: 0 10px 22px rgba(209, 0, 83, 0.32);
+}
+.nx-ref-stat-ice {
+  background: linear-gradient(180deg, #f8fbff 0%, #e4eeff 100%);
+  color: #0f172a;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 22px;
+  padding: 18px 14px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(148, 179, 232, 0.25);
+}
+.nx-ref-card {
+  background: linear-gradient(180deg, #f8fbff 0%, #e4eeff 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 26px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(148, 179, 232, 0.28);
+}
+.nx-ref-card h3 {
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0 0 14px;
+}
+.nx-ref-link-inner {
+  background: #f8fbff;
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: inset 0 2px 6px rgba(148, 163, 184, 0.14);
+}
+.nx-ref-url-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 11px;
+}
+.nx-ref-copy-cta {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ff1b78 0%, #e6005c 62%, #c4004e 100%);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 7px 16px rgba(216, 0, 86, 0.3);
+}
+.nx-social-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  margin-top: 16px;
+}
+.nx-soc-btn {
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  color: #ffffff !important;
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+}
+.nx-soc-btn:active { transform: scale(0.97); }
+.nx-soc-wa { background: linear-gradient(180deg, #25a553 0%, #167c3c 100%); }
+.nx-soc-fb { background: linear-gradient(180deg, #1d74f5 0%, #1256c4 100%); }
+.nx-soc-tg { background: linear-gradient(180deg, #1896db 0%, #0971ad 100%); }
+.nx-soc-more { background: linear-gradient(180deg, #ff1b78 0%, #c8004e 100%); }
+
+.nx-how-card {
+  background: linear-gradient(180deg, #f8fbff 0%, #e4eeff 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 26px;
+  padding: 20px 18px;
+  box-shadow: 0 10px 26px rgba(148, 179, 232, 0.28);
+}
+.nx-how-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #0f172a;
+  margin-bottom: 18px;
+}
+.nx-how-info-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e6005c;
+  color: #fff;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.nx-how-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.nx-how-step:last-child { margin-bottom: 0; }
+.nx-step-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fde4ee;
+  color: #c8004e;
+  font-weight: 900;
+  font-size: 1.02rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.nx-step-check {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f0126b 0%, #c8004e 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(209, 0, 83, 0.28);
+}
+.nx-how-step h4 {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0 0 3px;
+}
+.nx-how-step.highlight h4 { color: #c8004e; }
+.nx-how-step p {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.5;
+  margin: 0;
+}
+.nx-how-step.highlight p { color: #1e293b; }
+
 </style>
 
   <script type="application/ld+json">
@@ -5473,36 +6300,110 @@ body.app-mode::before {
       </div>
     </header>
 
-    <!-- Slide-over App Menu Drawer -->
+    <!-- Slide-over App Menu Drawer (EXACT MATCH to Screenshot 1) -->
     <div id="app-drawer-backdrop" class="nx-drawer-backdrop hidden"></div>
     <aside id="app-drawer-panel" class="nx-drawer-panel hidden" aria-label="নেভিগেশন মেনু">
-      <div class="nx-drawer-head">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="assets/logo.png" alt="nice X money" style="width:40px;height:40px;border-radius:12px;object-fit:cover;border:2px solid #E6005C;" />
-          <div>
-            <strong style="display:block;font-size:0.98rem;color:#0F172A;">nice X money</strong>
-            <span id="drawer-user-sub" style="font-size:0.74rem;color:#64748B;">অনলাইন</span>
-          </div>
+      <div class="nx-drawer-hero">
+        <div class="nx-drawer-wave" aria-hidden="true">
+          <div class="nx-drawer-sphere"></div>
         </div>
         <button type="button" id="close-app-drawer-btn" class="nx-drawer-close" aria-label="বন্ধ করুন">✕</button>
+        <div class="nx-drawer-avatar-ring">
+          <div class="nx-drawer-avatar">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.2c-4.1 0-7.5 2.1-7.5 4.8V20h15v-1c0-2.7-3.4-4.8-7.5-4.8z"/></svg>
+          </div>
+        </div>
+        <div id="drawer-user-name" class="nx-drawer-username">nice X money</div>
+        <div class="nx-drawer-verified">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EC0F65" d="M12 1.8l2.2 1.8 2.8-.2.9 2.7 2.5 1.4-.7 2.7.7 2.7-2.5 1.4-.9 2.7-2.8-.2L12 22.2l-2.2-1.8-2.8.2-.9-2.7-2.5-1.4.7-2.7-.7-2.7 2.5-1.4.9-2.7 2.8.2L12 1.8z"/>
+            <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.8-4.8"/>
+          </svg>
+          <span id="drawer-verified-label">ভেরিফাইড</span>
+        </div>
+        <button type="button" class="nx-drawer-bal-pill" data-drawer-sub="deposit">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 13h2"/><path d="M4 7V6a2 2 0 0 1 2-2h11"/></svg>
+          <span id="drawer-balance-label">মোট ব্যালেন্স</span>
+          <strong id="drawer-balance-val">৳0.00</strong>
+        </button>
       </div>
+
       <div class="nx-drawer-links">
-        <button type="button" class="nx-drawer-link" data-drawer-tab="home"><span>হোম ড্যাশবোর্ড</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="jobs"><span>মাইক্রো জব</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="products"><span>রিসেলিং / ইনভেস্টমেন্ট</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="my_products"><span>আমার প্রোডাক্ট</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="ads"><span>অ্যাড দেখুন</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-sub="captcha"><span>ক্যাপচা টাইপিং</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-sub="deposit"><span>ডিপোজিট (রিচার্জ)</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-sub="withdraw"><span>উত্তোলন</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-sub="recharge"><span>মোবাইল রিচার্জ</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="refer"><span>রেফার ও টিম</span><span>›</span></button>
-        <button type="button" class="nx-drawer-link" data-drawer-tab="profile"><span>প্রোফাইল</span><span>›</span></button>
-        <button type="button" id="drawer-inbox-btn" class="nx-drawer-link hidden"><span>ইনবক্স মেসেজ</span><span id="drawer-inbox-badge" class="nx-badge-pill">0</span></button>
-        <button type="button" id="drawer-helpline-btn" class="nx-drawer-link"><span>হেল্প লাইন (imo)</span><span>›</span></button>
-        <button type="button" id="drawer-admin-btn" class="nx-drawer-link nx-drawer-admin hidden"><span>অ্যাডমিন প্যানেল</span><span>›</span></button>
-        <button type="button" id="drawer-logout-btn" class="nx-drawer-link nx-drawer-logout"><span>লগআউট</span><span>→</span></button>
+        <button type="button" class="nx-drawer-pill-btn active" data-drawer-tab="home">
+          <span class="nx-dp-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
+          <span>ড্যাশবোর্ড</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="jobs">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg></span>
+          <span>মাইক্রো জব</span>
+        </button>
+        <button type="button" id="drawer-post-job-btn" class="nx-drawer-pill-btn">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <span>জব পোস্ট</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="spin">
+          <span class="nx-dp-ico gold"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg></span>
+          <span>বোনাস ও স্পিন</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="transactions">
+          <span class="nx-dp-ico green"><svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.39 1.66 2.91-.05.87 2.78 2.41 1.63-.95 2.75.95 2.75-2.41 1.63-.87 2.78-2.91-.05L12 22l-2.39-1.66-2.91.05-.87-2.78-2.41-1.63.95-2.75-.95-2.75 2.41-1.63.87-2.78 2.91.05L12 2z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.8-4.8"/></svg></span>
+          <span>পেমেন্ট প্রুফ</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="refer">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-5.5-1.65l-.5.67-.5-.68A3 3 0 0 0 6 6c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2zm-5-2a1 1 0 1 1 0 2h-1.5l.65-1.26A1 1 0 0 1 15 5zM9 5a1 1 0 0 1 .85.74L10.5 7H9a1 1 0 0 1 0-2zm2 14H6v-7h5v7zm7 0h-5v-7h5v7z"/></svg></span>
+          <span>রেফার ও আয়</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="products">
+          <span class="nx-dp-ico green"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/></svg></span>
+          <span>শপ ও রিসেল</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="my_products">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>
+          <span>ইনকাম ও প্রোডাক্ট</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="ads">
+          <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="currentColor"/><text x="12" y="15.2" text-anchor="middle" fill="#fff" font-size="8.8" font-weight="900" font-family="Plus Jakarta Sans,sans-serif">Ad</text></svg></span>
+          <span>অ্যাড দেখুন</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="captcha">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM7 9h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"/></svg></span>
+          <span>ক্যাপচা টাইপিং</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="deposit">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+          <span>ডিপোজিট (রিচার্জ)</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="withdraw">
+          <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+          <span>উত্তোলন</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="recharge">
+          <span class="nx-dp-ico gold"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+          <span>মোবাইল রিচার্জ</span>
+        </button>
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-tab="profile">
+          <span class="nx-dp-ico muted"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 3.5a3.2 3.2 0 1 1-3.2 3.2A3.2 3.2 0 0 1 12 5.5zm0 14.3a7.8 7.8 0 0 1-5.8-2.6c.03-1.93 3.87-3 5.8-3s5.77 1.07 5.8 3a7.8 7.8 0 0 1-5.8 2.6z"/></svg></span>
+          <span>প্রোফাইল</span>
+        </button>
+        <button type="button" id="drawer-inbox-btn" class="nx-drawer-pill-btn hidden">
+          <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+          <span style="flex:1;text-align:left;">ইনবক্স মেসেজ</span>
+          <span id="drawer-inbox-badge" class="nx-badge-pill">0</span>
+        </button>
+        <button type="button" id="drawer-helpline-btn" class="nx-drawer-pill-btn">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+          <span>হেল্প লাইন (imo)</span>
+        </button>
+        <button type="button" id="drawer-admin-btn" class="nx-drawer-pill-btn nx-drawer-admin hidden">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
+          <span>অ্যাডমিন প্যানেল</span>
+        </button>
+        <button type="button" id="drawer-logout-btn" class="nx-drawer-pill-btn nx-drawer-logout">
+          <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+          <span>লগআউট</span>
+        </button>
       </div>
+      <div id="drawer-user-sub" class="hidden">অনলাইন</div>
     </aside>
 
     <main id="app-content" class="app-container nx-main"></main>
@@ -5554,33 +6455,9 @@ body.app-mode::before {
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
   <script src="firebase-config.js"></script>
   <script type="module">
-import {
-  doc,
-  getDoc,
-  writeBatch,
-  updateDoc,
-  deleteDoc,
-  setDoc,
-  serverTimestamp,
-  getFirestore,
-  collection,
-  query,
-  where,
-  onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {
-  initializeApp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  GoogleAuthProvider,
-  updateProfile,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { GoogleAuthProvider, createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 // --- firebase-config.js ---
 // Shared Firebase configuration matching the nice X money Android app.
@@ -5611,6 +6488,7 @@ const AD_REWARDS = [
   { label: "৳1.00", coins: 1000 },
   { label: "৳2.00", coins: 2000 }
 ];
+
 function renderAdminView(state, helpers) {
   const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt } = helpers;
   const tab = state.adminTab || "updates";
@@ -5717,7 +6595,7 @@ function renderAdminView(state, helpers) {
           </div>
           <div>
             <label class="form-label">রেফার কমিশন (%)</label>
-            <input type="number" id="adm-ref-pct" class="plain-input" min="0" max="50" value="${Number(ac.referralCommissionPercent ?? 10)}" />
+            <input type="number" id="adm-ref-pct" class="plain-input" min="0" max="50" value="${Number(ac.referralCommissionPercent ?? 5)}" />
           </div>
           <div>
             <label class="form-label">ম্যাক্স ডিপোজিট</label>
@@ -5910,6 +6788,7 @@ function renderAdminView(state, helpers) {
     ${body}
   `;
 }
+
 function bindAdminEvents(root, ctx) {
   const { db, state, showToast, renderApp, goTab, makeId, safeUrl, openModal, closeModal } = ctx;
 
@@ -6439,7 +7318,7 @@ const state = {
     minDeposit: 500,
     maxDeposit: 100000,
     minWithdraw: 200,
-    referralCommissionPercent: 10,
+    referralCommissionPercent: 5,
     appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/"
   },
   transactions: [],
@@ -6509,8 +7388,24 @@ const state = {
   webPublic: {},
   unsubscribers: [],
   telegramShown: false,
-  homeTrustOpen: false
+  homeTrustOpen: false,
+  spinPlays: [],
+  spinRotation: 0,
+  isSpinning: false
 };
+
+const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const SPIN_PRICE_BDT = 10;
+const SPIN_SLICES = [
+  { label: "12 TK", kind: "CASH", amount: 12, color: "#d8ec0a", textColor: "#111827" },
+  { label: "30 TK", kind: "CASH", amount: 30, color: "#10d808", textColor: "#0f172a" },
+  { label: "2 TK", kind: "CASH", amount: 2, color: "#720264", textColor: "#ffffff" },
+  { label: "20 TK", kind: "CASH", amount: 20, color: "#e600df", textColor: "#ffffff" },
+  { label: "5 TK", kind: "CASH", amount: 5, color: "#ff0000", textColor: "#ffffff" },
+  { label: "15 TK", kind: "CASH", amount: 15, color: "#0a0a0a", textColor: "#ffffff" },
+  { label: "FREE SPIN", kind: "FREE_SPIN", amount: 0, color: "#0717f0", textColor: "#ffffff" },
+  { label: "50 TK", kind: "CASH", amount: 50, color: "#ffffff", textColor: "#0f172a" }
+];
 
 const APK_BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 const APK_EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -6570,12 +7465,24 @@ function updateApkChromeLabels() {
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
   setText("top-lang-label", isBn ? "English" : "বাংলা");
   setText("drawer-user-sub", state.profile?.phone || state.profile?.email || (isBn ? "অনলাইন" : "Online"));
+  setText("drawer-user-name", state.profile?.name || "nice X money");
+  setText("drawer-verified-label", isBn ? "ভেরিফাইড" : "Verified");
+  setText("drawer-balance-label", isBn ? "মোট ব্যালেন্স" : "Total Balance");
+  if (state.profile) {
+    setText("drawer-balance-val", formatWalletBdt(state.profile.balance, state.profile.balancePoisha || 0, true));
+  }
   const navMap = isBn
     ? { home: "হোম", jobs: "মাইক্রো জব", bonus: "বোনাস", refer: "রেফার", profile: "প্রোফাইল" }
     : { home: "Home", jobs: "Micro Jobs", bonus: "Bonus", refer: "Refer", profile: "Profile" };
   document.querySelectorAll("[data-nav-label]").forEach((el) => {
     const k = el.dataset.navLabel;
     if (navMap[k]) el.textContent = navMap[k];
+  });
+  document.querySelectorAll(".nx-drawer-pill-btn[data-drawer-tab]").forEach((el) => {
+    el.classList.toggle("active", !state.subView && state.activeTab === el.dataset.drawerTab);
+  });
+  document.querySelectorAll(".nx-drawer-pill-btn[data-drawer-sub]").forEach((el) => {
+    el.classList.toggle("active", state.subView === el.dataset.drawerSub);
   });
   const unread = (state.userMessages || []).filter((m) => !m.read).length;
   const inboxBtn = document.getElementById("top-inbox-btn");
@@ -7033,6 +7940,11 @@ function subscribeUserData(uid) {
     renderApp();
   }, () => {}));
 
+  add(onSnapshot(collection(db, "spin_plays"), (snap) => {
+    state.spinPlays = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() }))).slice(0, 40);
+    if (state.subView === "spin" && !state.isSpinning) renderApp();
+  }, () => {}));
+
   add(onSnapshot(query(collection(db, "micro_jobs"), where("status", "==", "ACTIVE")), (snap) => {
     state.microJobs = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     renderApp();
@@ -7307,7 +8219,7 @@ function showInboxModal() {
       <div style="border:1px solid ${m.read ? "#E2E8F0" : "#9333EA"};background:${m.read ? "#F8FAFC" : "#F5F3FF"};border-radius:12px;padding:10px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
           <strong style="font-size:0.88rem;color:#1E293B;">${escapeHtml(m.title)}</strong>
-          ${!m.read ? `<button type="button" class="btn-sm btn-green-pill" data-read-msg="${escapeHtml(m.id)}">${isBn ? "পড়া হয়েছে" : "Read"}</button>` : `<span style="color:#16A34A;font-size:0.75rem;font-weight:800;">✓</span>`}
+          ${!m.read ? `<button type="button" class="btn-sm btn-green-pill" data-read-msg="${escapeHtml(m.id)}">${isBn ? "পড়া হয়েছে" : "Read"}</button>` : `<span class="nx-tx-check-circle" aria-label="Read" style="width:22px;height:22px;">${CHECK_SVG}</span>`}
         </div>
         <p style="font-size:0.8rem;color:#475569;margin-top:4px;">${escapeHtml(m.body)}</p>
         <small style="color:#94A3B8;">${escapeHtml(formatTimestamp(m.createdAt))}</small>
@@ -7445,7 +8357,7 @@ function showAboutModal() {
 // ---------- Navigation Helpers ----------
 function goTab(tab) {
   if (tab === "bonus") {
-    showCheckInModal();
+    openSubView("spin");
     return;
   }
   if (state.adTimer.opened && !state.adTimer.ready && tab !== "ads") {
@@ -7505,6 +8417,7 @@ function renderApp() {
   }
   const wp = { ...state.appConfig, ...state.webPublic };
   if (state.subView === "captcha") html = wp.enableCaptcha === false && !state.isAdmin ? `<div class="empty-state">ক্যাপচা টাইপিং সাময়িকভাবে বন্ধ আছে।</div>` : renderCaptchaView();
+  else if (state.subView === "spin") html = renderSpinView();
   else if (state.subView === "deposit") html = renderDepositView();
   else if (state.subView === "withdraw") html = renderWithdrawView();
   else if (state.subView === "recharge") html = renderRechargeView();
@@ -7549,11 +8462,11 @@ function txRowHtml(tx) {
         <div class="tx-title">${escapeHtml(tx.title || tx.method || "Transaction")}</div>
         <div class="tx-desc">${escapeHtml(tx.description || "")}</div>
         <div class="tx-desc">${escapeHtml(formatTimestamp(tx.createdAt))}</div>
-        ${done ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#E8F8EE;color:#16A34A;border:1px solid rgba(22,163,74,.28);border-radius:8px;padding:3px 8px;font-size:.72rem;font-weight:700;margin-top:5px;">✓ ${isBn ? "আপনার কাজ পুনরায় সফল হয়েছে" : "Completed successfully"}</div>` : ""}
+        ${done ? `<div class="apk-success-chip-bar">${CHECK_SVG}<span>${isBn ? "আপনার কাজ সফল হয়েছে" : "Completed successfully"}</span></div>` : ""}
       </div>
       <div class="tx-status-col">
         <div class="tx-amount ${isCredit ? "credit" : "debit"}">${sign}${amtStr}</div>
-        ${done ? `<div style="width:28px;height:28px;border-radius:50%;background:#16A34A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;margin-left:auto;">✓</div>` : statusPillHtml(tx.status)}
+        ${done ? `<div class="nx-tx-check-circle" aria-label="Completed">${CHECK_SVG}</div>` : statusPillHtml(tx.status)}
       </div>
     </div>
   `;
@@ -7699,7 +8612,7 @@ function showActionSuccessModal(title, subtitle, amountLabel) {
   const isBn = state.lang !== "en";
   openModal(`
     <div class="apk-success-modal">
-      <div class="apk-success-circle">✓</div>
+      <div class="apk-success-circle">${CHECK_SVG}</div>
       <h3 style="font-size:1.2rem;font-weight:900;color:#0F172A;margin:0 0 6px;">${escapeHtml(title)}</h3>
       <p style="font-size:0.88rem;color:#475569;margin:0;line-height:1.45;">${escapeHtml(subtitle)}</p>
       ${amountLabel ? `<div class="apk-success-amt-pill">${escapeHtml(amountLabel)}</div>` : ""}
@@ -7726,7 +8639,7 @@ function showRechargeHistoryModal() {
             <div style="min-width:0;flex:1;">
               <strong style="font-size:0.86rem;color:#0F172A;">${escapeHtml(opName)} • ${escapeHtml(order.accountNumber)}</strong>
               <div style="font-size:0.72rem;color:#64748B;">${escapeHtml(formatTimestamp(order.createdAt))}</div>
-              ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">✓ ${isBn ? "রিচার্জ সফল হয়েছে" : "Recharge successful"}</div>` : ""}
+              ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">${CHECK_SVG}<span>${isBn ? "রিচার্জ সফল হয়েছে" : "Recharge successful"}</span></div>` : ""}
             </div>
             <div style="text-align:right;flex-shrink:0;">
               <strong style="color:#E11D48;font-size:0.9rem;">৳${Number(order.amount || 0)}</strong>
@@ -8153,7 +9066,7 @@ function activePkgCardHtml(up) {
           <div class="apk-active-pkg-title">${escapeHtml(up.packageNameBn || up.packageNameEn)}</div>
           <div class="apk-active-pkg-meta">৳${Number(up.price || 0)}.00 • ${dur} ${isBn ? "দিন" : "days"} • ${isBn ? "প্রতিদিন কালেক্ট:" : "Daily:"} ৳${daily}.00</div>
         </div>
-        <span class="apk-status-active">✓ ${up.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(up.status)}</span>
+        <span class="apk-status-active">${CHECK_SVG}<span>${up.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(up.status)}</span></span>
       </div>
       <div class="apk-progress-track"><div class="apk-progress-fill" style="width:${pct}%;"></div></div>
       <div class="apk-active-pkg-stats">
@@ -8165,7 +9078,7 @@ function activePkgCardHtml(up) {
           ${canCollect ? (isBn ? `কালেক্ট করুন (৳${daily})` : `Collect (৳${daily})`) : (remMs > 0 ? formatCooldown(remMs) : (isBn ? "সম্পন্ন" : "Done"))}
         </button>
         <button type="button" class="apk-work-proof-btn" data-open-task-proof="${escapeHtml(up.id)}">
-          ✓ ${isBn ? "কাজ জমা দিন" : "Submit Work"}
+          ${CHECK_SVG}<span>${isBn ? "কাজ জমা দিন" : "Submit Work"}</span>
         </button>
       </div>
     </div>
@@ -8726,11 +9639,11 @@ function walletMethodSelectorHtml(selectedMethod, dataAttr) {
     <div class="apk-method-row">
       <button type="button" class="apk-method-tile ${selectedMethod === "BKASH" ? "selected" : ""}" ${dataAttr}="BKASH" aria-label="bKash">
         <img src="assets/bkash.jpg" alt="bKash" />
-        ${selectedMethod === "BKASH" ? `<span class="apk-method-check">✓</span>` : `<span class="apk-method-bar bkash"></span>`}
+        ${selectedMethod === "BKASH" ? `<span class="apk-method-check">${CHECK_SVG}</span>` : `<span class="apk-method-bar bkash"></span>`}
       </button>
       <button type="button" class="apk-method-tile ${selectedMethod === "NAGAD" ? "selected" : ""}" ${dataAttr}="NAGAD" aria-label="Nagad">
         <img src="assets/nagad.jpg" alt="Nagad" />
-        ${selectedMethod === "NAGAD" ? `<span class="apk-method-check">✓</span>` : `<span class="apk-method-bar nagad"></span>`}
+        ${selectedMethod === "NAGAD" ? `<span class="apk-method-check">${CHECK_SVG}</span>` : `<span class="apk-method-bar nagad"></span>`}
       </button>
     </div>
   `;
@@ -8756,6 +9669,19 @@ function renderDepositView() {
         <div class="apk-wallet-seg">
           <button type="button" class="apk-wallet-seg-btn active" data-open-sub="deposit">${isBn ? "রিচার্জ" : "Deposit"}</button>
           <button type="button" class="apk-wallet-seg-btn" data-open-sub="withdraw">${isBn ? "উত্তোলন" : "Withdraw"}</button>
+        </div>
+      </div>
+
+      <div class="nx-dep-notice">
+        <span class="nx-dep-notice-ico" aria-hidden="true">${APK_SVG.megaphone}</span>
+        <div style="min-width:0;flex:1;">
+          <h4>${isBn ? "জরুরি ডিপোজিট নোটিশ" : "Important Deposit Notice"}</h4>
+          <ul>
+            <li>${isBn ? "শুধুমাত্র নিচের অফিসিয়াল বিকাশ/নগদ নম্বরে <strong>সেন্ড মানি</strong> করুন।" : "Use <strong>Send Money</strong> to the official bKash/Nagad number below."}</li>
+            <li>${isBn ? "সঠিক <strong>TrxID</strong> ও প্রেরক নম্বর দিন; ভুয়া তথ্য দিলে অ্যাকাউন্ট বাতিল হবে।" : "Submit a valid <strong>TrxID</strong> and sender number; fake requests are rejected."}</li>
+            <li>${isBn ? `ডিপোজিট সীমা: <strong>৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • অ্যাডমিন যাচাইয়ের পর ব্যালেন্স যোগ হবে।` : `Limits: <strong>৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • Credited after admin verification.`}</li>
+          </ul>
+          <div class="nx-dep-ref-chip">${CHECK_SVG}<span>${isBn ? "রেফার বোনাস: বন্ধু ডিপোজিটে ৫% কমিশন (৳১,০০০-এ ৫০ টাকা)!" : "Refer Bonus: 5% commission on friend deposits (৳50 per ৳1,000)!"}</span></div>
         </div>
       </div>
 
@@ -8810,7 +9736,7 @@ function renderDepositView() {
         </div>
 
         <label class="apk-attach-btn ${state.depositProofBase64 ? "attached" : ""}" for="dep-proof-file">
-          ${state.depositProofBase64 ? "<span>✓</span>" : APK_SVG.clip}
+          ${state.depositProofBase64 ? `<span class="nx-check-inline" style="color:#16a34a;">${CHECK_SVG}</span>` : APK_SVG.clip}
           <span>${state.depositProofBase64 ? (isBn ? "স্ক্রিনশট সংযুক্ত হয়েছে" : "Screenshot attached") : (isBn ? "পেমেন্ট স্ক্রিনশট নির্বাচন করুন (ঐচ্ছিক)" : "Attach payment screenshot (optional)")}</span>
         </label>
         <input type="file" id="dep-proof-file" accept="image/*" style="display:none;" />
@@ -8836,7 +9762,7 @@ function renderDepositView() {
                 <strong style="font-size:0.92rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(mName)} • TrxID: ${escapeHtml(d.transactionId)}</strong>
                 <div style="font-size:0.76rem;color:#64748B;">${isBn ? "প্রেরক:" : "From:"} ${escapeHtml(d.senderNumber || "")}</div>
                 <div style="font-size:0.72rem;color:#94A3B8;">${escapeHtml(formatTimestamp(d.createdAt))}</div>
-                ${done ? `<div class="apk-success-chip-bar">✓ ${isBn ? "আপনার ডিপোজিট পুনরায় সফল হয়েছে" : "Deposit credited successfully"}</div>` : ""}
+                ${done ? `<div class="apk-success-chip-bar">${CHECK_SVG}<span>${isBn ? "আপনার ডিপোজিট সফল হয়েছে" : "Deposit credited successfully"}</span></div>` : ""}
               </div>
               <div style="text-align:right;flex-shrink:0;">
                 <div style="color:#16A34A;font-size:1rem;font-weight:900;">৳${Number(d.amount || 0)}</div>
@@ -8947,7 +9873,7 @@ function renderWithdrawView() {
               <div class="apk-tl-box"><span class="apk-tl-ico indigo">${APK_SVG.calendar}</span><div style="min-width:0;"><small>${isBn ? "কোন দিনে" : "Day"}</small><strong>${escapeHtml(tl.day)}</strong></div></div>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
-              ${done ? `<div class="apk-success-chip-bar" style="margin-top:0;">✓ ${isBn ? "আপনার উত্তোলন পুনরায় সফল হয়েছে" : "Withdrawal completed"}</div>` : `<span></span>`}
+              ${done ? `<div class="apk-success-chip-bar" style="margin-top:0;">${CHECK_SVG}<span>${isBn ? "আপনার উত্তোলন পুনরায় সফল হয়েছে" : "Withdrawal completed"}</span></div>` : `<span></span>`}
               ${statusPillHtml(wd.status)}
             </div>
           </div>`;
@@ -9000,7 +9926,7 @@ function renderRechargeView() {
           <button type="button" class="apk-op-tile ${op === o.id ? "selected" : ""}" data-op-id="${o.id}">
             <img src="${o.img}" alt="${escapeHtml(isBn ? o.labelBn : o.label)}" />
             <span class="apk-op-name">${escapeHtml(isBn ? o.labelBn : o.label)}</span>
-            ${op === o.id ? `<span class="apk-op-check">✓</span>` : ""}
+            ${op === o.id ? `<span class="apk-op-check">${CHECK_SVG}</span>` : ""}
           </button>`).join("")}
       </div>
 
@@ -9059,7 +9985,7 @@ function renderRechargeView() {
                   <div style="min-width:0;">
                     <strong style="font-size:0.9rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ordName)} • ${escapeHtml(order.accountNumber)}</strong>
                     <div style="font-size:0.74rem;color:#64748B;">${escapeHtml(formatTimestamp(order.createdAt))}</div>
-                    ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">✓ ${isBn ? "আপনার রিচার্জ সফল হয়েছে" : "Recharge successful"}</div>` : ""}
+                    ${done ? `<div class="apk-success-chip-bar" style="margin-top:4px;">${CHECK_SVG}<span>${isBn ? "আপনার রিচার্জ সফল হয়েছে" : "Recharge successful"}</span></div>` : ""}
                   </div>
                 </div>
                 <div style="text-align:right;flex-shrink:0;">
@@ -9225,64 +10151,427 @@ function renderTransactionsView() {
   `;
 }
 
-// ---------- REFER TAB (EXACT APK SCREENSHOT 6) ----------
-function renderReferView() {
+// ---------- SPIN & WIN VIEW (EXACT MATCH TO SCREENSHOTS 3, 4 & 5) ----------
+function buildSpinWheelSvg() {
+  const cx = 150, cy = 150, r = 132, rimR = 141;
+  const slices = SPIN_SLICES.map((sl, i) => {
+    const startDeg = i * 45 - 90;
+    const endDeg = startDeg + 45;
+    const rad1 = (startDeg * Math.PI) / 180;
+    const rad2 = (endDeg * Math.PI) / 180;
+    const x1 = cx + r * Math.cos(rad1);
+    const y1 = cy + r * Math.sin(rad1);
+    const x2 = cx + r * Math.cos(rad2);
+    const y2 = cy + r * Math.sin(rad2);
+    const midDeg = startDeg + 22.5;
+    const midRad = (midDeg * Math.PI) / 180;
+    const tx = cx + 86 * Math.cos(midRad);
+    const ty = cy + 86 * Math.sin(midRad);
+    return `
+      <path d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 0,1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${sl.color}" />
+      <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" fill="${sl.textColor}" font-size="${sl.label.length > 6 ? 12.5 : 14.5}" font-weight="900" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle" dominant-baseline="central" transform="rotate(${midDeg + 90} ${tx.toFixed(2)} ${ty.toFixed(2)})">${sl.label}</text>
+    `;
+  }).join("");
+  const dots = Array.from({ length: 36 }).map((_, i) => {
+    const a = (i * 10 * Math.PI) / 180;
+    const dx = cx + rimR * Math.cos(a);
+    const dy = cy + rimR * Math.sin(a);
+    return `<circle cx="${dx.toFixed(2)}" cy="${dy.toFixed(2)}" r="2.7" fill="#ffffff" />`;
+  }).join("");
+  return `<svg viewBox="0 0 300 300" aria-label="Spin Wheel">
+    <circle cx="150" cy="150" r="149" fill="#0f172a" />
+    ${slices}
+    <circle cx="150" cy="150" r="${r}" fill="none" stroke="rgba(15,23,42,0.18)" stroke-width="1.5" />
+    ${dots}
+  </svg>`;
+}
+
+function renderSpinView() {
   const isBn = state.lang !== "en";
-  const code = state.profile.referralCode || "";
-  const link = cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev";
-  const commPct = Number(state.appConfig.referralCommissionPercent || 10);
-  const totalRefIncome = state.referrals.reduce((s, r) => s + Number(r.commissionAmount || 0), 0);
+  const p = state.profile;
+  const credits = Number(p.spinCredits || 0);
+  const doneCount = Number(p.totalSpinsDone || 0);
+  const winners = state.spinPlays || [];
 
   return `
     ${renderScrollingNoticeBar()}
-    <div class="apk-glass-card" style="text-align:center;padding:20px 18px;">
-      <div style="display:inline-flex;align-items:center;gap:6px;background:#EAF1FF;color:#2563EB;border:1px solid rgba(37,99,235,0.22);border-radius:999px;padding:6px 14px;font-size:0.84rem;font-weight:800;margin-bottom:10px;">
-        ${APK_SVG.gift} <span>${isBn ? "রেফার ও বোনাস" : "REFER & EARN"}</span>
-      </div>
-      <p style="font-size:0.9rem;color:#475569;line-height:1.5;">
-        ${isBn ? "আপনার বন্ধুদের আমন্ত্রণ জানান এবং তারা অ্যাকাউন্ট ভেরিফাই করলেই আকর্ষণীয় বোনাস পান!" : "Invite your friends and earn exciting bonuses when they join!"}
-      </p>
-    </div>
 
-    <div class="apk-ref-stats-row">
-      <div class="apk-ref-stat-blue">
-        <div class="apk-ref-stat-icon" style="background:rgba(255,255,255,0.2);color:#fff;">${APK_SVG.wallet}</div>
-        <div style="font-size:0.84rem;opacity:0.9;font-weight:600;">${isBn ? "মোট ইনকাম" : "Total Income"}</div>
-        <div style="font-size:1.5rem;font-weight:800;margin-top:3px;">৳${totalRefIncome.toLocaleString("en-US")}</div>
+    <div class="nx-spin-rules">
+      <div class="nx-spin-rules-ico" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-5.5-1.65l-.5.67-.5-.68A3 3 0 0 0 6 6c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2zm-5-2a1 1 0 1 1 0 2h-1.5l.65-1.26A1 1 0 0 1 15 5zM9 5a1 1 0 0 1 .85.74L10.5 7H9a1 1 0 0 1 0-2zm2 14H6v-7h5v7zm7 0h-5v-7h5v7z"/></svg>
       </div>
-      <div class="apk-ref-stat-white">
-        <div class="apk-ref-stat-icon" style="background:#EAF1FF;color:#2563EB;">${APK_SVG.group}</div>
-        <div style="font-size:0.84rem;color:#475569;font-weight:600;">${isBn ? "মোট রেফার" : "Total Refer"}</div>
-        <div style="font-size:1.55rem;font-weight:800;color:#1E293B;margin-top:3px;">${Number(state.profile.referralCount || 0)} <span style="font-size:0.88rem;color:#475569;font-weight:600;">${isBn ? "জন" : "users"}</span></div>
+      <div>
+        <h3>${isBn ? "স্পিন নিয়মাবলী" : "Spin Rules"}</h3>
+        <p>${isBn ? `স্পিন ঘুরিয়ে আপনি দারুণ সব প্রাইজ জিততে পারেন। জেতা টাকা সাথে সাথে আপনার মেইন ব্যালেন্সে যোগ হয়ে যাবে! (ব্যালেন্স ছাড়া স্পিন করা যাবে না — প্রতি স্পিন ৳${toBnDigits(SPIN_PRICE_BDT)})` : `Spin to win instant cash prizes added straight to your main balance! (Paid spins only: ৳${SPIN_PRICE_BDT} per spin)`}</p>
       </div>
     </div>
 
-    <div class="apk-glass-card" style="text-align:center;padding:20px 18px;">
-      <h3 style="font-size:1.12rem;font-weight:800;color:#1E293B;margin-bottom:13px;">${isBn ? "আপনার ইউনিক রেফারেল লিংক" : "Your Unique Referral Link"}</h3>
-      <div class="apk-ref-link-box">
-        <div style="font-size:0.9rem;font-weight:700;color:#1E293B;word-break:break-all;">${escapeHtml(link)}</div>
-        <button type="button" class="apk-ref-copy-btn" id="copy-ref-link-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${APK_SVG.copy} <span>${isBn ? "কপি করুন" : "Copy Link"}</span></button>
+    <div class="nx-spin-card">
+      <div class="nx-spin-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/></svg>
+        <span>${isBn ? "স্পিন করুন ও জিতুন" : "Spin & Win"}</span>
       </div>
-      <button type="button" class="apk-ref-code-bar" id="copy-ref-code-btn">
-        <span style="color:#475569;font-weight:600;">${isBn ? "আপনার ইনভাইট কোড" : "Your Invite Code"}</span>
-        <strong style="display:inline-flex;align-items:center;gap:6px;">${escapeHtml(code)} ${APK_SVG.copy}</strong>
+      <h2 class="nx-spin-heading">${isBn ? "ভাগ্য পরীক্ষা করুন" : "Try Your Luck"}</h2>
+
+      <div class="nx-spin-wheel-wrap">
+        <div class="nx-spin-pointer" aria-hidden="true"></div>
+        <div class="nx-spin-outer-glow">
+          <div id="nx-spin-rotator" class="nx-spin-rotator" style="transform:rotate(${state.spinRotation || 0}deg);">
+            ${buildSpinWheelSvg()}
+          </div>
+          <div class="nx-spin-cap" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <button type="button" id="nx-spin-now-btn" class="nx-spin-cta" ${state.isSpinning ? "disabled" : ""}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="#fff"/><polygon points="10,8 16,12 10,16" fill="#e6005c"/></svg>
+        <span>${state.isSpinning ? (isBn ? "ঘুরছে..." : "Spinning...") : (isBn ? "ঘুরাতে ক্লিক করুন" : "Click to Spin")}</span>
       </button>
-      <div class="apk-share-row">
-        <button type="button" class="apk-share-pill" style="color:#2563EB;display:inline-flex;align-items:center;justify-content:center;gap:5px;" id="share-native-btn">${APK_SVG.share} <span>${isBn ? "শেয়ার করুন" : "Share"}</span></button>
-        <a href="https://wa.me/?text=${encodeURIComponent(`nice X money • Code: ${code} • ${link}`)}" target="_blank" rel="noopener" class="apk-share-pill" style="color:#16A34A;border-color:rgba(22,163,74,.35);">${isBn ? "হোয়াটসঅ্যাপ" : "WhatsApp"}</a>
-        <a href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`nice X money • Code: ${code}`)}" target="_blank" rel="noopener" class="apk-share-pill" style="color:#0088CC;border-color:rgba(0,136,204,.35);">${isBn ? "টেলিগ্রাম" : "Telegram"}</a>
+    </div>
+
+    <div class="nx-spin-count-card">
+      <div class="nx-spin-count-title">${isBn ? "আপনার স্পিন সংখ্যা" : "Your Spin Count"}</div>
+      <div class="nx-spin-count-box">${isBn ? toBnDigits(credits) : credits}</div>
+      <div class="nx-spin-done-pill">
+        ${isBn ? `আপনি মোট ${toBnDigits(doneCount)} বার স্পিন করেছেন` : `Total spins played: ${doneCount}`}
       </div>
-      <p style="font-size:0.78rem;color:#475569;margin-top:11px;line-height:1.45;">
-        ${isBn ? `ইনভাইট করা সদস্য সফলভাবে নিবন্ধন করে বৈধ প্যাকেজ বা কাজ সম্পন্ন করলে যাচাইকৃত কমিশন যোগ হবে। (${commPct}%)` : `Verified referral commission (${commPct}%) applies once invited members register and qualify.`}
+      <div>
+        <button type="button" id="nx-buy-spin-btn" class="nx-spin-buy-btn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/></svg>
+          <span>${isBn ? "আরও স্পিন কিনুন" : "Buy More Spins"}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nx-winner-card">
+      <div class="nx-winner-head">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span>${isBn ? "গ্লোবাল উইনার লিস্ট" : "Global Winner List"}</span>
+      </div>
+      ${winners.length ? winners.map((w) => {
+        const nm = String(w.userName || "User").trim();
+        const ini = nm.charAt(0).toUpperCase();
+        const isFree = w.kind === "FREE_SPIN";
+        return `
+          <div class="nx-winner-row">
+            <span class="nx-winner-avatar">${escapeHtml(ini)}</span>
+            <div style="min-width:0;flex:1;">
+              <div class="nx-winner-name">${escapeHtml(nm)}</div>
+              <div class="nx-winner-time">${escapeHtml(relativeTimeText(w.createdAt, isBn))}</div>
+            </div>
+            <span class="nx-winner-amt ${isFree ? "free" : ""}">${isFree ? (isBn ? "ফ্রি স্পিন" : "FREE SPIN") : `+ ৳${Number(w.prizeAmount || 0).toFixed(2)}`}</span>
+          </div>
+        `;
+      }).join("") : `
+        <div style="text-align:center;color:#64748b;font-weight:700;padding:24px 8px;">
+          ${isBn ? "এখনো কোনো স্পিন উইনার নেই — প্রথম উইনার হোন আপনিই!" : "No spin winners yet — be the first!"}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function openBuySpinModal() {
+  const isBn = state.lang !== "en";
+  const bal = Math.floor(Number(state.profile?.balance || 0));
+  const packs = [1, 3, 5, 10];
+  openModal(`
+    <div class="modal-header">
+      <h3 style="font-size:1.1rem;font-weight:900;color:#0f172a;">${isBn ? "স্পিন কিনুন (ব্যালেন্স দিয়ে)" : "Buy Spins with Balance"}</h3>
+      <button type="button" class="modal-close-btn" data-close-modal>✕</button>
+    </div>
+    <p style="font-size:0.86rem;color:#475569;font-weight:600;margin-bottom:4px;">
+      ${isBn ? `বর্তমান ব্যালেন্স: <strong style="color:#e6005c;">৳${bal}</strong> • প্রতি স্পিন <strong>৳${toBnDigits(SPIN_PRICE_BDT)}</strong>` : `Balance: <strong style="color:#e6005c;">৳${bal}</strong> • ৳${SPIN_PRICE_BDT} per spin`}
+    </p>
+    <div class="nx-buy-pack-grid">
+      ${packs.map((q) => `
+        <button type="button" class="nx-buy-pack" data-buy-spin-qty="${q}">
+          <strong>${isBn ? `${toBnDigits(q)}টি স্পিন` : `${q} Spin${q > 1 ? "s" : ""}`}</strong>
+          <span>৳${q * SPIN_PRICE_BDT}</span>
+        </button>
+      `).join("")}
+    </div>
+    <button type="button" class="apk-ref-copy-cta" data-open-sub-modal="deposit" style="margin-top:6px;">
+      ${isBn ? "ব্যালেন্স কম? ডিপোজিট করুন" : "Low balance? Deposit Now"}
+    </button>
+  `);
+  const modal = document.getElementById("modal-root");
+  modal?.querySelector("[data-open-sub-modal='deposit']")?.addEventListener("click", () => {
+    closeModal();
+    openSubView("deposit");
+  });
+  modal?.querySelectorAll("[data-buy-spin-qty]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const qty = parseInt(btn.dataset.buySpinQty, 10) || 1;
+      const cost = qty * SPIN_PRICE_BDT;
+      if (cost > Math.floor(Number(state.profile?.balance || 0))) {
+        showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই! আগে ডিপোজিট করুন।" : "Insufficient balance! Deposit first.", true);
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const txId = makeId("sbuy");
+        const prevBal = Math.floor(Number(state.profile.balance || 0));
+        const prevSpins = Number(state.profile.spinCredits || 0);
+        const batch = writeBatch(db);
+        batch.update(doc(db, "users", state.user.uid), {
+          balance: prevBal - cost,
+          spinCredits: prevSpins + qty,
+          lastSpinBuyId: txId,
+          updatedAt: serverTimestamp()
+        });
+        batch.set(doc(db, "transactions", txId), {
+          userId: state.user.uid,
+          type: "WITHDRAW",
+          amount: cost,
+          amountPoisha: 0,
+          title: isBn ? `স্পিন ক্রয় (${toBnDigits(qty)}টি)` : `Bought ${qty} Spins`,
+          description: isBn ? `প্রতি স্পিন ৳${toBnDigits(SPIN_PRICE_BDT)}` : `৳${SPIN_PRICE_BDT} each`,
+          method: "SPIN_BUY",
+          referenceId: state.user.uid,
+          status: "COMPLETED",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        await batch.commit();
+        closeModal();
+        showActionSuccessModal(
+          isBn ? "স্পিন ক্রয় সফল!" : "Spins Purchased!",
+          isBn ? `আপনার একাউন্টে ${toBnDigits(qty)}টি স্পিন যোগ হয়েছে।` : `${qty} spin(s) added to your account.`,
+          `৳${cost} • +${qty} Spin`
+        );
+      } catch (err) {
+        showToast(err?.message || (isBn ? "স্পিন কেনা যায়নি।" : "Could not purchase spins."), true);
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function pickWeightedSpinIndex() {
+  // Balanced weighted odds matching real wheel slices
+  const weights = [
+    { idx: 2, w: 30 }, // 2 TK
+    { idx: 4, w: 28 }, // 5 TK
+    { idx: 0, w: 16 }, // 12 TK
+    { idx: 5, w: 10 }, // 15 TK
+    { idx: 6, w: 8 },  // FREE SPIN
+    { idx: 3, w: 4 },  // 20 TK
+    { idx: 1, w: 3 },  // 30 TK
+    { idx: 7, w: 1 }   // 50 TK
+  ];
+  const total = weights.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const item of weights) {
+    r -= item.w;
+    if (r <= 0) return item.idx;
+  }
+  return 2;
+}
+
+async function handleSpinClick() {
+  const isBn = state.lang !== "en";
+  if (state.isSpinning) return;
+  const credits = Number(state.profile?.spinCredits || 0);
+  if (credits < 1) {
+    showToast(isBn ? "ব্যালেন্স ছাড়া স্পিন করা যাবে না! আগে স্পিন কিনুন।" : "Please buy spins with your balance first!", true);
+    openBuySpinModal();
+    return;
+  }
+  state.isSpinning = true;
+  const btn = document.getElementById("nx-spin-now-btn");
+  if (btn) btn.disabled = true;
+
+  const idx = pickWeightedSpinIndex();
+  const prize = SPIN_SLICES[idx];
+  const targetOffset = (360 - (idx * 45 + 22.5)) % 360;
+  const current = state.spinRotation || 0;
+  const currentMod = ((current % 360) + 360) % 360;
+  const delta = ((targetOffset - currentMod) + 360) % 360;
+  const nextRot = current + 360 * 6 + delta;
+  state.spinRotation = nextRot;
+
+  const rotator = document.getElementById("nx-spin-rotator");
+  if (rotator) rotator.style.transform = `rotate(${nextRot}deg)`;
+
+  setTimeout(async () => {
+    try {
+      const playId = makeId("splay");
+      const prevBal = Math.floor(Number(state.profile?.balance || 0));
+      const prevInc = Math.floor(Number(state.profile?.totalIncome || 0));
+      const prevSpins = Number(state.profile?.spinCredits || 0);
+      const prevDone = Number(state.profile?.totalSpinsDone || 0);
+      const isFree = prize.kind === "FREE_SPIN";
+      const cashAmt = isFree ? 0 : prize.amount;
+
+      const batch = writeBatch(db);
+      batch.set(doc(db, "spin_plays", playId), {
+        userId: state.user.uid,
+        userName: String(state.profile?.name || "User").slice(0, 80),
+        kind: prize.kind,
+        prizeAmount: cashAmt,
+        spinCost: 1,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      batch.update(doc(db, "users", state.user.uid), {
+        balance: prevBal + cashAmt,
+        totalIncome: prevInc + cashAmt,
+        spinCredits: isFree ? prevSpins : Math.max(0, prevSpins - 1),
+        totalSpinsDone: prevDone + 1,
+        lastSpinPlayId: playId,
+        updatedAt: serverTimestamp()
+      });
+      if (!isFree) {
+        batch.set(doc(db, "transactions", `swin_${playId}`), {
+          userId: state.user.uid,
+          type: "EARNING",
+          amount: cashAmt,
+          amountPoisha: 0,
+          title: isBn ? `স্পিন উইন (+৳${cashAmt})` : `Spin Win (+৳${cashAmt})`,
+          description: isBn ? "লাকি স্পিন থেকে সরাসরি আয়" : "Won from Lucky Spin",
+          method: "SPIN_WIN",
+          referenceId: playId,
+          status: "COMPLETED",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      await batch.commit();
+      state.isSpinning = false;
+      renderApp();
+      showActionSuccessModal(
+        isFree ? (isBn ? "অভিনন্দন! ফ্রি স্পিন!" : "Free Spin Won!") : (isBn ? "অভিনন্দন! আপনি জিতেছেন!" : "Congratulations!"),
+        isFree
+          ? (isBn ? "আপনি ১টি ফ্রি স্পিন জিতেছেন! আবার ঘুরান।" : "You won 1 FREE spin! Spin again.")
+          : (isBn ? "জেতা টাকা সরাসরি আপনার মেইন ব্যালেন্সে যোগ হয়েছে।" : "Prize credited directly to your main balance."),
+        isFree ? "FREE SPIN" : `+ ৳${cashAmt}.00`
+      );
+    } catch (err) {
+      state.isSpinning = false;
+      renderApp();
+      showToast(err?.message || (isBn ? "স্পিন রেজাল্ট সেভ হয়নি।" : "Could not record spin."), true);
+    }
+  }, 4350);
+}
+
+// ---------- REFER TAB (EXACT MATCH TO SCREENSHOT 2) ----------
+function renderReferView() {
+  const isBn = state.lang !== "en";
+  const code = state.profile.referralCode || "";
+  const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+  const commPct = Number(state.appConfig.referralCommissionPercent || 5);
+  const totalRefIncome = state.referrals.reduce((s, r) => s + Number(r.commissionAmount || 0), 0);
+  const shareMsg = isBn
+    ? `nice X money-তে যোগ দিন এবং আয় করুন! রেফার কোড: ${code} • ${link}`
+    : `Join nice X money & earn! Invite Code: ${code} • ${link}`;
+
+  return `
+    ${renderScrollingNoticeBar()}
+
+    <div class="nx-ref-card" style="padding:20px 18px;">
+      <div class="nx-spin-pill" style="margin-bottom:8px;">
+        ${APK_SVG.gift} <span>${isBn ? "রেফার ও আয়" : "REFER & EARN"}</span>
+      </div>
+      <h2 style="font-size:1.3rem;font-weight:900;color:#0f172a;margin:0 0 6px;">${isBn ? "রেফার করুন এবং আয় করুন" : "Refer Friends & Earn"}</h2>
+      <p style="font-size:0.88rem;font-weight:600;color:#475569;line-height:1.5;margin:0;">
+        ${isBn
+          ? `আপনার বন্ধু ডিপোজিট করলেই পাবেন <strong>${toBnDigits(commPct)}% কমিশন</strong> (যেমন ৳১,০০০ ডিপোজিটে সরাসরি <strong>৫০ টাকা</strong> বোনাস)!`
+          : `Earn <strong>${commPct}% commission</strong> on every friend's deposit (৳50 bonus per ৳1,000 deposit)!`}
       </p>
     </div>
 
-    <div class="apk-section-title-white" style="font-size:1.02rem;">${isBn ? "নিবন্ধিত রেফারসমূহ" : "Registered Referrals"}</div>
+    <div class="nx-bal-grid">
+      <div class="nx-ref-stat-pink">
+        <div class="apk-ref-stat-icon" style="background:rgba(255,255,255,0.22);color:#fff;margin:0 auto 8px;">${APK_SVG.wallet}</div>
+        <div style="font-size:0.84rem;opacity:0.94;font-weight:700;">${isBn ? "মোট আয়" : "Total Income"}</div>
+        <div style="font-size:1.58rem;font-weight:900;margin-top:3px;">৳${totalRefIncome.toLocaleString("en-US")}.00</div>
+      </div>
+      <div class="nx-ref-stat-ice">
+        <div class="apk-ref-stat-icon" style="background:#fde4ee;color:#e6005c;margin:0 auto 8px;">${APK_SVG.group}</div>
+        <div style="font-size:0.84rem;color:#475569;font-weight:700;">${isBn ? "মোট রেফার" : "Total Refer"}</div>
+        <div style="font-size:1.58rem;font-weight:900;color:#0f172a;margin-top:3px;">${Number(state.profile.referralCount || 0)} <span style="font-size:0.88rem;color:#475569;font-weight:700;">${isBn ? "জন" : "users"}</span></div>
+      </div>
+    </div>
+
+    <!-- Exact Screenshot 2 Referral Link + Official Branded Social Share Buttons -->
+    <div class="nx-ref-card">
+      <h3>${isBn ? "আপনার ইউনিক রেফারেল লিঙ্ক" : "Your Unique Referral Link"}</h3>
+      <div class="nx-ref-link-inner">
+        <div class="nx-ref-url-box">${escapeHtml(link)}</div>
+        <button type="button" class="nx-ref-copy-cta" id="copy-ref-link-btn">
+          <span>${isBn ? "কপি করুন" : "Copy Link"}</span>
+          ${APK_SVG.copy}
+        </button>
+      </div>
+
+      <button type="button" class="apk-ref-code-bar" id="copy-ref-code-btn" style="margin-top:12px;">
+        <span style="color:#475569;font-weight:700;">${isBn ? "আপনার ইনভাইট কোড" : "Your Invite Code"}</span>
+        <strong style="display:inline-flex;align-items:center;gap:6px;color:#c8004e;">${escapeHtml(code)} ${APK_SVG.copy}</strong>
+      </button>
+
+      <div class="nx-social-grid">
+        <a href="https://wa.me/?text=${encodeURIComponent(shareMsg)}" target="_blank" rel="noopener" class="nx-soc-btn nx-soc-wa">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.94 9.94 0 0 0-8.46 15.16L2 22l4.98-1.3A9.94 9.94 0 1 0 12.04 2zm0 18.14a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.09.8.82-3.01-.2-.31a8.2 8.2 0 1 1 6.95 3.85zm4.5-6.13c-.25-.13-1.46-.72-1.69-.8-.22-.08-.39-.13-.55.12-.17.25-.64.8-.79.96-.14.17-.29.19-.54.06a6.77 6.77 0 0 1-1.99-1.23 7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.31-.22.25-.85.83-.85 2.02s.87 2.34.99 2.5c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.29z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}" target="_blank" rel="noopener" class="nx-soc-btn nx-soc-fb">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.04c-5.5 0-9.96 4.46-9.96 9.96 0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9v-2.89h2.58V9.8c0-2.55 1.52-3.96 3.84-3.96 1.11 0 2.28.2 2.28.2v2.5h-1.29c-1.27 0-1.66.79-1.66 1.6v1.91h2.83l-.45 2.89h-2.38v6.99C18.38 21.16 22 17.03 22 12c0-5.5-4.46-9.96-10-9.96z"/></svg>
+          <span>Facebook</span>
+        </a>
+        <a href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareMsg)}" target="_blank" rel="noopener" class="nx-soc-btn nx-soc-tg">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.64 6.8l-1.56 7.36c-.12.53-.43.66-.86.41l-2.39-1.76-1.15 1.11c-.13.13-.24.24-.48.24l.17-2.43 4.42-4c.19-.17-.04-.27-.3-.1l-5.46 3.44-2.35-.73c-.51-.16-.52-.51.11-.76l9.19-3.54c.43-.16.8.1.66.76z"/></svg>
+          <span>Telegram</span>
+        </a>
+        <button type="button" class="nx-soc-btn nx-soc-more" id="share-native-btn">
+          ${APK_SVG.share}
+          <span>${isBn ? "আরও" : "More"}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Exact Screenshot 2 "কীভাবে কাজ করে?" Card (Steps 1, 2, 3) -->
+    <div class="nx-how-card">
+      <div class="nx-how-head">
+        <span class="nx-how-info-ico" aria-hidden="true">i</span>
+        <span>${isBn ? "কীভাবে কাজ করে?" : "How It Works?"}</span>
+      </div>
+
+      <div class="nx-how-step">
+        <span class="nx-step-num">${isBn ? "১" : "1"}</span>
+        <div>
+          <h4>${isBn ? "লিঙ্ক শেয়ার করুন" : "Share Your Link"}</h4>
+          <p>${isBn ? "আপনার রেফারেল লিঙ্কটি কপি করে বন্ধুদের সাথে হোয়াটসঅ্যাপ, ফেসবুক বা টেলিগ্রামে শেয়ার করুন।" : "Copy your referral link and share it with friends on WhatsApp, Facebook, or Telegram."}</p>
+        </div>
+      </div>
+
+      <div class="nx-how-step">
+        <span class="nx-step-num">${isBn ? "২" : "2"}</span>
+        <div>
+          <h4>${isBn ? "একাউন্ট তৈরি ও ডিপোজিট" : "Sign Up & Deposit"}</h4>
+          <p>${isBn ? "আপনার বন্ধু আপনার পাঠানো লিঙ্ক ব্যবহার করে নতুন একাউন্ট খুলে ডিপোজিট সম্পন্ন করবে।" : "Your friend creates a new account using your referral link and completes a deposit."}</p>
+        </div>
+      </div>
+
+      <div class="nx-how-step highlight">
+        <span class="nx-step-check" aria-hidden="true">${CHECK_SVG}</span>
+        <div>
+          <h4>${isBn ? "বোনাস বুঝে নিন!" : "Claim Your Bonus!"}</h4>
+          <p>${isBn
+            ? `আপনার বন্ধু ডিপোজিট করার সাথে সাথেই আপনি পাবেন <strong>${toBnDigits(commPct)}% কমিশন</strong> — যেমন ৳১,০০০ ডিপোজিট করলে সরাসরি <strong>৫০ টাকা</strong> আপনার ব্যালেন্সে যোগ হবে!`
+            : `As soon as your friend deposits, you receive <strong>${commPct}% commission</strong> — for example, ৳50 bonus for every ৳1,000 deposit!`}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nx-activity-head" style="padding-top:4px;">
+      <h2 class="nx-activity-title">${isBn ? "নিবন্ধিত রেফারসমূহ" : "Registered Referrals"}</h2>
+    </div>
     ${state.referrals.length ? state.referrals.map((r) => `
       <div class="tx-card">
         <div><div class="tx-title">${escapeHtml(r.referredName)}</div><div class="tx-desc">${escapeHtml(formatTimestamp(r.createdAt))}</div></div>
         <div class="tx-status-col"><div class="tx-amount credit">৳${Number(r.commissionAmount || 0)}</div>${statusPillHtml(r.status)}</div>
-      </div>`).join("") : `<div class="apk-glass-card" style="text-align:center;color:#475569;">${isBn ? "এখনো কোনো রেফার নেই।" : "No referrals yet."}</div>`}
+      </div>`).join("") : `<div class="empty-state">${isBn ? "এখনো কোনো রেফার নেই।" : "No referrals yet."}</div>`}
   `;
 }
 
@@ -9307,7 +10596,7 @@ function renderProfileView() {
               <div class="apk-hero-sub">${escapeHtml(p.phone || "")} • ${escapeHtml(p.email || "")}</div>
             </div>
           </div>
-          <span class="apk-status-active">✓ ${p.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(p.status)}</span>
+          <span class="apk-status-active">${CHECK_SVG}<span>${p.status === "ACTIVE" ? (isBn ? "সক্রিয়" : "Active") : escapeHtml(p.status)}</span></span>
         </div>
         <div class="apk-balance-label">${isBn ? "মোট ব্যালেন্স" : "Total Balance"}</div>
         <div class="apk-balance-row">
@@ -9423,7 +10712,7 @@ function openPostJobModal() {
         previewImgEl.src = `data:image/jpeg;base64,${b64}`;
         previewWrapEl.classList.remove("hidden");
         sampleLblEl.classList.add("attached");
-        sampleLblEl.innerHTML = `<span>✓ কাজের স্ক্রিনশট যুক্ত হয়েছে (পরিবর্তন করুন)</span>`;
+        sampleLblEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span class="nx-check-inline" style="color:#16a34a;display:inline-flex;">${CHECK_SVG}</span>কাজের স্ক্রিনশট যুক্ত হয়েছে (পরিবর্তন করুন)</span>`;
       } catch (err) {
         sampleImageBase64 = "";
         sampleFileEl.value = "";
@@ -9692,11 +10981,14 @@ function bindAppEvents(root) {
       else if (a === "support") showHelplineModal();
       else if (a === "recharge") openSubView("recharge");
       else if (a === "typing") openSubView("captcha");
-      else if (a === "spin" || a === "gift") showCheckInModal();
+      else if (a === "spin") openSubView("spin");
+      else if (a === "gift") showCheckInModal();
       else if (a === "ads") goTab("ads");
       else if (a === "daily_monthly") goTab("my_products");
     });
   });
+  root.querySelector("#nx-spin-now-btn")?.addEventListener("click", handleSpinClick);
+  root.querySelector("#nx-buy-spin-btn")?.addEventListener("click", openBuySpinModal);
   root.querySelector("#nx-trust-toggle")?.addEventListener("click", () => {
     state.homeTrustOpen = !state.homeTrustOpen;
     renderApp();
@@ -10446,14 +11738,15 @@ function bindAppEvents(root) {
     showToast("ইনভাইট কোড কপি হয়েছে!");
   });
   root.querySelector("#copy-ref-link-btn")?.addEventListener("click", () => {
-    const link = cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev";
+    const code = state.profile.referralCode || "";
+    const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
     navigator.clipboard?.writeText(link).catch(() => {});
     showToast("রেফারেল লিংক কপি হয়েছে!");
   });
   root.querySelector("#share-native-btn")?.addEventListener("click", () => {
     const code = state.profile.referralCode || "";
-    const link = cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev";
-    const text = `nice X money — Invite Code: ${code} — ${link}`;
+    const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+    const text = `nice X money — রেফার কোড: ${code} — ${link}`;
     if (navigator.share) navigator.share({ title: "nice X money", text, url: link }).catch(() => {});
     else { navigator.clipboard?.writeText(text).catch(() => {}); showToast("শেয়ার টেক্সট কপি হয়েছে!"); }
   });
@@ -10682,6 +11975,10 @@ function initLandingUi() {
       closeAppDrawer();
       openSubView(btn.dataset.drawerSub);
     });
+  });
+  document.getElementById("drawer-post-job-btn")?.addEventListener("click", () => {
+    closeAppDrawer();
+    openPostJobModal();
   });
   document.getElementById("drawer-inbox-btn")?.addEventListener("click", () => {
     closeAppDrawer();
