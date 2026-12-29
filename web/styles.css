@@ -9281,3 +9281,387 @@ body.app-mode::before {
   transform: scale(1.04);
 }
 
+/* ==================== SCRATCH CARD GIFT PAGE (EXACT MATCH TO Screenshot_20261228_120456 & 120501) ==================== */
+.sc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 24px;
+}
+
+.sc-balance-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--brand-primary, #f0136a) 0%, var(--brand-primary-dark, #c4004c) 100%);
+  color: #ffffff;
+  padding: 22px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 14px 32px var(--brand-primary-glow, rgba(236, 15, 101, 0.28));
+}
+
+.sc-balance-card::before {
+  content: "";
+  position: absolute;
+  top: -36px;
+  right: -28px;
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.sc-balance-card::after {
+  content: "";
+  position: absolute;
+  bottom: -48px;
+  right: 48px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.sc-bal-left {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.sc-bal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  opacity: 0.94;
+}
+
+.sc-bal-amount {
+  margin-top: 6px;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.sc-buy-pill-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--brand-primary, #e6005c);
+  font-size: 0.98rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  transition: transform 0.12s ease;
+}
+
+.sc-buy-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.sc-glass-card {
+  background: #edf3fc;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 26px;
+  padding: 22px 18px;
+  box-shadow: 0 12px 30px rgba(30, 58, 138, 0.08);
+}
+
+.sc-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sc-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: var(--brand-primary, #ec0f65);
+}
+
+.sc-section-title.dark {
+  color: #1e293b;
+}
+
+.sc-count-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--brand-primary-soft, #ffe8f1);
+  color: var(--brand-primary-dark, #c4004c);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sc-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 26px 12px 16px;
+  gap: 14px;
+}
+
+.sc-empty-ico {
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-empty-text {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.sc-buy-now-btn {
+  min-height: 52px;
+  min-width: 190px;
+  padding: 0 28px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--brand-primary, #ec0f65) 0%, var(--brand-primary-dark, #c4004c) 100%);
+  color: #ffffff;
+  font-size: 1.04rem;
+  font-weight: 800;
+  box-shadow: 0 5px 0 var(--brand-primary-dark, #b10044), 0 12px 24px var(--brand-primary-glow, rgba(236, 15, 101, 0.28));
+  transition: transform 0.12s ease;
+}
+
+.sc-buy-now-btn:active {
+  transform: translateY(2px);
+}
+
+.sc-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sc-card-frame {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 196px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fff9e6 0%, #fff0f6 52%, #e6f4ff 100%);
+  border: 2.5px solid #ffd5e5;
+  box-shadow: 0 14px 32px rgba(236, 15, 101, 0.18);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.sc-prize-underlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  gap: 4px;
+}
+
+.sc-prize-badge {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--brand-primary, #ec0f65);
+  background: rgba(255, 255, 255, 0.88);
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 15, 101, 0.16);
+}
+
+.sc-prize-amt {
+  font-size: 2.45rem;
+  font-weight: 900;
+  color: #059669;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin-top: 4px;
+}
+
+.sc-prize-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.sc-scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sc-scratch-canvas:active {
+  cursor: grabbing;
+}
+
+.sc-helper-row {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.sc-reveal-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--brand-primary, #ec0f65);
+  border: 1.5px solid var(--brand-primary-soft, #fbcfe8);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.sc-winners-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-winner-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 2px;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+}
+
+.sc-winner-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+.sc-winner-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+}
+
+.sc-winner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-winner-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-winner-time {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+.sc-winner-badge {
+  min-width: 96px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: #169853;
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(22, 152, 83, 0.22);
+}
+
+/* Buy Scratch Card Stepper inside Modal */
+.sc-qty-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f1f5f9;
+  border-radius: 16px;
+  padding: 8px;
+  margin: 12px 0;
+}
+
+.sc-qty-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--brand-primary, #ec0f65);
+  font-size: 1.4rem;
+  font-weight: 900;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.sc-qty-val {
+  font-size: 1.28rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.sc-total-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--brand-primary-soft, #ffe8f1);
+  color: #0f172a;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.sc-total-box strong {
+  color: var(--brand-primary-dark, #c4004c);
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+

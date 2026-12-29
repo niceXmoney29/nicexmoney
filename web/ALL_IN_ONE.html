@@ -9314,6 +9314,390 @@ body.app-mode::before {
   transform: scale(1.04);
 }
 
+/* ==================== SCRATCH CARD GIFT PAGE (EXACT MATCH TO Screenshot_20261228_120456 & 120501) ==================== */
+.sc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 24px;
+}
+
+.sc-balance-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--brand-primary, #f0136a) 0%, var(--brand-primary-dark, #c4004c) 100%);
+  color: #ffffff;
+  padding: 22px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 14px 32px var(--brand-primary-glow, rgba(236, 15, 101, 0.28));
+}
+
+.sc-balance-card::before {
+  content: "";
+  position: absolute;
+  top: -36px;
+  right: -28px;
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.sc-balance-card::after {
+  content: "";
+  position: absolute;
+  bottom: -48px;
+  right: 48px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.sc-bal-left {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.sc-bal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  opacity: 0.94;
+}
+
+.sc-bal-amount {
+  margin-top: 6px;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.sc-buy-pill-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--brand-primary, #e6005c);
+  font-size: 0.98rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  transition: transform 0.12s ease;
+}
+
+.sc-buy-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.sc-glass-card {
+  background: #edf3fc;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 26px;
+  padding: 22px 18px;
+  box-shadow: 0 12px 30px rgba(30, 58, 138, 0.08);
+}
+
+.sc-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sc-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: var(--brand-primary, #ec0f65);
+}
+
+.sc-section-title.dark {
+  color: #1e293b;
+}
+
+.sc-count-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--brand-primary-soft, #ffe8f1);
+  color: var(--brand-primary-dark, #c4004c);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sc-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 26px 12px 16px;
+  gap: 14px;
+}
+
+.sc-empty-ico {
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-empty-text {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.sc-buy-now-btn {
+  min-height: 52px;
+  min-width: 190px;
+  padding: 0 28px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--brand-primary, #ec0f65) 0%, var(--brand-primary-dark, #c4004c) 100%);
+  color: #ffffff;
+  font-size: 1.04rem;
+  font-weight: 800;
+  box-shadow: 0 5px 0 var(--brand-primary-dark, #b10044), 0 12px 24px var(--brand-primary-glow, rgba(236, 15, 101, 0.28));
+  transition: transform 0.12s ease;
+}
+
+.sc-buy-now-btn:active {
+  transform: translateY(2px);
+}
+
+.sc-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sc-card-frame {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 196px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fff9e6 0%, #fff0f6 52%, #e6f4ff 100%);
+  border: 2.5px solid #ffd5e5;
+  box-shadow: 0 14px 32px rgba(236, 15, 101, 0.18);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.sc-prize-underlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  gap: 4px;
+}
+
+.sc-prize-badge {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--brand-primary, #ec0f65);
+  background: rgba(255, 255, 255, 0.88);
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 15, 101, 0.16);
+}
+
+.sc-prize-amt {
+  font-size: 2.45rem;
+  font-weight: 900;
+  color: #059669;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin-top: 4px;
+}
+
+.sc-prize-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.sc-scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sc-scratch-canvas:active {
+  cursor: grabbing;
+}
+
+.sc-helper-row {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.sc-reveal-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--brand-primary, #ec0f65);
+  border: 1.5px solid var(--brand-primary-soft, #fbcfe8);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.sc-winners-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-winner-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 2px;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+}
+
+.sc-winner-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+.sc-winner-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+}
+
+.sc-winner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-winner-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-winner-time {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+.sc-winner-badge {
+  min-width: 96px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: #169853;
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(22, 152, 83, 0.22);
+}
+
+/* Buy Scratch Card Stepper inside Modal */
+.sc-qty-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f1f5f9;
+  border-radius: 16px;
+  padding: 8px;
+  margin: 12px 0;
+}
+
+.sc-qty-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--brand-primary, #ec0f65);
+  font-size: 1.4rem;
+  font-weight: 900;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.sc-qty-val {
+  font-size: 1.28rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.sc-total-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--brand-primary-soft, #ffe8f1);
+  color: #0f172a;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.sc-total-box strong {
+  color: var(--brand-primary-dark, #c4004c);
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+
 
 </style>
 
@@ -9470,7 +9854,6 @@ body.app-mode::before {
                 <input type="checkbox" id="login-remember" class="nx-remember-check" checked />
                 <span>আমাকে মনে রাখুন</span>
               </label>
-              <button type="button" id="forgot-password-btn" class="nx-forgot-link">পাসওয়ার্ড ভুলে গেছেন?</button>
             </div>
 
             <button type="submit" id="login-submit-btn" class="nx-auth-primary-btn">
@@ -11043,7 +11426,6 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   updateProfile,
-  sendPasswordResetEmail,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
@@ -11235,6 +11617,10 @@ const state = {
   userMessages: [],
   homeBanners: [],
   notices: [],
+  scratchPlays: [],
+  scratchPendingPrize: null,
+  scratchClaimedPrize: null,
+  isScratching: false,
   bannerIdx: 0,
   packagesTab: "all",
   historyCategory: "WITHDRAW",
@@ -11983,6 +12369,11 @@ function subscribeUserData(uid) {
     if (state.subView === "spin" && !state.isSpinning) renderApp();
   }, () => {}));
 
+  add(onSnapshot(collection(db, "scratch_plays"), (snap) => {
+    state.scratchPlays = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() }))).slice(0, 50);
+    if (state.subView === "scratch_card" && !state.isScratching) renderApp();
+  }, () => {}));
+
   add(onSnapshot(query(collection(db, "micro_jobs"), where("status", "==", "ACTIVE")), (snap) => {
     state.microJobs = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     renderApp();
@@ -12461,6 +12852,7 @@ function renderApp() {
   const wp = { ...state.appConfig, ...state.webPublic };
   if (state.subView === "captcha") html = wp.enableCaptcha === false && !state.isAdmin ? renderSocialOfflineView() : renderCaptchaView();
   else if (state.subView === "spin") html = wp.enableSpin === false && !state.isAdmin ? renderSocialOfflineView() : renderSpinView();
+  else if (state.subView === "scratch_card") html = wp.enableDailyGift === false && !state.isAdmin ? renderSocialOfflineView() : renderScratchCardView();
   else if (state.subView === "gmail_sell") html = wp.enableGmailSell === false && !state.isAdmin ? renderSocialOfflineView() : renderGmailSellView();
   else if (state.subView === "social_offline") html = renderSocialOfflineView();
   else if (state.subView === "deposit") html = wp.enableDeposit === false && !state.isAdmin ? renderSocialOfflineView() : renderDepositView();
@@ -12502,6 +12894,8 @@ function renderApp() {
   syncDhakaClock();
   const cCanvas = container.querySelector("#captcha-draw-canvas");
   if (cCanvas) drawCaptchaCanvas(cCanvas);
+  const sCanvas = container.querySelector("#sc-scratch-canvas");
+  if (sCanvas) initScratchCanvas(sCanvas);
 }
 
 function txRowHtml(tx) {
@@ -14682,6 +15076,376 @@ function renderSpinView() {
   `;
 }
 
+const SCRATCH_CARD_PRICE_BDT = 10;
+
+function pickWeightedScratchPrize() {
+  const pool = [
+    { amount: 1, w: 22 },
+    { amount: 2, w: 24 },
+    { amount: 5, w: 22 },
+    { amount: 8, w: 10 },
+    { amount: 10, w: 9 },
+    { amount: 15, w: 6 },
+    { amount: 20, w: 4 },
+    { amount: 25, w: 2 },
+    { amount: 50, w: 1 }
+  ];
+  const total = pool.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const item of pool) {
+    r -= item.w;
+    if (r <= 0) return item.amount;
+  }
+  return 2;
+}
+
+function renderScratchCardView() {
+  const isBn = state.lang !== "en";
+  const bal = Number(state.profile?.balance || 0);
+  const poisha = Number(state.profile?.balancePoisha || 0);
+  const credits = Math.max(0, Math.floor(Number(state.profile?.scratchCredits || 0)));
+  const winners = state.scratchPlays || [];
+
+  if (credits > 0 && !state.scratchPendingPrize && !state.scratchClaimedPrize) {
+    state.scratchPendingPrize = pickWeightedScratchPrize();
+  }
+  const activePrize = state.scratchClaimedPrize || state.scratchPendingPrize || 5;
+  const walletSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M5 6V5a2 2 0 0 1 2-2h10"/></svg>`;
+  const cartSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 11.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L22 7H6"/></svg>`;
+  const wandSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/></svg>`;
+  const globeSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`;
+  const boxHeartSvg = `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 26l6-12h24l6 12v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26z" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/><path d="M14 26h36" stroke="#cbd5e1" stroke-width="4"/><path d="M32 45s-8.5-5.2-8.5-10.2a4.6 4.6 0 0 1 8.5-2.4 4.6 4.6 0 0 1 8.5 2.4C40.5 39.8 32 45 32 45z" fill="#cbd5e1"/></svg>`;
+  const avatarColors = ["#ec0f65", "#059669", "#2563eb", "#7c3aed", "#ea580c", "#0f766e"];
+
+  let cardsBody = "";
+  if (state.scratchClaimedPrize) {
+    cardsBody = `
+      <div class="sc-stage-wrap">
+        <div class="sc-card-frame">
+          <div class="sc-prize-underlay">
+            <span class="sc-prize-badge">${isBn ? "🎉 অভিনন্দন! জিতেছেন" : "🎉 Congratulations! You won"}</span>
+            <div class="sc-prize-amt">+৳${Number(state.scratchClaimedPrize).toFixed(2)}</div>
+            <div class="sc-prize-sub">${isBn ? "সরাসরি আপনার ব্যালেন্সে যোগ হয়েছে" : "Added directly to your balance"}</div>
+          </div>
+        </div>
+        <button type="button" id="sc-next-card-btn" class="sc-buy-now-btn">
+          ${credits > 0 ? (isBn ? `আরেকটি কার্ড ঘষুন (${toBnDigits(credits)}টি বাকি)` : `Scratch Next Card (${credits} left)`) : (isBn ? "আরও কার্ড কিনুন" : "Buy More Cards")}
+        </button>
+      </div>
+    `;
+  } else if (credits > 0) {
+    cardsBody = `
+      <div class="sc-stage-wrap">
+        <div class="sc-card-frame">
+          <div class="sc-prize-underlay">
+            <span class="sc-prize-badge">${isBn ? "🎁 আপনার পুরস্কার" : "🎁 Your Reward"}</span>
+            <div class="sc-prize-amt">+৳${Number(activePrize).toFixed(2)}</div>
+            <div class="sc-prize-sub">${isBn ? "ঘষে সম্পূর্ণ কার্ড খুলুন" : "Keep scratching to claim"}</div>
+          </div>
+          <canvas id="sc-scratch-canvas" class="sc-scratch-canvas" width="340" height="196" aria-label="${isBn ? "স্ক্র্যাচ কার্ড" : "Scratch Card"}"></canvas>
+        </div>
+        <div class="sc-helper-row">
+          <span id="sc-progress-label">${isBn ? "আঙুল দিয়ে ঘষে কার্ডটি খুলুন" : "Scratch with finger or mouse"}</span>
+          <button type="button" id="sc-reveal-now-btn" class="sc-reveal-btn">${isBn ? "পুরস্কার দেখুন" : "Reveal"}</button>
+        </div>
+      </div>
+    `;
+  } else {
+    cardsBody = `
+      <div class="sc-empty-box">
+        <div class="sc-empty-ico">${boxHeartSvg}</div>
+        <p class="sc-empty-text">${isBn ? "আপনার কাছে কোনো অব্যবহৃত কার্ড নেই!" : "You have no unused scratch cards!"}</p>
+        <button type="button" id="sc-empty-buy-btn" class="sc-buy-now-btn">${isBn ? "এখনই কিনুন" : "Buy Now"}</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="sc-page">
+      <div class="sc-balance-card">
+        <div class="sc-bal-left">
+          <div class="sc-bal-label">${walletSvg}<span>${isBn ? "বর্তমান ব্যালেন্স" : "Current Balance"}</span></div>
+          <div class="sc-bal-amount">${formatWalletBdt(bal, poisha)}</div>
+        </div>
+        <button type="button" id="sc-buy-top-btn" class="sc-buy-pill-btn">
+          ${cartSvg}
+          <span>${isBn ? "কার্ড কিনুন" : "Buy Card"}</span>
+        </button>
+      </div>
+
+      <section class="sc-glass-card">
+        <div class="sc-section-head">
+          <h2 class="sc-section-title">${wandSvg}<span>${isBn ? "আপনার স্ক্র্যাচ কার্ডসমূহ" : "Your Scratch Cards"}</span></h2>
+          ${credits > 0 ? `<span class="sc-count-chip">${isBn ? `${toBnDigits(credits)}টি কার্ড` : `${credits} left`}</span>` : ""}
+        </div>
+        ${cardsBody}
+      </section>
+
+      <section class="sc-glass-card">
+        <div class="sc-section-head">
+          <h2 class="sc-section-title dark">${globeSvg}<span>${isBn ? "গ্লোবাল উইনার লিস্ট" : "Global Winner List"}</span></h2>
+        </div>
+        <div class="sc-winners-list">
+          ${winners.length ? winners.slice(0, 20).map((w, idx) => {
+            const name = String(w.userName || "User");
+            const init = name.trim().charAt(0).toUpperCase() || "U";
+            const bg = avatarColors[idx % avatarColors.length];
+            const amt = Number(w.prizeAmount || 0).toFixed(2);
+            return `
+              <div class="sc-winner-row">
+                <div class="sc-winner-avatar" style="background:${bg};">${escapeHtml(init)}</div>
+                <div class="sc-winner-info">
+                  <div class="sc-winner-name">${escapeHtml(name)}</div>
+                  <div class="sc-winner-time">${escapeHtml(relativeTimeText(w.createdAt, isBn))}</div>
+                </div>
+                <div class="sc-winner-badge">+ ৳${amt}</div>
+              </div>
+            `;
+          }).join("") : `<div class="empty-state" style="padding:18px 8px;">${isBn ? "এখনো কোনো উইনার নেই — প্রথম কার্ড কিনে ঘষে জিতে নিন!" : "No winners yet — buy a scratch card and be the first!"}</div>`}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function openBuyScratchModal() {
+  const isBn = state.lang !== "en";
+  const bal = Math.floor(Number(state.profile?.balance || 0));
+  let qty = 1;
+  const presets = [1, 2, 5, 10];
+  openModal(`
+    <div class="modal-header">
+      <h3 style="font-size:1.12rem;font-weight:900;color:#0f172a;">${isBn ? "🎁 ক্যাশ কার্ড (স্ক্র্যাচ কার্ড) কিনুন" : "🎁 Buy Scratch Cards"}</h3>
+      <button type="button" class="modal-close-btn" data-close-modal>✕</button>
+    </div>
+    <p style="font-size:0.86rem;color:#475569;font-weight:600;margin-bottom:8px;">
+      ${isBn ? `বর্তমান ব্যালেন্স: <strong style="color:var(--brand-primary);">৳${bal}</strong> • প্রতি কার্ড <strong>৳${toBnDigits(SCRATCH_CARD_PRICE_BDT)}</strong>` : `Balance: <strong style="color:var(--brand-primary);">৳${bal}</strong> • ৳${SCRATCH_CARD_PRICE_BDT} each`}
+    </p>
+    <div class="nx-buy-pack-grid">
+      ${presets.map((q) => `
+        <button type="button" class="nx-buy-pack" data-sc-preset="${q}">
+          <strong>${isBn ? `${toBnDigits(q)}টি কার্ড` : `${q} Card${q > 1 ? "s" : ""}`}</strong>
+          <span>৳${q * SCRATCH_CARD_PRICE_BDT}</span>
+        </button>
+      `).join("")}
+    </div>
+    <div class="sc-qty-stepper">
+      <button type="button" id="sc-qty-minus" class="sc-qty-btn" aria-label="কমান">−</button>
+      <span id="sc-qty-display" class="sc-qty-val">${isBn ? "১টি কার্ড" : "1 Card"}</span>
+      <button type="button" id="sc-qty-plus" class="sc-qty-btn" aria-label="বাড়ান">+</button>
+    </div>
+    <div class="sc-total-box">
+      <span>${isBn ? "মোট খরচ" : "Total Cost"}</span>
+      <strong id="sc-total-display">৳${SCRATCH_CARD_PRICE_BDT}</strong>
+    </div>
+    <button type="button" id="sc-confirm-buy-btn" class="sc-buy-now-btn" style="width:100%;">
+      ${isBn ? "কার্ড কিনুন" : "Confirm Purchase"}
+    </button>
+    <button type="button" class="btn-outline" data-sc-go-deposit style="width:100%;margin-top:8px;">
+      ${isBn ? "ব্যালেন্স কম? ডিপোজিট করুন" : "Low balance? Deposit Now"}
+    </button>
+  `);
+  const modal = document.getElementById("modal-root");
+  const syncQty = () => {
+    const qEl = modal?.querySelector("#sc-qty-display");
+    const tEl = modal?.querySelector("#sc-total-display");
+    if (qEl) qEl.textContent = isBn ? `${toBnDigits(qty)}টি কার্ড` : `${qty} Card${qty > 1 ? "s" : ""}`;
+    if (tEl) tEl.textContent = `৳${qty * SCRATCH_CARD_PRICE_BDT}`;
+  };
+  modal?.querySelector("#sc-qty-minus")?.addEventListener("click", () => { qty = Math.max(1, qty - 1); syncQty(); });
+  modal?.querySelector("#sc-qty-plus")?.addEventListener("click", () => { qty = Math.min(50, qty + 1); syncQty(); });
+  modal?.querySelectorAll("[data-sc-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      qty = Math.min(50, Math.max(1, parseInt(btn.dataset.scPreset, 10) || 1));
+      syncQty();
+    });
+  });
+  modal?.querySelector("[data-sc-go-deposit]")?.addEventListener("click", () => {
+    closeModal();
+    openSubView("deposit");
+  });
+  modal?.querySelector("#sc-confirm-buy-btn")?.addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget;
+    const cost = qty * SCRATCH_CARD_PRICE_BDT;
+    const curBal = Math.floor(Number(state.profile?.balance || 0));
+    if (cost > curBal) {
+      showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই! আগে ডিপোজিট করুন।" : "Insufficient balance! Deposit first.", true);
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const txId = makeId("scbuy");
+      const prevCards = Number(state.profile?.scratchCredits || 0);
+      const batch = writeBatch(db);
+      batch.update(doc(db, "users", state.user.uid), {
+        balance: curBal - cost,
+        scratchCredits: prevCards + qty,
+        lastScratchBuyId: txId,
+        updatedAt: serverTimestamp()
+      });
+      batch.set(doc(db, "transactions", txId), {
+        userId: state.user.uid,
+        type: "WITHDRAW",
+        amount: cost,
+        amountPoisha: 0,
+        title: isBn ? `স্ক্র্যাচ কার্ড ক্রয় (${toBnDigits(qty)}টি)` : `Bought ${qty} Scratch Cards`,
+        description: isBn ? `প্রতি কার্ড ৳${toBnDigits(SCRATCH_CARD_PRICE_BDT)}` : `৳${SCRATCH_CARD_PRICE_BDT} each`,
+        method: "SCRATCH_BUY",
+        referenceId: state.user.uid,
+        status: "COMPLETED",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      await batch.commit();
+      state.scratchClaimedPrize = null;
+      if (!state.scratchPendingPrize) state.scratchPendingPrize = pickWeightedScratchPrize();
+      closeModal();
+      showToast(isBn ? `${toBnDigits(qty)}টি স্ক্র্যাচ কার্ড কেনা হয়েছে! এখন ঘষে জিতে নিন।` : `${qty} scratch card(s) added! Scratch now.`);
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || (isBn ? "কার্ড কেনা যায়নি।" : "Could not buy cards."), true);
+      btn.disabled = false;
+    }
+  });
+}
+
+async function claimScratchCardPrize() {
+  if (state.isScratching) return;
+  const credits = Math.max(0, Math.floor(Number(state.profile?.scratchCredits || 0)));
+  if (credits < 1) return;
+  state.isScratching = true;
+  const isBn = state.lang !== "en";
+  const prize = state.scratchPendingPrize || pickWeightedScratchPrize();
+  try {
+    const playId = makeId("scplay");
+    const prevBal = Math.floor(Number(state.profile?.balance || 0));
+    const prevInc = Math.floor(Number(state.profile?.totalIncome || 0));
+    const prevDone = Math.floor(Number(state.profile?.totalScratchDone || 0));
+    const batch = writeBatch(db);
+    batch.set(doc(db, "scratch_plays", playId), {
+      userId: state.user.uid,
+      userName: String(state.profile?.name || "User").trim().slice(0, 80) || "User",
+      prizeAmount: prize,
+      cardCost: SCRATCH_CARD_PRICE_BDT,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    batch.update(doc(db, "users", state.user.uid), {
+      balance: prevBal + prize,
+      totalIncome: prevInc + prize,
+      scratchCredits: credits - 1,
+      totalScratchDone: prevDone + 1,
+      lastScratchPlayId: playId,
+      updatedAt: serverTimestamp()
+    });
+    batch.set(doc(db, "transactions", `scwin_${playId}`), {
+      userId: state.user.uid,
+      type: "EARNING",
+      amount: prize,
+      amountPoisha: 0,
+      title: isBn ? `স্ক্র্যাচ কার্ড উইন (+৳${prize})` : `Scratch Card Win (+৳${prize})`,
+      description: isBn ? "গিফট স্ক্র্যাচ কার্ড থেকে সরাসরি আয়" : "Won from Gift Scratch Card",
+      method: "SCRATCH_WIN",
+      referenceId: playId,
+      status: "COMPLETED",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    await batch.commit();
+    state.scratchClaimedPrize = prize;
+    state.scratchPendingPrize = null;
+    showToast(isBn ? `🎉 অভিনন্দন! আপনি ৳${prize} জিতেছেন!` : `🎉 Congratulations! You won ৳${prize}!`);
+  } catch (err) {
+    showToast(err?.message || (isBn ? "পুরস্কার যোগ করা যায়নি।" : "Could not claim prize."), true);
+  } finally {
+    state.isScratching = false;
+    renderApp();
+  }
+}
+
+function initScratchCanvas(canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  // Metallic rose-gold holographic scratch foil layer
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, "#ec0f65");
+  grad.addColorStop(0.5, "#f472a8");
+  grad.addColorStop(1, "#c4004c");
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle decorative sheen circles & sparkle dots
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  ctx.beginPath(); ctx.arc(w * 0.16, h * 0.25, 58, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(w * 0.88, h * 0.82, 72, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  ctx.font = "800 18px 'Hind Siliguri', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("✨ আঙুল দিয়ে ঘষে পুরস্কার দেখুন ✨", w / 2, h / 2 - 4);
+  ctx.fillStyle = "rgba(255,255,255,0.78)";
+  ctx.font = "700 13px 'Hind Siliguri', sans-serif";
+  ctx.fillText("SCRATCH TO WIN CASH", w / 2, h / 2 + 22);
+
+  let drawing = false;
+  let claimed = false;
+  let moveCount = 0;
+
+  const getPos = (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * w,
+      y: ((clientY - rect.top) / rect.height) * h
+    };
+  };
+
+  const checkProgress = () => {
+    if (claimed) return;
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let transparent = 0;
+    const step = 16;
+    let total = 0;
+    for (let i = 3; i < data.length; i += 4 * step) {
+      total++;
+      if (data[i] < 128) transparent++;
+    }
+    const pct = total ? Math.round((transparent / total) * 100) : 0;
+    const lbl = document.getElementById("sc-progress-label");
+    if (lbl) lbl.textContent = `${toBnDigits(pct)}% ঘষা হয়েছে`;
+    if (pct >= 42) {
+      claimed = true;
+      claimScratchCardPrize();
+    }
+  };
+
+  const scratch = (ev) => {
+    if (!drawing || claimed) return;
+    ev.preventDefault();
+    const { x, y } = getPos(ev);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 26, 0, Math.PI * 2);
+    ctx.fill();
+    moveCount++;
+    if (moveCount % 6 === 0) checkProgress();
+  };
+
+  const start = (ev) => { drawing = true; scratch(ev); };
+  const stop = () => { if (drawing) { drawing = false; checkProgress(); } };
+
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", scratch);
+  window.addEventListener("mouseup", stop);
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", scratch, { passive: false });
+  window.addEventListener("touchend", stop);
+}
+
 function openBuySpinModal() {
   const isBn = state.lang !== "en";
   const bal = Math.floor(Number(state.profile?.balance || 0));
@@ -16398,11 +17162,27 @@ function bindAppEvents(root) {
       else if (a === "gift") {
         const wp = { ...state.appConfig, ...state.webPublic };
         if (wp.enableDailyGift === false && !state.isAdmin) openSubView("social_offline");
-        else showCheckInModal();
+        else {
+          state.scratchClaimedPrize = null;
+          openSubView("scratch_card");
+        }
       }
       else if (a === "ads") goTab("ads");
       else if (a === "daily_monthly") openSubView("daily_monthly");
     });
+  });
+  root.querySelector("#sc-buy-top-btn")?.addEventListener("click", openBuyScratchModal);
+  root.querySelector("#sc-empty-buy-btn")?.addEventListener("click", openBuyScratchModal);
+  root.querySelector("#sc-reveal-now-btn")?.addEventListener("click", claimScratchCardPrize);
+  root.querySelector("#sc-next-card-btn")?.addEventListener("click", () => {
+    const credits = Math.max(0, Math.floor(Number(state.profile?.scratchCredits || 0)));
+    state.scratchClaimedPrize = null;
+    if (credits > 0) {
+      state.scratchPendingPrize = pickWeightedScratchPrize();
+      renderApp();
+    } else {
+      openBuyScratchModal();
+    }
   });
   root.querySelectorAll("[data-tm-join]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -17433,19 +18213,6 @@ function initLandingUi() {
   });
   document.getElementById("footer-go-register")?.addEventListener("click", () => {
     setMode("register"); document.getElementById("auth-card")?.scrollIntoView({ behavior: "smooth" });
-  });
-  document.getElementById("forgot-password-btn")?.addEventListener("click", async () => {
-    showErr("");
-    const email = document.getElementById("login-email")?.value.trim() || "";
-    if (!email || !email.includes("@")) {
-      return showErr("পাসওয়ার্ড রিসেট করতে উপরে আপনার সঠিক ইমেইল ঠিকানা লিখুন।");
-    }
-    try {
-      await sendPasswordResetEmail(auth, email);
-      showToast("পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে!");
-    } catch (err) {
-      showErr(mapAuthError(err));
-    }
   });
 
   document.getElementById("drawer-go-register")?.addEventListener("click", () => {

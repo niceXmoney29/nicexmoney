@@ -337,6 +337,54 @@ service cloud.firestore {
              incoming().totalIncome == existing().totalIncome + expectedPrize;
     }
 
+    function isValidScratchPrize(amount) {
+      return amount in [1, 2, 5, 8, 10, 15, 20, 25, 50];
+    }
+
+    function isValidScratchPlay(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80 &&
+             data.prizeAmount is int && isValidScratchPrize(data.prizeAmount) &&
+             data.cardCost is int && data.cardCost == 10 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScratchBuyUserUpdate(userId) {
+      let txPath = /databases/$(database)/documents/transactions/$(incoming().lastScratchBuyId);
+      let txData = getAfter(txPath).data;
+      let prevCards = existing().get('scratchCredits', 0);
+      return incoming().lastScratchBuyId != existing().get('lastScratchBuyId', '') &&
+             !exists(txPath) &&
+             existsAfter(txPath) &&
+             txData.userId == userId &&
+             txData.type == 'WITHDRAW' &&
+             txData.method == 'SCRATCH_BUY' &&
+             txData.status == 'COMPLETED' &&
+             txData.amount >= 10 && txData.amount <= 500 &&
+             txData.amount % 10 == 0 &&
+             incoming().balance == existing().balance - txData.amount &&
+             incoming().balance >= 0 &&
+             incoming().scratchCredits == prevCards + int(txData.amount / 10);
+    }
+
+    function isValidScratchPlayUserUpdate(userId) {
+      let playPath = /databases/$(database)/documents/scratch_plays/$(incoming().lastScratchPlayId);
+      let playData = getAfter(playPath).data;
+      let prevCards = existing().get('scratchCredits', 0);
+      let prevDone = existing().get('totalScratchDone', 0);
+      return incoming().lastScratchPlayId != existing().get('lastScratchPlayId', '') &&
+             !exists(playPath) &&
+             existsAfter(playPath) &&
+             playData.userId == userId &&
+             prevCards >= 1 &&
+             incoming().scratchCredits == prevCards - 1 &&
+             incoming().scratchCredits >= 0 &&
+             incoming().totalScratchDone == prevDone + 1 &&
+             incoming().balance == existing().balance + playData.prizeAmount &&
+             incoming().totalIncome == existing().totalIncome + playData.prizeAmount;
+    }
+
     function isValidDailyCollectPackageUpdate() {
       let nextDays = existing().get('collectedDays', 0) + 1;
       let expectedStatus = (nextDays == existing().durationDays) ? 'COMPLETED' : 'ACTIVE';
@@ -414,6 +462,10 @@ service cloud.firestore {
              (!('totalSpinsDone' in data) || (data.totalSpinsDone is int && data.totalSpinsDone >= 0 && data.totalSpinsDone <= 1000000)) &&
              (!('lastSpinBuyId' in data) || (data.lastSpinBuyId is string && data.lastSpinBuyId.size() <= 128)) &&
              (!('lastSpinPlayId' in data) || (data.lastSpinPlayId is string && data.lastSpinPlayId.size() <= 128)) &&
+             (!('scratchCredits' in data) || (data.scratchCredits is int && data.scratchCredits >= 0 && data.scratchCredits <= 100000)) &&
+             (!('totalScratchDone' in data) || (data.totalScratchDone is int && data.totalScratchDone >= 0 && data.totalScratchDone <= 1000000)) &&
+             (!('lastScratchBuyId' in data) || (data.lastScratchBuyId is string && data.lastScratchBuyId.size() <= 128)) &&
+             (!('lastScratchPlayId' in data) || (data.lastScratchPlayId is string && data.lastScratchPlayId.size() <= 128)) &&
              (!('pinHash' in data) || (data.pinHash is string && data.pinHash.size() <= 128)) &&
              (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 120000)) &&
              isValidTimestamp(data.createdAt) &&
@@ -950,6 +1002,25 @@ service cloud.firestore {
                        isValidTimestamp(incoming().updatedAt) &&
                        isValidSpinPlayUserUpdate(userId);
 
+      // 15. Owner atomic scratch card purchase (10 BDT per card)
+      allow update: if isOwner(userId) &&
+                       existing().status == 'ACTIVE' &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'scratchCredits', 'lastScratchBuyId', 'updatedAt']) &&
+                       'lastScratchBuyId' in incoming() && isValidId(incoming().lastScratchBuyId) &&
+                       incoming().balance is int && incoming().scratchCredits is int &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidScratchBuyUserUpdate(userId);
+
+      // 16. Owner atomic scratch card reveal backed by scratch_plays ledger
+      allow update: if isOwner(userId) &&
+                       existing().status == 'ACTIVE' &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalIncome', 'scratchCredits', 'totalScratchDone', 'lastScratchPlayId', 'updatedAt']) &&
+                       'lastScratchPlayId' in incoming() && isValidId(incoming().lastScratchPlayId) &&
+                       incoming().balance is int && incoming().totalIncome is int &&
+                       incoming().scratchCredits is int && incoming().totalScratchDone is int &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidScratchPlayUserUpdate(userId);
+
       allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid && existing().role != 'ADMIN';
     }
 
@@ -1148,7 +1219,20 @@ service cloud.firestore {
                             getAfter(/databases/$(database)/documents/spin_plays/$(incoming().referenceId)).data.userId == request.auth.uid &&
                             getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastSpinPlayId == incoming().referenceId &&
                             getAfter(/databases/$(database)/documents/spin_plays/$(incoming().referenceId)).data.kind == 'CASH' &&
-                            incoming().amount == getAfter(/databases/$(database)/documents/spin_plays/$(incoming().referenceId)).data.prizeAmount)
+                            incoming().amount == getAfter(/databases/$(database)/documents/spin_plays/$(incoming().referenceId)).data.prizeAmount) ||
+                           (incoming().type == 'WITHDRAW' && incoming().status == 'COMPLETED' && incoming().method == 'SCRATCH_BUY' &&
+                            incoming().referenceId == request.auth.uid &&
+                            incoming().amount >= 10 && incoming().amount <= 500 &&
+                            incoming().amount % 10 == 0 &&
+                            exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.balance >= incoming().amount &&
+                            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastScratchBuyId == txId) ||
+                           (incoming().type == 'EARNING' && incoming().status == 'COMPLETED' && incoming().method == 'SCRATCH_WIN' &&
+                            isValidId(incoming().referenceId) &&
+                            existsAfter(/databases/$(database)/documents/scratch_plays/$(incoming().referenceId)) &&
+                            getAfter(/databases/$(database)/documents/scratch_plays/$(incoming().referenceId)).data.userId == request.auth.uid &&
+                            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastScratchPlayId == incoming().referenceId &&
+                            incoming().amount == getAfter(/databases/$(database)/documents/scratch_plays/$(incoming().referenceId)).data.prizeAmount)
                          ))
                        );
 
@@ -1333,6 +1417,22 @@ service cloud.firestore {
                        getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastSpinPlayId == playId &&
                        incoming().keys().hasAll(['userId', 'userName', 'kind', 'prizeAmount', 'spinCost', 'createdAt', 'updatedAt']) &&
                        incoming().keys().hasOnly(['userId', 'userName', 'kind', 'prizeAmount', 'spinCost', 'createdAt', 'updatedAt']);
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(playId);
+    }
+
+    match /scratch_plays/{playId} {
+      allow get: if isValidId(playId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() && isValidId(playId) && isValidScratchPlay(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       isActiveUserAccount(request.auth.uid) &&
+                       get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('scratchCredits', 0) >= 1 &&
+                       getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastScratchPlayId == playId &&
+                       incoming().keys().hasAll(['userId', 'userName', 'prizeAmount', 'cardCost', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'userName', 'prizeAmount', 'cardCost', 'createdAt', 'updatedAt']);
 
       allow update: if false;
       allow delete: if isAdmin() && isValidId(playId);
