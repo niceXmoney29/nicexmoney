@@ -800,10 +800,17 @@ fun AdminSettingsAndNoticesScreen(
     var webHeroTitle by remember(appConfig.webHeroTitle) { mutableStateOf(appConfig.webHeroTitle) }
     var webHeroSubtitle by remember(appConfig.webHeroSubtitle) { mutableStateOf(appConfig.webHeroSubtitle) }
     var webTickerMessage by remember(appConfig.webTickerMessage) { mutableStateOf(appConfig.webTickerMessage) }
+    var referNoticeMessage by remember(appConfig.referNoticeMessage) { mutableStateOf(appConfig.referNoticeMessage) }
+    var gmailNoticeMessage by remember(appConfig.gmailNoticeMessage) { mutableStateOf(appConfig.gmailNoticeMessage) }
+    var gmailRewardStr by remember(appConfig.gmailReward) { mutableStateOf(appConfig.gmailReward.toString()) }
+    var gmailReportTime by remember(appConfig.gmailReportTime) { mutableStateOf(appConfig.gmailReportTime) }
+    var gmailInstruction by remember(appConfig.gmailInstruction) { mutableStateOf(appConfig.gmailInstruction) }
     var webVersion by remember(appConfig.webVersion) { mutableStateOf(appConfig.webVersion) }
     var popupTitle by remember(appConfig.popupTitle) { mutableStateOf(appConfig.popupTitle) }
     var popupMessage by remember(appConfig.popupMessage) { mutableStateOf(appConfig.popupMessage) }
     var telegramUrl by remember(appConfig.telegramUrl) { mutableStateOf(appConfig.telegramUrl) }
+    var whatsappUrl by remember(appConfig.whatsappUrl) { mutableStateOf(appConfig.whatsappUrl) }
+    var youtubeUrl by remember(appConfig.youtubeUrl) { mutableStateOf(appConfig.youtubeUrl) }
     var helplineNumber by remember(appConfig.helplineNumber) { mutableStateOf(appConfig.helplineNumber) }
     var maintenanceMode by remember(appConfig.maintenanceMode) { mutableStateOf(appConfig.maintenanceMode) }
     var maintenanceMessage by remember(appConfig.maintenanceMessage) { mutableStateOf(appConfig.maintenanceMessage) }
@@ -811,6 +818,8 @@ fun AdminSettingsAndNoticesScreen(
     var enableWatchAds by remember(appConfig.enableWatchAds) { mutableStateOf(appConfig.enableWatchAds) }
     var enableCaptcha by remember(appConfig.enableCaptcha) { mutableStateOf(appConfig.enableCaptcha) }
     var enablePackages by remember(appConfig.enablePackages) { mutableStateOf(appConfig.enablePackages) }
+    var enableGmailSell by remember(appConfig.enableGmailSell) { mutableStateOf(appConfig.enableGmailSell) }
+    var enableSpin by remember(appConfig.enableSpin) { mutableStateOf(appConfig.enableSpin) }
 
     var titleBn by remember { mutableStateOf("") }
     var titleEn by remember { mutableStateOf("") }
@@ -896,22 +905,31 @@ fun AdminSettingsAndNoticesScreen(
                                     bkashNumber = bkashNum,
                                     nagadNumber = nagadNum,
                                     minDeposit = minDep.toLongOrNull() ?: 500L,
-                                    minWithdraw = minWd.toLongOrNull() ?: 200L,
+                                    minWithdraw = minWd.toLongOrNull() ?: 100L,
                                     webHeroBadge = webHeroBadge,
                                     webHeroTitle = webHeroTitle,
                                     webHeroSubtitle = webHeroSubtitle,
                                     webTickerMessage = webTickerMessage,
+                                    referNoticeMessage = referNoticeMessage,
+                                    gmailNoticeMessage = gmailNoticeMessage,
+                                    gmailReward = gmailRewardStr.toLongOrNull() ?: 15L,
+                                    gmailReportTime = gmailReportTime.ifBlank { "20-24 ঘন্টা" },
+                                    gmailInstruction = gmailInstruction,
                                     webVersion = webVersion,
                                     popupTitle = popupTitle,
                                     popupMessage = popupMessage,
                                     telegramUrl = telegramUrl,
+                                    whatsappUrl = whatsappUrl,
+                                    youtubeUrl = youtubeUrl,
                                     helplineNumber = helplineNumber,
                                     maintenanceMode = maintenanceMode,
                                     maintenanceMessage = maintenanceMessage,
                                     enableMyJobs = enableMyJobs,
                                     enableWatchAds = enableWatchAds,
                                     enableCaptcha = enableCaptcha,
-                                    enablePackages = enablePackages
+                                    enablePackages = enablePackages,
+                                    enableGmailSell = enableGmailSell,
+                                    enableSpin = enableSpin
                                 )
                             ) { res ->
                                 val msg = if (res.isSuccess) "Settings updated" else res.exceptionOrNull()?.localizedMessage ?: "Failed"
@@ -938,7 +956,18 @@ fun AdminSettingsAndNoticesScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(value = webHeroSubtitle, onValueChange = { webHeroSubtitle = it }, label = { Text("Hero Subtitle (বর্ণনা)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(value = webTickerMessage, onValueChange = { webTickerMessage = it }, label = { Text("লাইভ আপডেট বার (খালি থাকলে বন্ধ)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = webTickerMessage, onValueChange = { webTickerMessage = it }, label = { Text("১. হোম লাইভ নোটিশ (খালি থাকলে বন্ধ)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(value = referNoticeMessage, onValueChange = { referNoticeMessage = it }, label = { Text("২. রেফার লাইভ নোটিশ (খালি থাকলে বন্ধ)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(value = gmailNoticeMessage, onValueChange = { gmailNoticeMessage = it }, label = { Text("৩. জিমেইল সেল লাইভ নোটিশ") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(value = gmailRewardStr, onValueChange = { gmailRewardStr = it.filter { c -> c.isDigit() } }, label = { Text("প্রতি জিমেইল (৳)") }, singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = gmailReportTime, onValueChange = { gmailReportTime = it }, label = { Text("রিপোর্ট টাইম") }, singleLine = true, modifier = Modifier.weight(1f))
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(value = gmailInstruction, onValueChange = { gmailInstruction = it }, label = { Text("জিমেইল লগআউট নির্দেশনা") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedTextField(value = webVersion, onValueChange = { webVersion = it }, label = { Text("ভার্সন (v1.0.0)") }, singleLine = true, modifier = Modifier.weight(1f))
@@ -946,6 +975,10 @@ fun AdminSettingsAndNoticesScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(value = telegramUrl, onValueChange = { telegramUrl = it }, label = { Text("টেলিগ্রাম লিংক") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(value = whatsappUrl, onValueChange = { whatsappUrl = it }, label = { Text("হোয়াটসঅ্যাপ লিংক") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(value = youtubeUrl, onValueChange = { youtubeUrl = it }, label = { Text("ইউটিউব লিংক") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(value = popupTitle, onValueChange = { popupTitle = it }, label = { Text("টেলিগ্রাম পপআপ শিরোনাম") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
@@ -974,6 +1007,14 @@ fun AdminSettingsAndNoticesScreen(
                         Text("প্যাকেজ সমূহ চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
                         Switch(checked = enablePackages, onCheckedChange = { enablePackages = it })
                     }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("জিমেইল সেল চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableGmailSell, onCheckedChange = { enableGmailSell = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("স্পিন হুইল চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableSpin, onCheckedChange = { enableSpin = it })
+                    }
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = {
@@ -982,22 +1023,31 @@ fun AdminSettingsAndNoticesScreen(
                                     bkashNumber = bkashNum,
                                     nagadNumber = nagadNum,
                                     minDeposit = minDep.toLongOrNull() ?: 500L,
-                                    minWithdraw = minWd.toLongOrNull() ?: 200L,
+                                    minWithdraw = minWd.toLongOrNull() ?: 100L,
                                     webHeroBadge = webHeroBadge,
                                     webHeroTitle = webHeroTitle,
                                     webHeroSubtitle = webHeroSubtitle,
                                     webTickerMessage = webTickerMessage,
+                                    referNoticeMessage = referNoticeMessage,
+                                    gmailNoticeMessage = gmailNoticeMessage,
+                                    gmailReward = gmailRewardStr.toLongOrNull() ?: 15L,
+                                    gmailReportTime = gmailReportTime.ifBlank { "20-24 ঘন্টা" },
+                                    gmailInstruction = gmailInstruction,
                                     webVersion = webVersion,
                                     popupTitle = popupTitle,
                                     popupMessage = popupMessage,
                                     telegramUrl = telegramUrl,
+                                    whatsappUrl = whatsappUrl,
+                                    youtubeUrl = youtubeUrl,
                                     helplineNumber = helplineNumber,
                                     maintenanceMode = maintenanceMode,
                                     maintenanceMessage = maintenanceMessage,
                                     enableMyJobs = enableMyJobs,
                                     enableWatchAds = enableWatchAds,
                                     enableCaptcha = enableCaptcha,
-                                    enablePackages = enablePackages
+                                    enablePackages = enablePackages,
+                                    enableGmailSell = enableGmailSell,
+                                    enableSpin = enableSpin
                                 )
                             ) { res ->
                                 val msg = if (res.isSuccess) "ওয়েবসাইট লাইভ আপডেট প্রকাশ হয়েছে!" else res.exceptionOrNull()?.localizedMessage ?: "Failed"

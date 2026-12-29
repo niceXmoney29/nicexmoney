@@ -31,18 +31,25 @@ data class AppConfig(
     val nagadNumber: String = "01324321220",
     val minDeposit: Long = 500L,
     val maxDeposit: Long = 100000L,
-    val minWithdraw: Long = 200L,
-    val referralCommissionPercent: Long = 10L,
+    val minWithdraw: Long = 100L,
+    val referralCommissionPercent: Long = 5L,
     val appDownloadUrl: String = "https://nicexmoney.netlify.app/",
     val webHeroBadge: String = "🎁 নতুন অ্যাকাউন্টে ৳১০০ ওয়েলকাম বোনাস",
     val webHeroTitle: String = "আপনার ইনকামের যাত্রা!",
     val webHeroSubtitle: String = "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ, রেফার এবং আরও অনেক সুযোগ — সবকিছু এক জায়গায়।",
     val webTickerMessage: String = "",
+    val referNoticeMessage: String = "",
+    val gmailNoticeMessage: String = "",
+    val gmailInstruction: String = "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।",
+    val gmailReportTime: String = "20-24 ঘন্টা",
+    val gmailReward: Long = 15L,
     val webVersion: String = "v1.0.0",
     val popupTitle: String = "জরুরী নোটিশ",
     val popupMessage: String = "সব নতুন কাজ, আপডেট এবং পেমেন্ট প্রুফ সবার আগে পেতে আমাদের অফিসিয়াল টেলিগ্রাম চ্যানেলে জয়েন হন!",
-    val popupButtonText: String = "✈️ আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন",
+    val popupButtonText: String = "আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন",
     val telegramUrl: String = "https://t.me/shopxmoneyn",
+    val whatsappUrl: String = "",
+    val youtubeUrl: String = "https://www.youtube.com/",
     val helplineNumber: String = "01954421577",
     val maintenanceMode: Boolean = false,
     val maintenanceMessage: String = "আমরা নতুন ফিচার যোগ করছি। কিছুক্ষণ পর আবার চেষ্টা করুন।",
@@ -50,6 +57,8 @@ data class AppConfig(
     val enableWatchAds: Boolean = true,
     val enableCaptcha: Boolean = true,
     val enablePackages: Boolean = true,
+    val enableGmailSell: Boolean = true,
+    val enableSpin: Boolean = true,
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
 
@@ -416,5 +425,21 @@ data class MicroJobSubmission(
     val allProofImages: List<String>
         get() = proofImagesBase64.ifEmpty { listOfNotNull(proofImageBase64?.takeIf { it.isNotBlank() }) }
 }
+
+@Keep
+@IgnoreExtraProperties
+data class GmailSubmission(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val userName: String = "",
+    val email: String = "",
+    val password: String = "",
+    val rewardAmount: Long = 15L,
+    val status: String = "PENDING",
+    val adminNote: String? = null,
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
 
 

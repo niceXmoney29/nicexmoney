@@ -245,7 +245,25 @@ const state = {
   spinRotation: 0,
   isSpinning: false,
   gmailSubmissions: [],
-  currentGmailPair: null
+  currentGmailPair: null,
+  jobPostMode: "list",
+  jobPostStep: 1,
+  jobPostDraft: {
+    mainCat: "",
+    subCat: "",
+    title: "",
+    descHtml: "",
+    descText: "",
+    specialNote: "",
+    actionUrl: "",
+    thumbnailB64: "",
+    thumbnailName: "",
+    proofs: [{ label: "কাজটি সম্পন্ন করে স্ক্রিনশট দিন", type: "image" }],
+    workers: 10,
+    costPerWorker: 15
+  },
+  jobDetailId: null,
+  jobDetailFilter: "ALL"
 };
 
 const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
@@ -1370,6 +1388,7 @@ function renderApp() {
   else if (state.subView === "transactions") html = renderTransactionsView();
   else if (state.subView === "category_history") html = renderCategoryHistoryView();
   else if (state.subView === "job_history") html = renderJobHistoryView();
+  else if (state.subView === "job_post") html = renderJobPostPage();
   else if (state.subView === "job_detail") html = renderJobDetailView();
   else if (state.subView === "ad_detail") html = renderAdDetailView();
   else if (state.subView === "my_ads") html = renderMyAdsView();
@@ -2161,61 +2180,107 @@ function renderJobDetailView() {
   if (!job) return renderJobsView();
 
   const steps = Array.isArray(job.proofSteps) && job.proofSteps.length
-    ? job.proofSteps.slice(0, 3)
-    : ["কাজটি সম্পন্ন করে স্ক্রিনশট দিন"];
+    ? job.proofSteps.slice(0, 5)
+    : ["সাবস্ক্রাইব করে স্ক্রিনশট দেন"];
+  const proofTypes = Array.isArray(job.proofTypes) ? job.proofTypes : [];
   const alreadySubmitted = state.mySubmissions.find((s) => s.jobId === job.id);
   const isOwnUserJob = job.creatorRole === "USER" && job.creatorUid === state.user.uid;
   const actionUrl = safeUrl(job.actionUrl);
   const sampleImg = safeDataImage(job.sampleImageBase64);
 
+  const totalSpots = Math.max(0, Number(job.totalSpots || 0));
+  const doneSpots = Math.max(0, Number(job.completedSpots || 0));
+  const reward = Number(job.rewardPerSpot || 0);
+  const rawCat = String(job.category || "OTHER").toUpperCase();
+  const catLabel = rawCat === "YOUTUBE" ? "Youtube"
+    : rawCat === "FACEBOOK" ? "Facebook"
+    : rawCat === "TIKTOK" ? "TikTok"
+    : rawCat === "TELEGRAM" ? "Telegram"
+    : rawCat === "WHATSAPP" ? "WhatsApp"
+    : rawCat === "SIGNUP" ? "Sign Up"
+    : (JOB_CATEGORIES[rawCat] || job.category || "Other");
+
+  const docIconSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>`;
+  const cloudUpSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>`;
+  const sendPlaneSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>`;
+
   return `
-    <div class="subview-header">
-      <button type="button" class="back-btn" data-nav-tab="jobs">← ফিরে যান</button>
-      <span class="reward-pill">৳${Number(job.rewardPerSpot || 0)}</span>
-    </div>
+    <div class="jd-page">
+      <button type="button" class="jd-back-pill" data-nav-tab="jobs">← জব লিস্টে ফিরে যান</button>
 
-    <div class="section-card">
-      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
-        <div style="min-width:0;">
-          <h2 style="font-size:1.1rem;font-weight:800;">${escapeHtml(job.title)}</h2>
-          <div class="spots-text">${escapeHtml(JOB_CATEGORIES[job.category] || job.category)} • পোস্ট: ${escapeHtml(job.creatorName || "Admin")}</div>
-        </div>
-      </div>
-      <p style="font-size:0.94rem;color:#334155;line-height:1.6;white-space:pre-line;">${escapeHtml(job.description)}</p>
-      ${sampleImg ? `
-        <div style="margin-top:12px;">
-          <div style="font-size:0.82rem;font-weight:700;color:#475569;margin-bottom:6px;">কাজের নমুনা স্ক্রিনশট:</div>
-          <img src="${sampleImg}" alt="নমুনা স্ক্রিনশট" class="proof-preview" style="max-height:240px;width:100%;object-fit:contain;border-radius:12px;border:1px solid #E2E8F0;background:#F8FAFC;" />
-        </div>` : ""}
-      ${actionUrl ? `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener" class="btn-blue" style="width:100%;margin-top:12px;">কাজের লিংক ওপেন করুন</a>` : ""}
-    </div>
-
-    ${alreadySubmitted ? `
-      <div class="section-card" style="text-align:center;">
-        <h3 style="margin-bottom:8px;">আপনার কাজ জমা আছে</h3>
-        ${statusPillHtml(alreadySubmitted.status)}
-        <p class="field-hint" style="margin-top:8px;">অনুমোদন হলে ৳${Number(alreadySubmitted.rewardAmount || job.rewardPerSpot)} আপনার মূল ব্যালেন্সে যোগ হবে।</p>
-      </div>
-    ` : isOwnUserJob ? `
-      <div class="section-card" style="text-align:center;">
-        <div class="empty-state" style="margin:0 0 12px;">এটি আপনার নিজের দেওয়া কাজ। আপনি এটিতে কাজ জমা দিতে পারবেন না।</div>
-        <button type="button" class="btn-danger" data-delete-own-job="${escapeHtml(job.id)}" style="width:100%;">এই কাজটি ডিলিট করুন</button>
-      </div>
-    ` : `
-      <div class="section-card">
-        <div class="proof-section-head">SUBMIT REQUIRED PROOF</div>
-        ${steps.map((step, i) => `
-          <div class="proof-step-box">
-            <label class="proof-step-label">${i + 1}. ${escapeHtml(step)} <span>*</span></label>
-            <input type="file" accept="image/*" class="proof-file-input" data-proof-idx="${i}" />
-            ${state.proofFiles[i] ? `<img src="data:image/jpeg;base64,${state.proofFiles[i]}" alt="প্রুফ ${i + 1}" class="proof-preview" />` : ""}
+      <div class="jd-card">
+        <div class="jd-stats-grid">
+          <div class="jd-stat-card">
+            <div class="jd-stat-val">${totalSpots}</div>
+            <div class="jd-stat-lbl">মোট লোক লাগবে</div>
           </div>
-        `).join("")}
-        <label class="form-label" for="job-proof-note">প্রুফ নোট / ইউজারনেম (ঐচ্ছিক)</label>
-        <textarea id="job-proof-note" class="plain-textarea" placeholder="কাজের বিবরণ বা আপনার আইডি নাম লিখুন..."></textarea>
-        <button type="button" id="submit-job-work-btn" class="primary-btn">SUBMIT MY WORK</button>
+          <div class="jd-stat-card">
+            <div class="jd-stat-val green">${doneSpots}</div>
+            <div class="jd-stat-lbl">কাজ হয়েছে</div>
+          </div>
+          <div class="jd-stat-card">
+            <div class="jd-stat-val">৳${reward % 1 === 0 ? reward : reward.toFixed(2)}</div>
+            <div class="jd-stat-lbl">আপনি পাবেন</div>
+          </div>
+          <div class="jd-stat-card category">
+            <div class="jd-stat-val blue">${escapeHtml(catLabel)}</div>
+            <div class="jd-stat-lbl">ক্যাটাগরি</div>
+          </div>
+        </div>
+
+        <div class="jd-title-banner">${escapeHtml(job.title)}</div>
+
+        ${sampleImg ? `
+          <div class="jd-sample-wrap">
+            <img src="${sampleImg}" alt="${escapeHtml(job.title)}" data-zoom-img="${sampleImg}" />
+          </div>` : ""}
       </div>
-    `}
+
+      <div class="jd-card">
+        <div class="jd-sec-head">${docIconSvg}<span>কাজের বিবরণ</span></div>
+        <div class="jd-desc-body">${escapeHtml(job.description || "")}</div>
+        ${job.specialNote ? `<div class="jp-worker-note">⚠ বিশেষ দ্রষ্টব্য: ${escapeHtml(job.specialNote)}</div>` : ""}
+        ${actionUrl ? `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener" class="jd-link-btn">কাজের লিংক ওপেন করুন ↗</a>` : ""}
+      </div>
+
+      ${alreadySubmitted ? `
+        <div class="jd-card" style="text-align:center;">
+          <h3 style="font-size:1.1rem;font-weight:900;color:#0f172a;margin-bottom:10px;">আপনার কাজ জমা আছে</h3>
+          ${statusPillHtml(alreadySubmitted.status)}
+          <p class="field-hint" style="margin-top:10px;">অনুমোদন হলে ৳${Number(alreadySubmitted.rewardAmount || reward)} আপনার মূল ব্যালেন্সে যোগ হবে।</p>
+        </div>
+      ` : isOwnUserJob ? `
+        <div class="jd-card" style="text-align:center;">
+          <p style="font-size:0.95rem;font-weight:700;color:#475569;margin-bottom:14px;">এটি আপনার নিজের দেওয়া কাজ। আপনি এটিতে কাজ জমা দিতে পারবেন না।</p>
+          <button type="button" class="btn-danger" data-delete-own-job="${escapeHtml(job.id)}" style="width:100%;">এই কাজটি ডিলিট করুন</button>
+        </div>
+      ` : `
+        <div class="jd-card">
+          <div class="jd-sec-head">${cloudUpSvg}<span>কাজের প্রুফ জমা দিন</span></div>
+          ${steps.map((step, i) => {
+            const pType = proofTypes[i] || "image";
+            if (pType === "text" || pType === "link") {
+              return `
+                <div class="jd-proof-step">
+                  <label class="jd-proof-label">${i + 1}. ${escapeHtml(step)} <span>*</span></label>
+                  <div class="jd-file-outer">
+                    <input type="${pType === "link" ? "url" : "text"}" class="jd-text-input jp-proof-text-input" data-proof-text-idx="${i}" placeholder="${pType === "link" ? "https://..." : "এখানে উত্তর লিখুন..."}" />
+                  </div>
+                </div>`;
+            }
+            return `
+              <div class="jd-proof-step">
+                <label class="jd-proof-label">${i + 1}. ${escapeHtml(step)} <span>*</span></label>
+                <div class="jd-file-outer">
+                  <input type="file" accept="image/*" class="jd-file-inner" data-proof-idx="${i}" />
+                  ${state.proofFiles[i] ? `<img src="data:image/jpeg;base64,${state.proofFiles[i]}" alt="প্রুফ ${i + 1}" class="jd-file-preview" />` : ""}
+                </div>
+              </div>`;
+          }).join("")}
+          <button type="button" id="submit-job-work-btn" class="jd-submit-btn"><span>কাজ জমা দিন</span>${sendPlaneSvg}</button>
+        </div>
+      `}
+    </div>
   `;
 }
 
@@ -3992,12 +4057,601 @@ function renderProfileView() {
   `;
 }
 
+// ---------- Dedicated 3-Step Job Post Page (List / Wizard / Detail Analytics) ----------
+const JOB_POST_SUBCATS = {
+  YOUTUBE: { label: "YouTube", subs: ["চ্যানেল সাবস্ক্রাইব", "ভিডিও দেখা (Watch Time)", "লাইক ও কমেন্ট", "ভিডিও শেয়ার"] },
+  FACEBOOK: { label: "Facebook", subs: ["পেজ লাইক / ফলো", "পোস্ট লাইক ও কমেন্ট", "পোস্ট শেয়ার", "গ্রুপ জয়েন", "ভিডিও দেখা"] },
+  TIKTOK: { label: "TikTok", subs: ["ফলো করা", "ভিডিও লাইক ও কমেন্ট", "ভিডিও দেখা", "শেয়ার ও ফেভারিট"] },
+  TELEGRAM: { label: "Telegram", subs: ["চ্যানেল জয়েন", "গ্রুপ জয়েন", "বট স্টার্ট", "পোস্ট রিয়েক্ট"] },
+  WHATSAPP: { label: "WhatsApp", subs: ["চ্যানেল ফলো", "গ্রুপ জয়েন", "পোস্ট শেয়ার"] },
+  SIGNUP: { label: "Sign Up / App", subs: ["ওয়েবসাইট সাইন আপ", "অ্যাপ ইনস্টল ও রিভিউ", "জিমেইল / অ্যাকাউন্ট তৈরি"] },
+  OTHER: { label: "অন্যান্য (Other)", subs: ["ভোট / রিভিউ", "কমেন্ট করা", "ভিজিট করা", "কাস্টম কাজ"] }
+};
+
+function resetJobPostDraft() {
+  state.jobPostStep = 1;
+  state.jobPostDraft = {
+    mainCat: "",
+    subCat: "",
+    title: "",
+    descHtml: "",
+    descText: "",
+    specialNote: "",
+    actionUrl: "",
+    thumbnailB64: "",
+    thumbnailName: "",
+    proofs: [{ label: "কাজটি সম্পন্ন করে স্ক্রিনশট দিন", type: "image" }],
+    workers: 10,
+    costPerWorker: 15
+  };
+}
+
+function openJobPostPage(mode = "list") {
+  state.jobPostMode = mode;
+  if (mode === "wizard") resetJobPostDraft();
+  if (mode !== "detail") state.jobDetailId = null;
+  openSubView("job_post");
+}
+
+function stripHtmlToText(html) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = String(html || "");
+  return (tmp.innerText || tmp.textContent || "").trim();
+}
+
+function renderJobPostPage() {
+  const mode = state.jobPostMode || "list";
+  const myJobs = state.myCreatedJobs || [];
+
+  const briefcaseSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 0h-4V4h4v2z"/></svg>`;
+  const folderXSvg = `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="m9.5 10.5 5 5"/><path d="m14.5 10.5-5 5"/></svg>`;
+  const mailSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>`;
+  const sendSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>`;
+
+  if (mode === "list") {
+    return `
+      <div class="jp-page">
+        <div class="jp-list-head">
+          <div class="jp-list-title">${briefcaseSvg}<span>আমার পোস্ট করা জব (${myJobs.length})</span></div>
+          <button type="button" class="jp-new-btn" id="jp-go-new-btn">+ নতুন পোস্ট</button>
+        </div>
+        ${myJobs.length ? myJobs.map((j) => {
+          const done = Number(j.completedSpots || 0);
+          const total = Math.max(1, Number(j.totalSpots || 1));
+          const pct = Math.min(100, Math.round((done / total) * 100));
+          const pendingCount = (state.creatorSubmissions || []).filter((s) => s.jobId === j.id && s.status === "PENDING").length;
+          const thumb = safeDataImage(j.sampleImageBase64);
+          return `
+            <button type="button" class="jp-job-card" data-jp-open-detail="${escapeHtml(j.id)}">
+              <div class="jp-job-card-top">
+                ${thumb ? `<img src="${thumb}" alt="${escapeHtml(j.title)}" class="jp-job-thumb" />` : `<div class="jp-job-thumb" style="display:flex;align-items:center;justify-content:center;background:#ffeef4;color:#ec0f65;font-size:1.3rem;">${JOB_ICONS[j.category] || "💼"}</div>`}
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                    <span class="jp-cat-pill">${escapeHtml(JOB_CATEGORIES[j.category] || j.category)}${j.subCategory ? ` • ${escapeHtml(j.subCategory)}` : ""}</span>
+                    ${statusPillHtml(j.status || "ACTIVE")}
+                  </div>
+                  <strong style="display:block;font-size:0.98rem;color:#0f172a;line-height:1.35;">${escapeHtml(j.title)}</strong>
+                  <div class="spots-text" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;">
+                    <span>মোট খরচ: <strong>৳${Number(j.totalBudget || 0).toFixed(2)}</strong></span>
+                    ${pendingCount > 0 ? `<span class="jp-pending-badge">পেন্ডিং ${pendingCount}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;color:#475569;margin-bottom:4px;">
+                  <span>সম্পূর্ণ হয়েছে: ${done} / ${total}</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>
+            </button>
+          `;
+        }).join("") : `
+          <div class="jp-empty-card">
+            <div class="jp-empty-circle">${folderXSvg}</div>
+            <h3>এখনো কোনো জব পোস্ট করা হয়নি</h3>
+            <p>আপনি এখনো কোনো জব পোস্ট করেননি। শুরু করতে 'নতুন পোস্ট' চাপুন!</p>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  if (mode === "detail") {
+    const job = myJobs.find((j) => j.id === state.jobDetailId);
+    if (!job) {
+      state.jobPostMode = "list";
+      return renderJobPostPage();
+    }
+    const allSubs = (state.creatorSubmissions || []).filter((s) => s.jobId === job.id);
+    const done = Number(job.completedSpots || 0);
+    const total = Math.max(1, Number(job.totalSpots || 1));
+    const pendingCnt = allSubs.filter((s) => s.status === "PENDING").length;
+    const left = Math.max(0, total - done);
+    const pct = Math.min(100, Math.round((done / total) * 100));
+    const baseCost = Number(job.rewardPerSpot || 0) * total;
+    const sysFee = Number(job.systemFee || 0);
+    const grandTotal = Number(job.totalBudget || baseCost + sysFee);
+    const filter = state.jobDetailFilter || "ALL";
+    const filteredSubs = filter === "ALL" ? allSubs : allSubs.filter((s) => s.status === filter);
+    const thumb = safeDataImage(job.sampleImageBase64);
+    const actionUrl = safeUrl(job.actionUrl);
+
+    return `
+      <div class="jp-page">
+        <button type="button" class="jp-top-pill" id="jp-back-list-btn">${mailSvg}<span>আগের জবগুলো দেখুন</span></button>
+
+        <div class="section-card" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="jp-cat-pill">${escapeHtml(JOB_CATEGORIES[job.category] || job.category)}${job.subCategory ? ` • ${escapeHtml(job.subCategory)}` : ""}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${statusPillHtml(job.status || "ACTIVE")}
+              ${job.creatorRole === "USER" && job.creatorUid === state.user.uid ? `<button type="button" class="btn-danger btn-sm" data-delete-own-job="${escapeHtml(job.id)}">ডিলিট</button>` : ""}
+            </div>
+          </div>
+          <h2 style="font-size:1.15rem;font-weight:900;color:#0f172a;margin-bottom:8px;">${escapeHtml(job.title)}</h2>
+          ${thumb ? `<img src="${thumb}" alt="${escapeHtml(job.title)}" data-zoom-img="${thumb}" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;margin-bottom:10px;cursor:pointer;" />` : ""}
+          <div class="jp-rich-render" style="white-space:pre-line;">${escapeHtml(job.description)}</div>
+          ${job.specialNote ? `<div class="jp-worker-note">⚠ বিশেষ দ্রষ্টব্য: ${escapeHtml(job.specialNote)}</div>` : ""}
+          ${actionUrl ? `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener" class="btn-blue" style="width:100%;margin-top:12px;">কাজের লিংক দেখুন</a>` : ""}
+        </div>
+
+        <div class="jp-stats-grid">
+          <div class="jp-stat-box"><span>মোট স্পট</span><strong>${total}</strong></div>
+          <div class="jp-stat-box done"><span>সম্পূর্ণ করেছে</span><strong>${done}</strong></div>
+          <div class="jp-stat-box pend"><span>পেন্ডিং আছে</span><strong>${pendingCnt}</strong></div>
+          <div class="jp-stat-box left"><span>বাকি আছে</span><strong>${left}</strong></div>
+        </div>
+
+        <div class="section-card" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:800;color:#334155;margin-bottom:6px;">
+            <span>কাজের অগ্রগতি</span><span>${pct}%</span>
+          </div>
+          <div class="progress-track" style="height:10px;margin-bottom:14px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="jp-budget-box" style="margin:0;">
+            <div class="jp-budget-row"><span>মূল খরচ</span><strong>৳${baseCost.toFixed(2)}</strong></div>
+            <div class="jp-budget-row"><span>সিস্টেম ফি (10.00%)</span><strong>৳${sysFee.toFixed(2)}</strong></div>
+            <div class="jp-budget-divider"></div>
+            <div class="jp-budget-row total"><span>সর্বমোট খরচ</span><strong>৳${grandTotal.toFixed(2)}</strong></div>
+          </div>
+        </div>
+
+        <div class="section-row-head" style="margin:4px 2px 0;">
+          <h2 style="font-size:1rem;">জমা পড়া কাজসমূহ (${allSubs.length})</h2>
+        </div>
+        <div class="jp-filter-row">
+          ${[
+            ["ALL", `সব (${allSubs.length})`],
+            ["PENDING", `পেন্ডিং (${pendingCnt})`],
+            ["APPROVED", `অনুমোদিত (${allSubs.filter((s) => s.status === "APPROVED").length})`],
+            ["REJECTED", `বাতিল (${allSubs.filter((s) => s.status === "REJECTED").length})`]
+          ].map(([k, lbl]) => `<button type="button" class="jp-filter-pill ${filter === k ? "active" : ""}" data-jp-filter="${k}">${lbl}</button>`).join("")}
+        </div>
+
+        ${filteredSubs.length ? filteredSubs.map((sub) => {
+          const imgs = Array.isArray(sub.proofImagesBase64) && sub.proofImagesBase64.length
+            ? sub.proofImagesBase64
+            : (sub.proofImageBase64 ? [sub.proofImageBase64] : []);
+          const dt = sub.createdAt?.toDate ? sub.createdAt.toDate().toLocaleString("bn-BD") : "";
+          return `
+            <div class="pkg-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div>
+                  <strong style="font-size:0.95rem;color:#0f172a;">${escapeHtml(sub.workerName || "Worker")}</strong>
+                  ${dt ? `<div class="spots-text" style="margin-top:2px;">${escapeHtml(dt)}</div>` : ""}
+                </div>
+                ${statusPillHtml(sub.status || "PENDING")}
+              </div>
+              ${sub.workProof ? `<div class="spots-text" style="margin-top:8px;color:#334155;background:#f8fafc;padding:9px 11px;border-radius:10px;border:1px solid #e2e8f0;white-space:pre-line;word-break:break-word;">${escapeHtml(sub.workProof)}</div>` : ""}
+              ${imgs.length ? `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                  ${imgs.map((b64) => {
+                    const src = safeDataImage(b64);
+                    return src ? `<img src="${src}" alt="প্রুফ" data-zoom-img="${src}" style="width:82px;height:82px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1;cursor:pointer;" />` : "";
+                  }).join("")}
+                </div>` : ""}
+              ${sub.status === "PENDING" ? `
+                <div class="btn-row" style="margin-top:10px;">
+                  <button type="button" class="btn-success btn-sm" data-review-sub="${escapeHtml(sub.id)}" data-review-action="APPROVED">✅ অনুমোদন</button>
+                  <button type="button" class="btn-danger btn-sm" data-review-sub="${escapeHtml(sub.id)}" data-review-action="REJECTED">❌ বাতিল</button>
+                </div>` : ""}
+            </div>
+          `;
+        }).join("") : `<div class="empty-state">এই ফিল্টারে কোনো জমা পড়া কাজ নেই।</div>`}
+      </div>
+    `;
+  }
+
+  // mode === "wizard"
+  const step = state.jobPostStep || 1;
+  const d = state.jobPostDraft;
+  const mainCats = Object.entries(JOB_POST_SUBCATS);
+  const subList = d.mainCat && JOB_POST_SUBCATS[d.mainCat] ? JOB_POST_SUBCATS[d.mainCat].subs : [];
+  const workers = Math.max(1, parseInt(d.workers || "1", 10) || 1);
+  const cost = Math.max(1, parseFloat(d.costPerWorker || "1") || 1);
+  const baseCost = workers * Math.round(cost);
+  const sysFee = Math.round(baseCost * 0.1);
+  const totalCost = baseCost + sysFee;
+
+  let stepHtml = "";
+  if (step === 1) {
+    stepHtml = `
+      <h2 class="jp-step-heading">জবের ক্যাটাগরি সিলেক্ট করুন</h2>
+      <div class="jp-field">
+        <label class="jp-label" for="jp-main-cat">মূল ক্যাটাগরি</label>
+        <select id="jp-main-cat" class="jp-select">
+          <option value="">ক্যাটাগরি সিলেক্ট করুন</option>
+          ${mainCats.map(([k, v]) => `<option value="${k}" ${d.mainCat === k ? "selected" : ""}>${escapeHtml(v.label)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="jp-field" style="margin-bottom:26px;">
+        <label class="jp-label" for="jp-sub-cat">সাব ক্যাটাগরি</label>
+        <select id="jp-sub-cat" class="jp-select" ${!d.mainCat ? "disabled" : ""}>
+          <option value="">${d.mainCat ? "সাব ক্যাটাগরি সিলেক্ট করুন" : "আগে মূল ক্যাটাগরি সিলেক্ট করুন"}</option>
+          ${subList.map((s) => `<option value="${escapeHtml(s)}" ${d.subCat === s ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
+        </select>
+      </div>
+      <button type="button" class="jp-primary-btn" id="jp-step1-next-btn">পরের ধাপে যান →</button>
+    `;
+  } else if (step === 2) {
+    stepHtml = `
+      <h2 class="jp-step-heading">জবের বিস্তারিত দিন</h2>
+      <div class="jp-field">
+        <label class="jp-label" for="jp-title">জবের শিরোনাম <span>(বড় করে আলাদা দেখাবে)</span></label>
+        <input type="text" id="jp-title" class="jp-input" placeholder="যেমন: চ্যানেল সাবস্ক্রাইব করুন" value="${escapeHtml(d.title)}" maxlength="120" />
+      </div>
+      <div class="jp-field">
+        <label class="jp-label">কাজের নিয়ম</label>
+        <div class="jp-rich-box">
+          <div class="jp-rich-toolbar">
+            <button type="button" class="jp-tb-btn" data-jp-cmd="bold" title="Bold"><strong>B</strong></button>
+            <button type="button" class="jp-tb-btn" data-jp-cmd="italic" title="Italic"><em>I</em></button>
+            <button type="button" class="jp-tb-btn" data-jp-cmd="underline" title="Underline"><u>U</u></button>
+            <button type="button" class="jp-tb-btn" data-jp-cmd="insertUnorderedList" title="Bullet List">•≡</button>
+            <button type="button" class="jp-tb-btn" data-jp-cmd="insertOrderedList" title="Numbered List">1≡</button>
+            <button type="button" class="jp-tb-btn" data-jp-cmd="createLink" title="Link">🔗</button>
+            <button type="button" class="jp-tb-btn" data-jp-cmd="insertImage" title="Image">🖼</button>
+          </div>
+          <div id="jp-rich-editor" class="jp-rich-editor" contenteditable="true" data-placeholder="কাজের নিয়ম পরিষ্কার করে লিখুন...">${escapeHtml(d.descText || "")}</div>
+        </div>
+      </div>
+      <div class="jp-field">
+        <label class="jp-label" for="jp-action-url">কাজের লিংক <span>(ঐচ্ছিক, https://...)</span></label>
+        <input type="url" id="jp-action-url" class="jp-input" placeholder="https://..." value="${escapeHtml(d.actionUrl)}" />
+      </div>
+      <div class="jp-field">
+        <label class="jp-label" for="jp-special-note">বিশেষ দ্রষ্টব্য <span>(ঐচ্ছিক)</span></label>
+        <div class="jp-note-box">
+          <textarea id="jp-special-note" maxlength="400" placeholder="যেমন: পুরো ভিডিও না দেখলে রিজেক্ট হবে">${escapeHtml(d.specialNote)}</textarea>
+          <div class="jp-note-hint">এখানে যা লিখবেন, ওয়ার্কার লাল-হলুদ বাক্সে আলাদা করে দেখবে।</div>
+        </div>
+      </div>
+      <div class="jp-field">
+        <label class="jp-label" for="jp-thumb-input">থাম্বনেইল <span>(ঐচ্ছিক)</span></label>
+        <input type="file" id="jp-thumb-input" accept="image/*" class="jp-thumb-input" />
+        ${d.thumbnailB64 ? `
+          <div class="jp-thumb-preview">
+            <img src="data:image/jpeg;base64,${d.thumbnailB64}" alt="Thumbnail" />
+            <div style="flex:1;min-width:0;font-size:0.8rem;font-weight:700;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(d.thumbnailName || "থাম্বনেইল সংযুক্ত")}</div>
+            <button type="button" class="jp-proof-del" id="jp-thumb-remove-btn">মুছুন</button>
+          </div>` : ""}
+      </div>
+      <div class="jp-field">
+        <div class="jp-proof-head">
+          <label class="jp-label" style="margin:0;">যে প্রুফ লাগবে</label>
+          <button type="button" class="jp-add-proof-btn" id="jp-add-proof-btn">+ প্রুফ যোগ করুন</button>
+        </div>
+        ${(d.proofs || []).map((pf, idx) => `
+          <div class="jp-proof-card">
+            <input type="text" class="jp-input" style="padding:11px 13px;" data-jp-proof-label="${idx}" placeholder="যেমন: চ্যানেলের স্ক্রিনশট দিন" value="${escapeHtml(pf.label || "")}" maxlength="120" />
+            <div class="jp-proof-row">
+              <select class="jp-select" style="padding:10px 12px;" data-jp-proof-type="${idx}">
+                <option value="image" ${pf.type === "image" ? "selected" : ""}>স্ক্রিনশট ছবি</option>
+                <option value="text" ${pf.type === "text" ? "selected" : ""}>লেখা</option>
+                <option value="link" ${pf.type === "link" ? "selected" : ""}>লিংক</option>
+              </select>
+              ${d.proofs.length > 1 ? `<button type="button" class="jp-proof-del" data-jp-proof-del="${idx}">মুছুন</button>` : ""}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="jp-actions-row">
+        <button type="button" class="jp-secondary-btn" id="jp-step2-back-btn">← পেছনে</button>
+        <button type="button" class="jp-primary-btn" id="jp-step2-next-btn">পরের ধাপ →</button>
+      </div>
+    `;
+  } else {
+    stepHtml = `
+      <h2 class="jp-step-heading">জবের বাজেট ঠিক করুন</h2>
+      <div class="jp-field">
+        <label class="jp-label" for="jp-workers">কতজন ওয়ার্কার লাগবে</label>
+        <input type="number" id="jp-workers" class="jp-input" min="1" max="50000" value="${workers}" />
+      </div>
+      <div class="jp-field">
+        <label class="jp-label" for="jp-cost-per">প্রতি ওয়ার্কারের খরচ (৳)</label>
+        <input type="number" id="jp-cost-per" class="jp-input" min="1" max="10000" step="1" value="${Math.round(cost)}" />
+      </div>
+      <div class="jp-budget-box">
+        <div class="jp-budget-row"><span>মূল খরচ:</span><strong id="jp-base-cost">৳${baseCost.toFixed(2)}</strong></div>
+        <div class="jp-budget-row"><span>সিস্টেম ফি (10.00%):</span><strong id="jp-sys-fee">৳${sysFee.toFixed(2)}</strong></div>
+        <div class="jp-budget-divider"></div>
+        <div class="jp-budget-row total"><span>সর্বমোট খরচ:</span><strong id="jp-total-cost">৳${totalCost.toFixed(2)}</strong></div>
+      </div>
+      <p class="field-hint" style="text-align:center;margin:-10px 0 14px;">আপনার ব্যালেন্স: <strong>৳${Number(state.profile?.balance || 0).toFixed(2)}</strong></p>
+      <div class="jp-actions-row">
+        <button type="button" class="jp-secondary-btn" id="jp-step3-back-btn">← পেছনে</button>
+        <button type="button" class="jp-primary-btn" id="jp-publish-btn">${sendSvg}<span>জব পাবলিশ করুন</span></button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="jp-page">
+      <button type="button" class="jp-top-pill" id="jp-back-list-btn">${mailSvg}<span>আগের জবগুলো দেখুন</span></button>
+      <div class="jp-wizard-card">
+        <div class="jp-stepper">
+          <div class="jp-step ${step === 1 ? "active" : "done"}">
+            <div class="jp-step-circle">1</div>
+            <div class="jp-step-label">ক্যাটাগরি</div>
+          </div>
+          <div class="jp-step ${step === 2 ? "active" : (step > 2 ? "done" : "")}">
+            <div class="jp-step-circle">2</div>
+            <div class="jp-step-label">বিস্তারিত</div>
+          </div>
+          <div class="jp-step ${step === 3 ? "active" : ""}">
+            <div class="jp-step-circle">3</div>
+            <div class="jp-step-label">বাজেট</div>
+          </div>
+        </div>
+        ${stepHtml}
+      </div>
+    </div>
+  `;
+}
+
+function bindJobPostEvents(root) {
+  root.querySelector("#jp-go-new-btn")?.addEventListener("click", () => {
+    resetJobPostDraft();
+    state.jobPostMode = "wizard";
+    renderApp();
+  });
+  root.querySelector("#jp-back-list-btn")?.addEventListener("click", () => {
+    state.jobPostMode = "list";
+    state.jobDetailId = null;
+    renderApp();
+  });
+  root.querySelectorAll("[data-jp-open-detail]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.jobDetailId = btn.dataset.jpOpenDetail;
+      state.jobDetailFilter = "ALL";
+      state.jobPostMode = "detail";
+      renderApp();
+    });
+  });
+  root.querySelectorAll("[data-jp-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.jobDetailFilter = btn.dataset.jpFilter;
+      renderApp();
+    });
+  });
+
+  // Step 1
+  const mainSel = root.querySelector("#jp-main-cat");
+  if (mainSel) {
+    mainSel.addEventListener("change", () => {
+      state.jobPostDraft.mainCat = mainSel.value;
+      state.jobPostDraft.subCat = "";
+      renderApp();
+    });
+  }
+  root.querySelector("#jp-sub-cat")?.addEventListener("change", (e) => {
+    state.jobPostDraft.subCat = e.target.value;
+  });
+  root.querySelector("#jp-step1-next-btn")?.addEventListener("click", () => {
+    if (!state.jobPostDraft.mainCat) return showToast("প্রথমে মূল ক্যাটাগরি সিলেক্ট করুন।", true);
+    if (!state.jobPostDraft.subCat) return showToast("একটি সাব ক্যাটাগরি সিলেক্ট করুন।", true);
+    state.jobPostStep = 2;
+    renderApp();
+  });
+
+  // Step 2 sync helpers
+  const syncStep2Draft = () => {
+    const tEl = root.querySelector("#jp-title");
+    const eEl = root.querySelector("#jp-rich-editor");
+    const uEl = root.querySelector("#jp-action-url");
+    const nEl = root.querySelector("#jp-special-note");
+    if (tEl) state.jobPostDraft.title = tEl.value;
+    if (eEl) {
+      state.jobPostDraft.descHtml = eEl.innerHTML;
+      state.jobPostDraft.descText = (eEl.innerText || eEl.textContent || "").trim();
+    }
+    if (uEl) state.jobPostDraft.actionUrl = uEl.value;
+    if (nEl) state.jobPostDraft.specialNote = nEl.value;
+    root.querySelectorAll("[data-jp-proof-label]").forEach((inp) => {
+      const idx = parseInt(inp.dataset.jpProofLabel, 10);
+      if (state.jobPostDraft.proofs[idx]) state.jobPostDraft.proofs[idx].label = inp.value;
+    });
+    root.querySelectorAll("[data-jp-proof-type]").forEach((sel) => {
+      const idx = parseInt(sel.dataset.jpProofType, 10);
+      if (state.jobPostDraft.proofs[idx]) state.jobPostDraft.proofs[idx].type = sel.value;
+    });
+  };
+
+  root.querySelectorAll("[data-jp-cmd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cmd = btn.dataset.jpCmd;
+      const editor = root.querySelector("#jp-rich-editor");
+      if (!editor) return;
+      editor.focus();
+      if (cmd === "createLink") {
+        const url = window.prompt("লিংক লিখুন (https://...):");
+        if (url && /^https?:\/\//i.test(url.trim())) {
+          document.execCommand("createLink", false, url.trim());
+        }
+      } else if (cmd === "insertImage") {
+        root.querySelector("#jp-thumb-input")?.click();
+      } else {
+        try { document.execCommand(cmd, false, null); } catch {}
+      }
+      syncStep2Draft();
+    });
+  });
+
+  root.querySelector("#jp-thumb-input")?.addEventListener("change", async (e) => {
+    syncStep2Draft();
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const b64 = await compressImageToBase64(file, 140000);
+      state.jobPostDraft.thumbnailB64 = b64;
+      state.jobPostDraft.thumbnailName = file.name || "thumbnail.jpg";
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || "ছবিটি লোড করা যায়নি।", true);
+    }
+  });
+  root.querySelector("#jp-thumb-remove-btn")?.addEventListener("click", () => {
+    syncStep2Draft();
+    state.jobPostDraft.thumbnailB64 = "";
+    state.jobPostDraft.thumbnailName = "";
+    renderApp();
+  });
+
+  root.querySelector("#jp-add-proof-btn")?.addEventListener("click", () => {
+    syncStep2Draft();
+    if (state.jobPostDraft.proofs.length >= 5) {
+      return showToast("সর্বোচ্চ ৫টি প্রুফ যোগ করা যাবে।", true);
+    }
+    state.jobPostDraft.proofs.push({ label: "", type: "image" });
+    renderApp();
+  });
+  root.querySelectorAll("[data-jp-proof-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      syncStep2Draft();
+      const idx = parseInt(btn.dataset.jpProofDel, 10);
+      if (state.jobPostDraft.proofs.length > 1) {
+        state.jobPostDraft.proofs.splice(idx, 1);
+        renderApp();
+      }
+    });
+  });
+  root.querySelector("#jp-step2-back-btn")?.addEventListener("click", () => {
+    syncStep2Draft();
+    state.jobPostStep = 1;
+    renderApp();
+  });
+  root.querySelector("#jp-step2-next-btn")?.addEventListener("click", () => {
+    syncStep2Draft();
+    const d = state.jobPostDraft;
+    if (d.title.trim().length < 2) return showToast("জবের শিরোনাম লিখুন।", true);
+    if (d.descText.trim().length < 4) return showToast("কাজের নিয়ম পরিষ্কার করে লিখুন।", true);
+    const validProofs = (d.proofs || []).filter((p) => (p.label || "").trim().length > 0);
+    if (!validProofs.length) return showToast("কমপক্ষে একটি প্রুফ নির্দেশনা লিখুন।", true);
+    state.jobPostStep = 3;
+    renderApp();
+  });
+
+  // Step 3 live budget calculation
+  const syncBudget = () => {
+    const w = Math.max(1, parseInt(root.querySelector("#jp-workers")?.value || "1", 10) || 1);
+    const c = Math.max(1, Math.round(parseFloat(root.querySelector("#jp-cost-per")?.value || "1") || 1));
+    state.jobPostDraft.workers = w;
+    state.jobPostDraft.costPerWorker = c;
+    const base = w * c;
+    const fee = Math.round(base * 0.1);
+    const total = base + fee;
+    const bEl = root.querySelector("#jp-base-cost");
+    const fEl = root.querySelector("#jp-sys-fee");
+    const tEl = root.querySelector("#jp-total-cost");
+    if (bEl) bEl.textContent = `৳${base.toFixed(2)}`;
+    if (fEl) fEl.textContent = `৳${fee.toFixed(2)}`;
+    if (tEl) tEl.textContent = `৳${total.toFixed(2)}`;
+  };
+  root.querySelector("#jp-workers")?.addEventListener("input", syncBudget);
+  root.querySelector("#jp-cost-per")?.addEventListener("input", syncBudget);
+  root.querySelector("#jp-step3-back-btn")?.addEventListener("click", () => {
+    syncBudget();
+    state.jobPostStep = 2;
+    renderApp();
+  });
+
+  root.querySelector("#jp-publish-btn")?.addEventListener("click", async (e) => {
+    syncBudget();
+    const btn = e.currentTarget;
+    const d = state.jobPostDraft;
+    const workers = Math.max(1, parseInt(d.workers || "1", 10) || 1);
+    const reward = Math.max(1, Math.round(parseFloat(d.costPerWorker || "1") || 1));
+    const baseCost = workers * reward;
+    const sysFee = Math.round(baseCost * 0.1);
+    const totalBudget = baseCost + sysFee;
+    const bal = Number(state.profile?.balance || 0);
+    if (totalBudget > bal) {
+      return showToast(`পর্যাপ্ত ব্যালেন্স নেই! প্রয়োজন ৳${totalBudget}, আছে ৳${bal}।`, true);
+    }
+    const validProofs = (d.proofs || []).filter((p) => (p.label || "").trim().length > 0).slice(0, 5);
+    const url = safeUrl((d.actionUrl || "").trim());
+    btn.disabled = true;
+    try {
+      const jobId = makeId("job");
+      const batch = writeBatch(db);
+      const jobData = {
+        creatorUid: state.user.uid,
+        creatorName: String(state.profile.name || "User").slice(0, 80),
+        creatorRole: "USER",
+        category: d.mainCat || "OTHER",
+        subCategory: String(d.subCat || "").slice(0, 100),
+        title: d.title.trim().slice(0, 120),
+        description: (d.descText || stripHtmlToText(d.descHtml)).slice(0, 1500),
+        specialNote: String(d.specialNote || "").trim().slice(0, 400),
+        rewardPerSpot: reward,
+        totalSpots: workers,
+        completedSpots: 0,
+        systemFee: sysFee,
+        totalBudget,
+        status: "PENDING",
+        proofSteps: validProofs.map((p) => p.label.trim().slice(0, 120)),
+        proofTypes: validProofs.map((p) => p.type || "image"),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      if (d.thumbnailB64) jobData.sampleImageBase64 = d.thumbnailB64;
+      if (url) jobData.actionUrl = url;
+      batch.set(doc(db, "micro_jobs", jobId), jobData);
+      batch.update(doc(db, "users", state.user.uid), {
+        balance: bal - totalBudget,
+        lastJobPostId: jobId,
+        updatedAt: serverTimestamp()
+      });
+      batch.set(doc(db, "transactions", `jobpost_${jobId}`), {
+        userId: state.user.uid,
+        type: "WITHDRAW",
+        amount: totalBudget,
+        amountPoisha: 0,
+        title: `Job Post: ${jobData.title.slice(0, 60)}`,
+        description: `${workers} spots × ৳${reward} + fee ৳${sysFee}`,
+        method: "JOB_POST",
+        referenceId: jobId,
+        status: "COMPLETED",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      await batch.commit();
+      showToast("আপনার জব সফলভাবে পাবলিশ হয়েছে!");
+      resetJobPostDraft();
+      state.jobDetailId = jobId;
+      state.jobPostMode = "list";
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || "জব পাবলিশ করা যায়নি।", true);
+      btn.disabled = false;
+    }
+  });
+}
+
 // ---------- Action Modals (Post Job / Post Ad) ----------
 function openPostJobModal() {
-  const catOpts = Object.entries(JOB_CATEGORIES)
-    .filter(([k]) => k !== "ALL")
-    .map(([k, lbl]) => `<option value="${k}">${lbl}</option>`)
-    .join("");
+  openJobPostPage("list");
+  return;
   openModal(`
     <div class="modal-header">
       <h3 style="font-size:1.15rem;font-weight:800;">নতুন কাজ পোস্ট করুন</h3>
@@ -4331,7 +4985,7 @@ function bindAppEvents(root) {
       else if (a === "gmail") openSubView("gmail_sell");
       else if (a === "facebook" || a === "instagram") openSubView("social_offline");
       else if (a === "jobs") { state.jobCategory = "ALL"; goTab("jobs"); }
-      else if (a === "post_job") openPostJobModal();
+      else if (a === "post_job") openJobPostPage("list");
       else if (a === "refer" || a === "team") goTab("refer");
       else if (a === "support") showHelplineModal();
       else if (a === "recharge") openSubView("recharge");
@@ -4439,7 +5093,8 @@ function bindAppEvents(root) {
   });
 
   // My Jobs feed
-  root.querySelector("#open-post-job-btn")?.addEventListener("click", openPostJobModal);
+  root.querySelector("#open-post-job-btn")?.addEventListener("click", () => openJobPostPage("list"));
+  if (state.subView === "job_post") bindJobPostEvents(root);
   const searchEl = root.querySelector("#job-search-input");
   if (searchEl) {
     searchEl.addEventListener("input", (e) => {
@@ -4459,7 +5114,7 @@ function bindAppEvents(root) {
       const job = state.microJobs.find((j) => j.id === btn.dataset.openJob);
       if (job) {
         state.selectedJob = job;
-        state.proofFiles = [null, null, null];
+        state.proofFiles = [null, null, null, null, null];
         openSubView("job_detail");
       }
     });
@@ -4483,19 +5138,29 @@ function bindAppEvents(root) {
   root.querySelector("#submit-job-work-btn")?.addEventListener("click", async (e) => {
     const job = state.selectedJob;
     if (!job) return;
-    const steps = Array.isArray(job.proofSteps) && job.proofSteps.length ? job.proofSteps.slice(0, 3) : ["প্রুফ দিন"];
+    const steps = Array.isArray(job.proofSteps) && job.proofSteps.length ? job.proofSteps.slice(0, 5) : ["প্রুফ দিন"];
+    const pTypes = Array.isArray(job.proofTypes) ? job.proofTypes : [];
     const imgs = [];
+    const textProofs = [];
     for (let i = 0; i < steps.length; i++) {
-      if (!state.proofFiles[i]) return showToast(`অনুগ্রহ করে ${i + 1} নম্বর স্ক্রিনশটটি দিন।`, true);
-      imgs.push(state.proofFiles[i]);
+      const pType = pTypes[i] || "image";
+      if (pType === "text" || pType === "link") {
+        const val = root.querySelector(`[data-proof-text-idx="${i}"]`)?.value.trim() || "";
+        if (!val) return showToast(`অনুগ্রহ করে ${i + 1} নম্বর প্রুফটি পূরণ করুন।`, true);
+        textProofs.push(`${i + 1}. ${steps[i]}: ${val}`);
+      } else {
+        if (!state.proofFiles[i]) return showToast(`অনুগ্রহ করে ${i + 1} নম্বর স্ক্রিনশটটি দিন।`, true);
+        imgs.push(state.proofFiles[i]);
+      }
     }
-    const note = root.querySelector("#job-proof-note")?.value.trim() || "Screenshot proof submitted";
+    const extraNote = root.querySelector("#job-proof-note")?.value.trim() || "";
+    const note = [...textProofs, extraNote].filter(Boolean).join("\n") || "Screenshot proof submitted";
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
       const subId = `${state.user.uid}_${job.id}`;
       const batch = writeBatch(db);
-      batch.set(doc(db, "micro_job_submissions", subId), {
+      const subData = {
         jobId: job.id,
         jobTitle: String(job.title).slice(0, 120),
         jobCreatorUid: job.creatorUid,
@@ -4503,13 +5168,16 @@ function bindAppEvents(root) {
         workerUid: state.user.uid,
         workerName: String(state.profile.name || "User").slice(0, 80),
         workProof: note.slice(0, 800),
-        proofImageBase64: imgs[0],
-        proofImagesBase64: imgs,
         rewardAmount: Number(job.rewardPerSpot || 1),
         status: "PENDING",
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
-      });
+      };
+      if (imgs.length) {
+        subData.proofImageBase64 = imgs[0];
+        subData.proofImagesBase64 = imgs.slice(0, 3);
+      }
+      batch.set(doc(db, "micro_job_submissions", subId), subData);
       batch.set(doc(db, "transactions", `mjob_${subId}`), {
         userId: state.user.uid,
         type: "EARNING",
@@ -5426,7 +6094,7 @@ function initLandingUi() {
   });
   document.getElementById("drawer-post-job-btn")?.addEventListener("click", () => {
     closeAppDrawer();
-    openPostJobModal();
+    openJobPostPage("list");
   });
   document.getElementById("drawer-inbox-btn")?.addEventListener("click", () => {
     closeAppDrawer();

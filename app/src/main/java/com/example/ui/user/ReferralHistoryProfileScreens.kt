@@ -3,6 +3,7 @@ package com.example.ui.user
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
@@ -134,7 +136,8 @@ import com.example.ui.theme.VioletGlow
 fun ReferralScreen(
     profile: UserProfile,
     referrals: List<ReferralRecord>,
-    commissionPercent: Long = DefaultCatalog.defaultConfig.referralCommissionPercent
+    commissionPercent: Long = DefaultCatalog.defaultConfig.referralCommissionPercent,
+    referNoticeMessage: String = ""
 ) {
     val strings = LocalStrings.current
     val context = LocalContext.current
@@ -156,6 +159,40 @@ fun ReferralScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxSize()
     ) {
+        if (referNoticeMessage.isNotBlank()) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xFFFFF0F5),
+                    border = BorderStroke(1.dp, Color(0xFFEC0F65).copy(alpha = 0.35f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 720.dp)
+                        .testTag("refer_notice_ticker")
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Campaign,
+                            contentDescription = null,
+                            tint = Color(0xFFEC0F65),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = referNoticeMessage.trim(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFFC8004E),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE)
+                        )
+                    }
+                }
+            }
+        }
         // 1. Clean Hero Header Card matching screenshot layout in app Blue/Sky theme
         item {
             Surface(

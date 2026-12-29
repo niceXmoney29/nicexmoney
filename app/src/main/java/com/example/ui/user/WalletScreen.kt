@@ -589,6 +589,56 @@ fun WalletScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.padding(16.dp)
                         ) {
+                            val isBnLang = strings.language == AppLanguage.BN
+                            val presetAmounts = remember { listOf(100L, 200L, 500L, 1000L, 2000L, 5000L) }
+                            val parsedWdAmt = wdAmount.toLongOrNull() ?: 0L
+                            val feeAmount = if (parsedWdAmt > 0L) Math.round(parsedWdAmt * 0.10) else 0L
+                            val netPayout = (parsedWdAmt - feeAmount).coerceAtLeast(0L)
+
+                            Text(
+                                text = if (isBnLang) "দ্রুত পরিমাণ নির্বাচন করুন" else "Quick Select Amount",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = TextPrimary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                presetAmounts.chunked(3).forEach { rowItems ->
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        rowItems.forEach { preset ->
+                                            val isSelected = parsedWdAmt == preset
+                                            Surface(
+                                                onClick = {
+                                                    wdAmount = preset.toString()
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                },
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = if (isSelected) EmeraldDarkTop else Color(0xFFF8FAFC),
+                                                border = BorderStroke(
+                                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                                    color = if (isSelected) EmeraldDarkTop else Color(0xFFE2E8F0)
+                                                ),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .height(48.dp)
+                                                    .testTag("wd_preset_$preset")
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                                    Text(
+                                                        text = "৳${numberFmt.format(preset)}",
+                                                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                                        color = if (isSelected) Color.White else TextPrimary,
+                                                        fontWeight = FontWeight.ExtraBold
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
                             val amountHint = String.format(
                                 Locale.US,
                                 strings.amountFromToTemplate,
@@ -603,6 +653,77 @@ fun WalletScreen(
                                 keyboardType = KeyboardType.Number,
                                 fieldTestTag = "withdraw_amount_input"
                             )
+
+                            // Live 10% Commission Breakdown Card
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color(0xFFFFF0F5),
+                                border = BorderStroke(1.dp, Color(0xFFF48FB1)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("withdraw_commission_breakdown")
+                            ) {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.padding(12.dp)
+                                ) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = if (isBnLang) "উত্তোলনের পরিমাণ" else "Requested Amount",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = TextSecondary
+                                        )
+                                        Text(
+                                            text = "৳${numberFmt.format(parsedWdAmt)}",
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                            color = TextPrimary,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = if (isBnLang) "কমিশন / চার্জ (১০%)" else "Commission / Fee (10%)",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = CrimsonError
+                                        )
+                                        Text(
+                                            text = "-৳${numberFmt.format(feeAmount)}",
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                            color = CrimsonError,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(1.dp)
+                                            .background(Color(0xFFF8BBD0))
+                                    )
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = if (isBnLang) "আপনি পাবেন" else "You Will Receive",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = EmeraldDarkBottom,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Text(
+                                            text = "৳${numberFmt.format(netPayout)}",
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                            color = EmeraldDarkBottom,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                    }
+                                }
+                            }
 
                             SkyIconInputField(
                                 value = wdPin,
@@ -645,15 +766,18 @@ fun WalletScreen(
                             onSubmitWithdraw(profile, selectedMethod, activeLinkedNumber, amt, wdPin) { res ->
                                 isSubmitting = false
                                 if (res.isSuccess) {
+                                    val fee = Math.round(amt * 0.10)
+                                    val net = (amt - fee).coerceAtLeast(0L)
                                     wdAmount = ""
                                     wdPin = ""
                                     val methodLabel = if (selectedMethod == PaymentMethod.BKASH) strings.bkash else strings.nagad
+                                    val receiveLabel = if (strings.language == AppLanguage.BN) "পাবেন" else "Receive"
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    topFeedback("${strings.withdrawSuccessTitle} • ${formatBdt(amt)}", true)
+                                    topFeedback("${strings.withdrawSuccessTitle} • ${formatBdt(amt)} → $receiveLabel ৳$net", true)
                                     successDialogData = Triple(
                                         strings.withdrawSuccessTitle,
                                         strings.withdrawSuccessSubtitle,
-                                        "$methodLabel • ${formatBdt(amt)}"
+                                        "$methodLabel • ${formatBdt(amt)} → $receiveLabel ৳$net"
                                     )
                                 } else {
                                     topFeedback(res.exceptionOrNull()?.localizedMessage ?: strings.actionFailedMsg, false)

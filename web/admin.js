@@ -220,6 +220,11 @@ export function renderAdminView(state, helpers) {
       `).join("") : `<div class="empty-state">কোনো জিমেইল সাবমিশন নেই।</div>`}
     `;
   } else if (tab === "finance") {
+    const historyDeposits = (state.adminDeposits || []).filter((d) => d.status !== "PENDING");
+    const historyWithdraws = (state.adminWithdrawals || []).filter((w) => w.status !== "PENDING");
+    const dwTransactions = (state.adminTransactions || []).filter((t) =>
+      t.type === "DEPOSIT" || t.type === "WITHDRAW" || String(t.method || "").startsWith("RECHARGE_")
+    );
     body = `
       <div class="section-row-head"><h2>পেন্ডিং ডিপোজিট (${pendingDeposits.length})</h2></div>
       ${pendingDeposits.length ? pendingDeposits.map((d) => `
@@ -229,9 +234,10 @@ export function renderAdminView(state, helpers) {
             <span class="reward-pill">৳${Number(d.amount || 0)}</span>
           </div>
           <div class="spots-text" style="margin-top:4px;">Sender: ${escapeHtml(d.senderNumber)} • TrxID: ${escapeHtml(d.transactionId)}</div>
-          <div class="btn-row">
-            <button type="button" class="btn-success" data-adm-dep="${escapeHtml(d.id)}" data-adm-act="APPROVED">✅ অনুমোদন</button>
-            <button type="button" class="btn-danger" data-adm-dep="${escapeHtml(d.id)}" data-adm-act="REJECTED">❌ বাতিল</button>
+          <div class="btn-row" style="flex-wrap:wrap;">
+            <button type="button" class="btn-success btn-sm" data-adm-dep="${escapeHtml(d.id)}" data-adm-act="APPROVED">✅ অনুমোদন</button>
+            <button type="button" class="btn-danger btn-sm" data-adm-dep="${escapeHtml(d.id)}" data-adm-act="REJECTED">❌ বাতিল</button>
+            <button type="button" class="btn-outline btn-sm" style="color:#dc2626;border-color:#fca5a5;" data-adm-dep-del="${escapeHtml(d.id)}">🗑 মুছুন</button>
           </div>
         </div>
       `).join("") : `<div class="empty-state">কোনো পেন্ডিং ডিপোজিট নেই।</div>`}
@@ -250,12 +256,69 @@ export function renderAdminView(state, helpers) {
           </div>
           <div class="spots-text" style="margin-top:4px;">নম্বর: ${escapeHtml(w.accountNumber)}</div>
           ${!isRc ? `<div class="spots-text" style="margin-top:3px;color:#c8004e;font-weight:800;">কমিশন (১০%): -৳${fee} • পাঠাতে হবে: ৳${net}</div>` : ""}
-          <div class="btn-row">
-            <button type="button" class="btn-success" data-adm-wd="${escapeHtml(w.id)}" data-adm-act="COMPLETED">✅ পেমেন্ট সম্পন্ন</button>
-            <button type="button" class="btn-danger" data-adm-wd="${escapeHtml(w.id)}" data-adm-act="REJECTED">❌ বাতিল ও রিফান্ড</button>
+          <div class="btn-row" style="flex-wrap:wrap;">
+            <button type="button" class="btn-success btn-sm" data-adm-wd="${escapeHtml(w.id)}" data-adm-act="COMPLETED">✅ পেমেন্ট সম্পন্ন</button>
+            <button type="button" class="btn-danger btn-sm" data-adm-wd="${escapeHtml(w.id)}" data-adm-act="REJECTED">❌ বাতিল ও রিফান্ড</button>
+            <button type="button" class="btn-outline btn-sm" style="color:#dc2626;border-color:#fca5a5;" data-adm-wd-del="${escapeHtml(w.id)}">🗑 মুছুন</button>
           </div>
         </div>
       `; }).join("") : `<div class="empty-state">কোনো পেন্ডিং উত্তোলন বা রিচার্জ নেই।</div>`}
+
+      <div class="section-row-head"><h2>সম্পন্ন ও বাতিল ডিপোজিট হিস্ট্রি (${historyDeposits.length})</h2></div>
+      ${historyDeposits.length ? historyDeposits.slice(0, 80).map((d) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <strong>${escapeHtml(d.userName)} • ${escapeHtml(d.method)}</strong>
+              <div class="spots-text" style="margin-top:2px;">পরিমাণ: <strong>৳${Number(d.amount || 0)}</strong> • Sender: ${escapeHtml(d.senderNumber)}</div>
+              <div class="spots-text" style="margin-top:2px;">TrxID: ${escapeHtml(d.transactionId)}</div>
+            </div>
+            ${statusPillHtml(d.status || "APPROVED")}
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn-danger btn-sm" data-adm-dep-del="${escapeHtml(d.id)}">🗑 হিস্ট্রি মুছুন</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">কোনো ডিপোজিট হিস্ট্রি নেই।</div>`}
+
+      <div class="section-row-head"><h2>সম্পন্ন ও বাতিল উত্তোলন / রিচার্জ হিস্ট্রি (${historyWithdraws.length})</h2></div>
+      ${historyWithdraws.length ? historyWithdraws.slice(0, 80).map((w) => {
+        const isRc = String(w.method || "").startsWith("RECHARGE_");
+        const amt = Number(w.amount || 0);
+        const fee = isRc ? 0 : Math.round((amt * 10) / 100);
+        const net = Math.max(0, amt - fee);
+        return `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <strong>${escapeHtml(w.userName)} • ${escapeHtml(String(w.method || "").replace("RECHARGE_", "রিচার্জ "))}</strong>
+              <div class="spots-text" style="margin-top:2px;">পরিমাণ: <strong>৳${amt}</strong> • নম্বর: ${escapeHtml(w.accountNumber)}</div>
+              ${!isRc ? `<div class="spots-text" style="margin-top:2px;color:#c8004e;font-weight:700;">ফি (১০%): -৳${fee} • নেট: ৳${net}</div>` : ""}
+            </div>
+            ${statusPillHtml(w.status || "COMPLETED")}
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn-danger btn-sm" data-adm-wd-del="${escapeHtml(w.id)}">🗑 হিস্ট্রি মুছুন</button>
+          </div>
+        </div>
+      `; }).join("") : `<div class="empty-state">কোনো উত্তোলন বা রিচার্জ হিস্ট্রি নেই।</div>`}
+
+      <div class="section-row-head"><h2>লেনদেন হিস্ট্রি (ডিপোজিট ও উত্তোলন) (${dwTransactions.length})</h2></div>
+      ${dwTransactions.length ? dwTransactions.slice(0, 80).map((t) => `
+        <div class="pkg-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <strong>${escapeHtml(t.title || t.type || "লেনদেন")}</strong>
+              <div class="spots-text" style="margin-top:2px;">${escapeHtml(t.type)} • <strong>৳${Number(t.amount || 0)}</strong> • ${escapeHtml(t.method || "")}</div>
+              ${t.description ? `<div class="spots-text" style="margin-top:2px;">${escapeHtml(t.description)}</div>` : ""}
+            </div>
+            ${statusPillHtml(t.status || "PENDING")}
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn-danger btn-sm" data-adm-tx-del="${escapeHtml(t.id)}">🗑 মুছুন</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">কোনো ডিপোজিট বা উত্তোলন লেনদেন হিস্ট্রি নেই।</div>`}
     `;
   } else if (tab === "jobs") {
     body = `
@@ -275,7 +338,7 @@ export function renderAdminView(state, helpers) {
       </div>
 
       <div class="section-row-head"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
-      ${(state.adminJobs || []).slice(0, 40).map((j) => `
+      ${(state.adminJobs || []).slice(0, 60).map((j) => `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div>
@@ -284,9 +347,10 @@ export function renderAdminView(state, helpers) {
             </div>
             ${statusPillHtml(j.status)}
           </div>
-          <div class="btn-row">
-            ${j.status !== "ACTIVE" ? `<button type="button" class="btn-success" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="ACTIVE">✅ চালু</button>` : `<button type="button" class="btn-outline btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="PAUSED">⏸ পজ</button>`}
-            ${j.status === "PENDING" ? `<button type="button" class="btn-danger" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="REJECTED">❌ বাতিল</button>` : ""}
+          <div class="btn-row" style="flex-wrap:wrap;">
+            ${j.status !== "ACTIVE" ? `<button type="button" class="btn-success btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="ACTIVE">✅ চালু</button>` : `<button type="button" class="btn-outline btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="PAUSED">⏸ পজ</button>`}
+            ${j.status === "PENDING" ? `<button type="button" class="btn-danger btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="REJECTED">❌ বাতিল</button>` : ""}
+            <button type="button" class="btn-danger btn-sm" data-adm-job-del="${escapeHtml(j.id)}">🗑 মুছুন</button>
           </div>
         </div>
       `).join("") || `<div class="empty-state">কোনো জব নেই।</div>`}
@@ -621,6 +685,100 @@ export function bindAdminEvents(root, ctx) {
     });
   });
 
+  // Delete Deposit + linked transaction history
+  const confirmAdminDelete = (title, message, onConfirm) => {
+    openModal(`
+      <div class="modal-header">
+        <strong style="color:#DC2626;">${escapeHtml(title)}</strong>
+        <button type="button" class="modal-close-btn" data-close-modal>✕</button>
+      </div>
+      <p style="font-size:0.9rem;color:#334155;line-height:1.55;margin-bottom:14px;">${message}</p>
+      <div class="btn-row">
+        <button type="button" class="btn-outline" data-close-modal style="flex:1;">বাতিল</button>
+        <button type="button" class="btn-danger" id="adm-confirm-del-btn" style="flex:1;">হ্যাঁ, মুছুন</button>
+      </div>
+    `);
+    document.getElementById("adm-confirm-del-btn")?.addEventListener("click", async (ev) => {
+      ev.currentTarget.disabled = true;
+      try {
+        await onConfirm();
+        closeModal();
+      } catch (err) {
+        showToast(err?.message || "মুছে ফেলা যায়নি।", true);
+        ev.currentTarget.disabled = false;
+      }
+    });
+  };
+
+  root.querySelectorAll("[data-adm-dep-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const depId = btn.dataset.admDepDel;
+      const dep = (state.adminDeposits || []).find((d) => d.id === depId);
+      confirmAdminDelete(
+        "ডিপোজিট রেকর্ড মুছবেন?",
+        `<strong>${escapeHtml(dep?.userName || "")}</strong> এর ৳${Number(dep?.amount || 0)} ডিপোজিট রিকোয়েস্ট ও সংশ্লিষ্ট হিস্ট্রি স্থায়ীভাবে মুছে ফেলা হবে।`,
+        async () => {
+          await deleteDoc(doc(db, "deposits", depId));
+          const txIds = new Set([`dep_${depId}`]);
+          (state.adminTransactions || []).forEach((t) => {
+            if (t.referenceId === depId) txIds.add(t.id);
+          });
+          for (const tid of txIds) {
+            try { await deleteDoc(doc(db, "transactions", tid)); } catch {}
+          }
+          state.adminDeposits = (state.adminDeposits || []).filter((d) => d.id !== depId);
+          state.adminTransactions = (state.adminTransactions || []).filter((t) => !txIds.has(t.id));
+          showToast("ডিপোজিট রেকর্ড মুছে ফেলা হয়েছে।");
+          renderApp();
+        }
+      );
+    });
+  });
+
+  // Delete Withdrawal/Recharge + linked transaction history
+  root.querySelectorAll("[data-adm-wd-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const wdId = btn.dataset.admWdDel;
+      const wd = (state.adminWithdrawals || []).find((w) => w.id === wdId);
+      confirmAdminDelete(
+        "উত্তোলন / রিচার্জ রেকর্ড মুছবেন?",
+        `<strong>${escapeHtml(wd?.userName || "")}</strong> এর ৳${Number(wd?.amount || 0)} উত্তোলন/রিচার্জ রিকোয়েস্ট ও সংশ্লিষ্ট হিস্ট্রি স্থায়ীভাবে মুছে ফেলা হবে।`,
+        async () => {
+          await deleteDoc(doc(db, "withdrawals", wdId));
+          const txIds = new Set();
+          (state.adminTransactions || []).forEach((t) => {
+            if (t.referenceId === wdId) txIds.add(t.id);
+          });
+          for (const tid of txIds) {
+            try { await deleteDoc(doc(db, "transactions", tid)); } catch {}
+          }
+          state.adminWithdrawals = (state.adminWithdrawals || []).filter((w) => w.id !== wdId);
+          state.adminTransactions = (state.adminTransactions || []).filter((t) => !txIds.has(t.id));
+          showToast("উত্তোলন রেকর্ড মুছে ফেলা হয়েছে।");
+          renderApp();
+        }
+      );
+    });
+  });
+
+  // Delete orphan deposit/withdraw transaction history item
+  root.querySelectorAll("[data-adm-tx-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const txId = btn.dataset.admTxDel;
+      const tx = (state.adminTransactions || []).find((t) => t.id === txId);
+      confirmAdminDelete(
+        "লেনদেন হিস্ট্রি মুছবেন?",
+        `<strong>${escapeHtml(tx?.title || tx?.type || "লেনদেন")}</strong> (৳${Number(tx?.amount || 0)}) রেকর্ডটি স্থায়ীভাবে মুছে ফেলা হবে।`,
+        async () => {
+          await deleteDoc(doc(db, "transactions", txId));
+          state.adminTransactions = (state.adminTransactions || []).filter((t) => t.id !== txId);
+          showToast("লেনদেন হিস্ট্রি মুছে ফেলা হয়েছে।");
+          renderApp();
+        }
+      );
+    });
+  });
+
   // Create Admin Micro Job
   root.querySelector("#adm-job-create-btn")?.addEventListener("click", async (e) => {
     const title = root.querySelector("#adm-job-title").value.trim();
@@ -673,6 +831,24 @@ export function bindAdminEvents(root, ctx) {
       } catch (err) {
         showToast(err?.message || "আপডেট ব্যর্থ।", true);
       }
+    });
+  });
+
+  // Delete Micro Job
+  root.querySelectorAll("[data-adm-job-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const jobId = btn.dataset.admJobDel;
+      const job = (state.adminJobs || []).find((j) => j.id === jobId);
+      confirmAdminDelete(
+        "জব মুছে ফেলবেন?",
+        `<strong>${escapeHtml(job?.title || "জব")}</strong> স্থায়ীভাবে মুছে ফেলা হবে।`,
+        async () => {
+          await deleteDoc(doc(db, "micro_jobs", jobId));
+          state.adminJobs = (state.adminJobs || []).filter((j) => j.id !== jobId);
+          showToast("জবটি মুছে ফেলা হয়েছে।");
+          renderApp();
+        }
+      );
     });
   });
 

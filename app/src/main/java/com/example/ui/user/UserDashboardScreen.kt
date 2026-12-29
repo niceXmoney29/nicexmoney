@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -155,9 +156,12 @@ fun UserDashboardScreen(
     onGoCaptcha: () -> Unit = {},
     onGoMobileRecharge: () -> Unit = {},
     onGoMyJobs: () -> Unit = {},
+    onGoGmailSell: () -> Unit = {},
     onOpenHistoryCategory: (HistoryCategory) -> Unit = {},
     todayCaptchaDate: String = "",
     referralCommissionPercent: Long = DefaultCatalog.defaultConfig.referralCommissionPercent,
+    gmailReward: Long = DefaultCatalog.defaultConfig.gmailReward,
+    homeNoticeMessage: String = "",
     userMessages: List<AdminUserMessage> = emptyList(),
     onMarkMessageRead: (String) -> Unit = {},
     sponsoredAds: List<SponsoredAd> = emptyList(),
@@ -190,6 +194,41 @@ fun UserDashboardScreen(
                             .widthIn(max = 1040.dp)
                             .testTag("home_thumbnail_carousel")
                     )
+                }
+            }
+
+            if (homeNoticeMessage.isNotBlank()) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color(0xFFFFF0F5),
+                        border = BorderStroke(1.dp, Color(0xFFEC0F65).copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 1040.dp)
+                            .testTag("dash_live_notice_ticker")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Campaign,
+                                contentDescription = null,
+                                tint = Color(0xFFEC0F65),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = homeNoticeMessage.trim(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFC8004E),
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE)
+                            )
+                        }
+                    }
                 }
             }
 
@@ -567,6 +606,89 @@ fun UserDashboardScreen(
                             .weight(1f)
                             .testTag("dash_mobile_recharge_card")
                     )
+                }
+            }
+
+            // Gmail Sell Featured Card (Unlimited Gmail Sell synced with Website)
+            item {
+                Surface(
+                    onClick = onGoGmailSell,
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.White,
+                    shadowElevation = 6.dp,
+                    border = BorderStroke(1.5.dp, Color(0xFFEC0F65).copy(alpha = 0.28f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 1040.dp)
+                        .testTag("dash_gmail_sell_card")
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 13.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(DashWatchAdsBrush)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Mail,
+                                    contentDescription = "Gmail Sell",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(23.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isBn) "জিমেইল সেল (আনলিমিটেড)" else "Gmail Sell (Unlimited)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextPrimary,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = if (isBn) "জিমেইল জমা দিয়ে আনলিমিটেড ইনকাম করুন" else "Submit Gmail accounts & earn unlimited",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color(0xFFFFF0F5),
+                            border = BorderStroke(1.dp, Color(0xFFEC0F65).copy(alpha = 0.35f))
+                        ) {
+                            Text(
+                                text = "৳$gmailReward / টি",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                color = Color(0xFFC8004E),
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = Color(0xFFEC0F65),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 }
             }
 

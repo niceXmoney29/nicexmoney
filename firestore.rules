@@ -613,7 +613,7 @@ service cloud.firestore {
              jobData.status == 'PENDING' &&
              jobData.rewardPerSpot >= 1 &&
              jobData.totalSpots >= 1 &&
-             jobData.totalBudget == jobData.rewardPerSpot * jobData.totalSpots &&
+             jobData.totalBudget == jobData.rewardPerSpot * jobData.totalSpots + jobData.get('systemFee', 0) &&
              incoming().balance == existing().balance - jobData.totalBudget &&
              incoming().balance >= 0;
     }
@@ -623,16 +623,20 @@ service cloud.firestore {
              data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
              data.creatorRole in ['ADMIN', 'USER'] &&
              data.category in ['FACEBOOK', 'TIKTOK', 'YOUTUBE', 'SIGNUP', 'TELEGRAM', 'WHATSAPP', 'OTHER'] &&
+             (!('subCategory' in data) || (data.subCategory is string && data.subCategory.size() <= 100)) &&
              data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
-             data.description is string && data.description.size() >= 4 && data.description.size() <= 800 &&
+             data.description is string && data.description.size() >= 4 && data.description.size() <= 1500 &&
+             (!('specialNote' in data) || (data.specialNote is string && data.specialNote.size() <= 400)) &&
              (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() >= 8 && data.actionUrl.size() <= 500 && data.actionUrl.matches('^https?://.*'))) &&
              data.rewardPerSpot is int && data.rewardPerSpot >= 1 && data.rewardPerSpot <= 10000 &&
              data.totalSpots is int && data.totalSpots >= 1 && data.totalSpots <= 100000 &&
              data.completedSpots is int && data.completedSpots >= 0 && data.completedSpots <= data.totalSpots &&
-             data.totalBudget is int && data.totalBudget == data.rewardPerSpot * data.totalSpots && data.totalBudget <= 5000000 &&
+             (!('systemFee' in data) || (data.systemFee is int && data.systemFee >= 0 && data.systemFee <= 500000)) &&
+             data.totalBudget is int && data.totalBudget == data.rewardPerSpot * data.totalSpots + data.get('systemFee', 0) && data.totalBudget <= 5500000 &&
              data.status in ['PENDING', 'ACTIVE', 'PAUSED', 'COMPLETED', 'REJECTED'] &&
              (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 300)) &&
-             (!('proofSteps' in data) || (data.proofSteps is list && data.proofSteps.size() <= 3)) &&
+             (!('proofSteps' in data) || (data.proofSteps is list && data.proofSteps.size() <= 5)) &&
+             (!('proofTypes' in data) || (data.proofTypes is list && data.proofTypes.size() <= 5)) &&
              (!('sampleImageBase64' in data) || (data.sampleImageBase64 is string && data.sampleImageBase64.size() <= 160000)) &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
@@ -984,7 +988,7 @@ service cloud.firestore {
                        incoming().createdAt == existing().createdAt &&
                        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
 
-      allow delete: if false;
+      allow delete: if isAdmin() && isValidId(submissionId);
     }
 
     match /deposits/{depositId} {
@@ -1005,7 +1009,7 @@ service cloud.firestore {
                        incoming().createdAt == existing().createdAt &&
                        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
 
-      allow delete: if false;
+      allow delete: if isAdmin() && isValidId(depositId);
     }
 
     match /withdrawals/{withdrawId} {
@@ -1027,7 +1031,7 @@ service cloud.firestore {
                        incoming().createdAt == existing().createdAt &&
                        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
 
-      allow delete: if false;
+      allow delete: if isAdmin() && isValidId(withdrawId);
     }
 
     match /referrals/{referralId} {
@@ -1143,7 +1147,7 @@ service cloud.firestore {
                           getAfter(/databases/$(database)/documents/micro_job_submissions/$(existing().referenceId)).data.status == incoming().status)
                        );
 
-      allow delete: if false;
+      allow delete: if isAdmin() && isValidId(txId);
     }
 
     match /user_messages/{messageId} {
@@ -1231,7 +1235,7 @@ service cloud.firestore {
 
       allow create: if isValidId(jobId) && isValidMicroJob(incoming()) &&
                        incoming().keys().hasAll(['creatorUid', 'creatorName', 'creatorRole', 'category', 'title', 'description', 'rewardPerSpot', 'totalSpots', 'completedSpots', 'totalBudget', 'status', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['creatorUid', 'creatorName', 'creatorRole', 'category', 'title', 'description', 'actionUrl', 'rewardPerSpot', 'totalSpots', 'completedSpots', 'totalBudget', 'status', 'adminNote', 'proofSteps', 'sampleImageBase64', 'createdAt', 'updatedAt']) && (
+                       incoming().keys().hasOnly(['creatorUid', 'creatorName', 'creatorRole', 'category', 'subCategory', 'title', 'description', 'specialNote', 'actionUrl', 'rewardPerSpot', 'totalSpots', 'completedSpots', 'systemFee', 'totalBudget', 'status', 'adminNote', 'proofSteps', 'proofTypes', 'sampleImageBase64', 'createdAt', 'updatedAt']) && (
                          (isAdmin() && incoming().creatorRole == 'ADMIN' && incoming().status in ['ACTIVE', 'PAUSED'] && incoming().completedSpots == 0) ||
                          (isSignedIn() && isActiveUserAccount(request.auth.uid) &&
                           incoming().creatorUid == request.auth.uid &&

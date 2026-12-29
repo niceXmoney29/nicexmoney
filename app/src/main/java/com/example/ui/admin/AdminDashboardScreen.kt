@@ -26,9 +26,12 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -37,6 +40,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -62,6 +66,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DepositRequest
+import com.example.data.model.GmailSubmission
 import com.example.data.model.TaskSubmission
 import com.example.data.model.TransactionEntry
 import com.example.data.model.UserProfile
@@ -71,6 +76,7 @@ import com.example.i18n.LocalStrings
 import com.example.ui.components.GlassCard
 import com.example.ui.components.MetricStatCard
 import com.example.ui.components.StatusBadge
+import com.example.ui.components.copyToClipboard
 import com.example.ui.components.formatBdt
 import com.example.ui.components.formatTimestamp
 import com.example.ui.theme.AmberPending
@@ -97,6 +103,7 @@ fun AdminOverviewScreen(
     activeBannersCount: Int = 0,
     activeMicroJobsCount: Int = 0,
     pendingMicroJobReviewsCount: Int = 0,
+    pendingGmailCount: Int = 0,
     onGoApprovals: () -> Unit,
     onGoManageAds: () -> Unit = {},
     onGoManageThumbnails: () -> Unit = {},
@@ -149,7 +156,7 @@ fun AdminOverviewScreen(
                 }
             }
 
-            if (pendingDepositsCount + pendingWithdrawalsCount + pendingTasksCount > 0) {
+            if (pendingDepositsCount + pendingWithdrawalsCount + pendingTasksCount + pendingGmailCount > 0) {
                 item {
                     GlassCard(modifier = Modifier.fillMaxWidth().widthIn(max = 1040.dp)) {
                         Row(
@@ -157,10 +164,10 @@ fun AdminOverviewScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(strings.pendingTaskReviews, style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
                                 Text(
-                                    "$pendingDepositsCount deposits • $pendingWithdrawalsCount withdrawals • $pendingTasksCount tasks",
+                                    "$pendingDepositsCount deposits • $pendingWithdrawalsCount withdrawals • $pendingTasksCount tasks • $pendingGmailCount gmail",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = AmberPending
                                 )
@@ -383,14 +390,21 @@ fun AdminApprovalsScreen(
     deposits: List<DepositRequest>,
     withdrawals: List<WithdrawalRequest>,
     tasks: List<TaskSubmission>,
+    gmailSubmissions: List<GmailSubmission> = emptyList(),
     onReviewDeposit: (DepositRequest, Boolean, String, (Result<Unit>) -> Unit) -> Unit,
     onReviewWithdrawal: (WithdrawalRequest, Boolean, String, (Result<Unit>) -> Unit) -> Unit,
-    onReviewTask: (TaskSubmission, Boolean, String, (Result<Unit>) -> Unit) -> Unit
+    onReviewTask: (TaskSubmission, Boolean, String, (Result<Unit>) -> Unit) -> Unit,
+    onReviewGmailSubmission: (GmailSubmission, Boolean, String, (Result<Unit>) -> Unit) -> Unit = { _, _, _, cb -> cb(Result.success(Unit)) },
+    onDeleteGmailSubmission: (String, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) },
+    onDeleteDeposit: (String, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) },
+    onDeleteWithdrawal: (String, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) },
+    onDeleteTask: (String, (Result<Unit>) -> Unit) -> Unit = { _, cb -> cb(Result.success(Unit)) }
 ) {
     val strings = LocalStrings.current
     val context = LocalContext.current
     var selectedSubTab by remember { mutableIntStateOf(0) }
     var reviewTarget by remember { mutableStateOf<Any?>(null) }
+    var deleteTarget by remember { mutableStateOf<Any?>(null) }
     var reviewActionApprove by remember { mutableStateOf(true) }
     var adminNote by remember { mutableStateOf("") }
 
@@ -402,14 +416,17 @@ fun AdminApprovalsScreen(
     ) {
         item {
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().widthIn(max = 860.dp)) {
-                SegmentedButton(selected = selectedSubTab == 0, onClick = { selectedSubTab = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 3)) {
-                    Text("${strings.depositTab} (${deposits.count { it.status == "PENDING" }})")
+                SegmentedButton(selected = selectedSubTab == 0, onClick = { selectedSubTab = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 4)) {
+                    Text("Dep (${deposits.count { it.status == "PENDING" }})", maxLines = 1)
                 }
-                SegmentedButton(selected = selectedSubTab == 1, onClick = { selectedSubTab = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 3)) {
-                    Text("${strings.withdrawTab} (${withdrawals.count { it.status == "PENDING" }})")
+                SegmentedButton(selected = selectedSubTab == 1, onClick = { selectedSubTab = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 4)) {
+                    Text("Wd (${withdrawals.count { it.status == "PENDING" }})", maxLines = 1)
                 }
-                SegmentedButton(selected = selectedSubTab == 2, onClick = { selectedSubTab = 2 }, shape = SegmentedButtonDefaults.itemShape(2, 3)) {
-                    Text("Tasks (${tasks.count { it.status == "PENDING" }})")
+                SegmentedButton(selected = selectedSubTab == 2, onClick = { selectedSubTab = 2 }, shape = SegmentedButtonDefaults.itemShape(2, 4)) {
+                    Text("Task (${tasks.count { it.status == "PENDING" }})", maxLines = 1)
+                }
+                SegmentedButton(selected = selectedSubTab == 3, onClick = { selectedSubTab = 3 }, shape = SegmentedButtonDefaults.itemShape(3, 4)) {
+                    Text("Gmail (${gmailSubmissions.count { it.status == "PENDING" }})", maxLines = 1)
                 }
             }
         }
@@ -432,6 +449,12 @@ fun AdminApprovalsScreen(
                                 Text(formatBdt(dep.amount), style = MaterialTheme.typography.titleLarge.copy(fontFamily = MonoFontFamily), color = EmeraldSuccess, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 StatusBadge(dep.status)
+                                IconButton(
+                                    onClick = { deleteTarget = dep },
+                                    modifier = Modifier.testTag("delete_dep_${dep.id}")
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete deposit", tint = CrimsonError, modifier = Modifier.size(18.dp))
+                                }
                             }
                         }
 
@@ -489,17 +512,32 @@ fun AdminApprovalsScreen(
 
             1 -> {
                 items(withdrawals, key = { it.id }) { wd ->
+                    val wdFee = Math.round(wd.amount * 0.10)
+                    val wdNet = (wd.amount - wdFee).coerceAtLeast(0L)
                     GlassCard(modifier = Modifier.fillMaxWidth().widthIn(max = 860.dp)) {
                         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(wd.userName, style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
                                 Text("${wd.method} • ${wd.accountNumber}", style = MaterialTheme.typography.bodyMedium.copy(fontFamily = MonoFontFamily), color = CyanAccent)
+                                Text(
+                                    text = "কমিশন (১০%): -৳$wdFee • পাঠাতে হবে: ৳$wdNet",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                    color = EmeraldSuccess,
+                                    fontWeight = FontWeight.Bold
+                                )
                                 Text(formatTimestamp(wd.createdAt), style = MaterialTheme.typography.labelSmall, color = TextMuted)
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(formatBdt(wd.amount), style = MaterialTheme.typography.titleLarge.copy(fontFamily = MonoFontFamily), color = AmberPending, fontWeight = FontWeight.Bold)
+                                Text("পাঠান ৳$wdNet", style = MaterialTheme.typography.labelSmall, color = EmeraldSuccess, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 StatusBadge(wd.status)
+                                IconButton(
+                                    onClick = { deleteTarget = wd },
+                                    modifier = Modifier.testTag("delete_wd_${wd.id}")
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete withdrawal", tint = CrimsonError, modifier = Modifier.size(18.dp))
+                                }
                             }
                         }
                         if (wd.status == "PENDING") {
@@ -545,6 +583,12 @@ fun AdminApprovalsScreen(
                                 Text(formatBdt(task.rewardAmount), style = MaterialTheme.typography.titleMedium.copy(fontFamily = MonoFontFamily), color = EmeraldSuccess)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 StatusBadge(task.status)
+                                IconButton(
+                                    onClick = { deleteTarget = task },
+                                    modifier = Modifier.testTag("delete_task_${task.id}")
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete task submission", tint = CrimsonError, modifier = Modifier.size(18.dp))
+                                }
                             }
                         }
                         if (task.status == "PENDING") {
@@ -578,6 +622,100 @@ fun AdminApprovalsScreen(
                     }
                 }
             }
+            3 -> {
+                if (gmailSubmissions.isEmpty()) {
+                    item {
+                        GlassCard(modifier = Modifier.fillMaxWidth().widthIn(max = 860.dp)) {
+                            Text("কোনো জিমেইল জমা হয়নি।", color = TextSecondary, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                } else {
+                    items(gmailSubmissions, key = { it.id }) { sub ->
+                        GlassCard(modifier = Modifier.fillMaxWidth().widthIn(max = 860.dp)) {
+                            Row(
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Top,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.Mail, contentDescription = null, tint = RoyalPurple, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(sub.userName, style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
+                                    }
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = sub.email,
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+                                            color = CyanAccent,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        IconButton(
+                                            onClick = { copyToClipboard(context, "Gmail", sub.email, "Gmail copied!") }
+                                        ) {
+                                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy Gmail", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = "Pass: ${sub.password}",
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+                                            color = VioletGlow,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        IconButton(
+                                            onClick = { copyToClipboard(context, "Password", sub.password, "Password copied!") }
+                                        ) {
+                                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy Password", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                    Text(formatTimestamp(sub.createdAt), style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(formatBdt(sub.rewardAmount), style = MaterialTheme.typography.titleMedium.copy(fontFamily = MonoFontFamily), color = EmeraldSuccess, fontWeight = FontWeight.Bold)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    StatusBadge(sub.status)
+                                    IconButton(
+                                        onClick = { deleteTarget = sub },
+                                        modifier = Modifier.testTag("delete_gmail_${sub.id}")
+                                    ) {
+                                        Icon(Icons.Default.Delete, contentDescription = "Delete Gmail", tint = CrimsonError, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
+                            if (sub.status == "PENDING") {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Button(
+                                        onClick = {
+                                            adminNote = ""
+                                            reviewActionApprove = true
+                                            reviewTarget = sub
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess, contentColor = androidx.compose.ui.graphics.Color.White),
+                                        modifier = Modifier.weight(1f).height(44.dp).testTag("approve_gmail_${sub.id}")
+                                    ) {
+                                        Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(strings.approve)
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            adminNote = ""
+                                            reviewActionApprove = false
+                                            reviewTarget = sub
+                                        },
+                                        modifier = Modifier.weight(1f).height(44.dp).testTag("reject_gmail_${sub.id}")
+                                    ) {
+                                        Text(strings.reject, color = CrimsonError)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -605,6 +743,7 @@ fun AdminApprovalsScreen(
                             is DepositRequest -> onReviewDeposit(target, reviewActionApprove, adminNote, onResult)
                             is WithdrawalRequest -> onReviewWithdrawal(target, reviewActionApprove, adminNote, onResult)
                             is TaskSubmission -> onReviewTask(target, reviewActionApprove, adminNote, onResult)
+                            is GmailSubmission -> onReviewGmailSubmission(target, reviewActionApprove, adminNote, onResult)
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = if (reviewActionApprove) EmeraldSuccess else CrimsonError)
@@ -614,6 +753,44 @@ fun AdminApprovalsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { reviewTarget = null }) { Text(strings.cancel) }
+            }
+        )
+    }
+
+    deleteTarget?.let { target ->
+        val (title, body) = when (target) {
+            is DepositRequest -> "ডিপোজিট রেকর্ড মুছবেন?" to "${target.userName} এর ৳${target.amount} ডিপোজিট রিকোয়েস্ট ও সংশ্লিষ্ট হিস্ট্রি স্থায়ীভাবে মুছে ফেলা হবে।"
+            is WithdrawalRequest -> "উত্তোলন রেকর্ড মুছবেন?" to "${target.userName} এর ৳${target.amount} উত্তোলন রিকোয়েস্ট ও সংশ্লিষ্ট হিস্ট্রি স্থায়ীভাবে মুছে ফেলা হবে।"
+            is TaskSubmission -> "টাস্ক সাবমিশন মুছবেন?" to "${target.userName} এর ${target.taskTitle} সাবমিশন স্থায়ীভাবে মুছে ফেলা হবে।"
+            is GmailSubmission -> "জিমেইল রেকর্ড মুছবেন?" to "${target.email} রেকর্ডটি স্থায়ীভাবে মুছে ফেলা হবে।"
+            else -> "মুছে ফেলবেন?" to "এই রেকর্ডটি স্থায়ীভাবে মুছে ফেলা হবে।"
+        }
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text(title, color = CrimsonError, fontWeight = FontWeight.Bold) },
+            text = { Text(body) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val onResult: (Result<Unit>) -> Unit = { res ->
+                            deleteTarget = null
+                            val msg = if (res.isSuccess) "সফলভাবে মুছে ফেলা হয়েছে" else res.exceptionOrNull()?.localizedMessage ?: "Failed"
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                        }
+                        when (target) {
+                            is DepositRequest -> onDeleteDeposit(target.id, onResult)
+                            is WithdrawalRequest -> onDeleteWithdrawal(target.id, onResult)
+                            is TaskSubmission -> onDeleteTask(target.id, onResult)
+                            is GmailSubmission -> onDeleteGmailSubmission(target.id, onResult)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = CrimsonError)
+                ) {
+                    Text("হ্যাঁ, মুছুন")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) { Text(strings.cancel) }
             }
         )
     }

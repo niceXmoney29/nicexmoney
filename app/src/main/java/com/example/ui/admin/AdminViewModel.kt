@@ -6,6 +6,7 @@ import com.example.data.model.AdminUserMessage
 import com.example.data.model.AppConfig
 import com.example.data.model.DepositRequest
 import com.example.data.model.EarningPackage
+import com.example.data.model.GmailSubmission
 import com.example.data.model.HomeBanner
 import com.example.data.model.MicroJob
 import com.example.data.model.MicroJobSubmission
@@ -84,6 +85,10 @@ class AdminViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 
     val allMicroJobSubmissions: StateFlow<List<MicroJobSubmission>> = repository.observeAllMicroJobSubmissions()
+        .catch { error -> unwrapFirestoreError(error); emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
+
+    val allGmailSubmissions: StateFlow<List<GmailSubmission>> = repository.observeAllGmailSubmissions()
         .catch { error -> unwrapFirestoreError(error); emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 
@@ -200,5 +205,25 @@ class AdminViewModel(
 
     fun reviewMicroJobSubmission(submission: MicroJobSubmission, approve: Boolean, note: String, onDone: (Result<Unit>) -> Unit) {
         viewModelScope.launch { onDone(repository.adminReviewMicroJobSubmission(submission, approve, note)) }
+    }
+
+    fun reviewGmailSubmission(submission: GmailSubmission, approve: Boolean, note: String, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch { onDone(repository.adminReviewGmailSubmission(submission, approve, note)) }
+    }
+
+    fun deleteGmailSubmission(subId: String, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch { onDone(repository.adminDeleteGmailSubmission(subId)) }
+    }
+
+    fun deleteDeposit(depositId: String, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch { onDone(repository.adminDeleteDeposit(depositId)) }
+    }
+
+    fun deleteWithdrawal(withdrawalId: String, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch { onDone(repository.adminDeleteWithdrawal(withdrawalId)) }
+    }
+
+    fun deleteTaskSubmission(subId: String, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch { onDone(repository.adminDeleteTaskSubmission(subId)) }
     }
 }

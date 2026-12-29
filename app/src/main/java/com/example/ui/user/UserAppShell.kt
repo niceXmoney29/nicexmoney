@@ -110,6 +110,7 @@ enum class UserTab {
     CAPTCHA,
     MOBILE_RECHARGE,
     MY_JOBS,
+    GMAIL_SELL,
     CATEGORY_HISTORY
 }
 
@@ -179,6 +180,7 @@ fun UserAppShell(
     val myPostedJobs by viewModel.myPostedJobs.collectAsStateWithLifecycle()
     val myJobSubmissions by viewModel.myJobSubmissions.collectAsStateWithLifecycle()
     val myPostedJobSubmissions by viewModel.myPostedJobSubmissions.collectAsStateWithLifecycle()
+    val gmailSubmissions by viewModel.gmailSubmissions.collectAsStateWithLifecycle()
 
     val notifyReadOnly: () -> Unit = remember(strings.adminInspectReadOnlyMsg) {
         { topFeedback(strings.adminInspectReadOnlyMsg, false) }
@@ -380,6 +382,17 @@ fun UserAppShell(
                     onDone(Result.failure(readOnlyException))
                 } else {
                     viewModel.reviewPostedJobSubmission(submission, approve, note, onDone)
+                }
+            }
+        }
+    val handleSubmitGmail: (UserProfile, String, String, Long, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { user, email, password, reward, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.submitGmailAccount(user, email, password, reward, onDone)
                 }
             }
         }
@@ -637,6 +650,7 @@ fun UserAppShell(
                             val goCaptcha: () -> Unit = remember { { currentUserTab = UserTab.CAPTCHA } }
                             val goRecharge: () -> Unit = remember { { currentUserTab = UserTab.MOBILE_RECHARGE } }
                             val goMyJobs: () -> Unit = remember { { currentUserTab = UserTab.MY_JOBS } }
+                            val goGmailSell: () -> Unit = remember { { currentUserTab = UserTab.GMAIL_SELL } }
                             val openHelpline: () -> Unit = remember { { showHelplineDialog = true } }
                             val openTelegram: () -> Unit = remember { { showTelegramPopup = true } }
                             val todayCaptcha = remember(profile.captchaLastDate, profile.adWatchLastDate) { viewModel.todayCaptchaDate() }
@@ -663,9 +677,12 @@ fun UserAppShell(
                                             onGoCaptcha = goCaptcha,
                                             onGoMobileRecharge = goRecharge,
                                             onGoMyJobs = goMyJobs,
+                                            onGoGmailSell = goGmailSell,
                                             onOpenHistoryCategory = openHistoryCategory,
                                             todayCaptchaDate = todayCaptcha,
                                             referralCommissionPercent = appConfig.referralCommissionPercent,
+                                            gmailReward = appConfig.gmailReward,
+                                            homeNoticeMessage = appConfig.webTickerMessage,
                                             userMessages = userMessages,
                                             onMarkMessageRead = { msgId ->
                                                 if (isReadOnlyInspect) notifyReadOnly()
@@ -698,7 +715,8 @@ fun UserAppShell(
                                         UserTab.TEAM -> ReferralScreen(
                                             profile = profile,
                                             referrals = referrals,
-                                            commissionPercent = appConfig.referralCommissionPercent
+                                            commissionPercent = appConfig.referralCommissionPercent,
+                                            referNoticeMessage = appConfig.referNoticeMessage
                                         )
                                         UserTab.PROFILE -> ProfileSecurityScreen(
                                             profile = profile,
@@ -774,6 +792,13 @@ fun UserAppShell(
                                             onPostNewJob = handlePostNewJob,
                                             onReviewPostedJobSubmission = handleReviewPostedJobSubmission
                                         )
+                                        UserTab.GMAIL_SELL -> GmailSellScreen(
+                                            profile = profile,
+                                            appConfig = appConfig,
+                                            submissions = gmailSubmissions,
+                                            onBack = goDashboard,
+                                            onSubmitGmail = handleSubmitGmail
+                                        )
                                         UserTab.CATEGORY_HISTORY -> CategoryHistoryScreen(
                                             initialCategory = selectedHistoryCategory,
                                             selectionTick = historyNavTick,
@@ -794,7 +819,7 @@ fun UserAppShell(
             if (!useRail) {
                 val activeHighlightTab = when (currentUserTab) {
                     UserTab.WALLET, UserTab.CATEGORY_HISTORY -> UserTab.PROFILE
-                    UserTab.TRANSACTIONS, UserTab.WATCH_ADS, UserTab.CAPTCHA, UserTab.MOBILE_RECHARGE, UserTab.MY_JOBS -> UserTab.DASHBOARD
+                    UserTab.TRANSACTIONS, UserTab.WATCH_ADS, UserTab.CAPTCHA, UserTab.MOBILE_RECHARGE, UserTab.MY_JOBS, UserTab.GMAIL_SELL -> UserTab.DASHBOARD
                     else -> currentUserTab
                 }
                 FloatingBottomNavBar(

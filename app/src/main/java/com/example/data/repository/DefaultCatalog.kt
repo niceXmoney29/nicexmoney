@@ -37,8 +37,8 @@ object DefaultCatalog {
         nagadNumber = OFFICIAL_PAYMENT_NUMBER,
         minDeposit = 500L,
         maxDeposit = 100000L,
-        minWithdraw = 200L,
-        referralCommissionPercent = 10L,
+        minWithdraw = 100L,
+        referralCommissionPercent = 5L,
         appDownloadUrl = PUBLIC_APP_URL
     )
 

@@ -8,6 +8,7 @@ import com.example.data.model.AdminUserMessage
 import com.example.data.model.AppConfig
 import com.example.data.model.DepositRequest
 import com.example.data.model.EarningPackage
+import com.example.data.model.GmailSubmission
 import com.example.data.model.HomeBanner
 import com.example.data.model.MicroJob
 import com.example.data.model.MicroJobCategory
@@ -205,6 +206,13 @@ class UserViewModel(
             emit(emptyList())
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val gmailSubmissions: StateFlow<List<GmailSubmission>> = repository.observeUserGmailSubmissions(currentUserId)
+        .catch { error ->
+            unwrapFirestoreError(error)
+            emit(emptyList())
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(30_000L), emptyList())
 
     private val _actionMessage = MutableStateFlow<String?>(null)
     val actionMessage: StateFlow<String?> = _actionMessage
@@ -439,6 +447,18 @@ class UserViewModel(
     ) {
         viewModelScope.launch {
             onDone(repository.creatorReviewMicroJobSubmission(submission, approve, note))
+        }
+    }
+
+    fun submitGmailAccount(
+        user: UserProfile,
+        email: String,
+        password: String,
+        rewardAmount: Long,
+        onDone: (Result<Unit>) -> Unit
+    ) {
+        viewModelScope.launch {
+            onDone(repository.submitGmailAccount(user, email, password, rewardAmount))
         }
     }
 

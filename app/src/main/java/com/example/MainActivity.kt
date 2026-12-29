@@ -546,6 +546,7 @@ private fun AdminPanelHost(
     val banners by adminViewModel.allHomeBanners.collectAsStateWithLifecycle()
     val microJobs by adminViewModel.allMicroJobs.collectAsStateWithLifecycle()
     val microJobSubmissions by adminViewModel.allMicroJobSubmissions.collectAsStateWithLifecycle()
+    val gmailSubmissions by adminViewModel.allGmailSubmissions.collectAsStateWithLifecycle()
     val appConfig by adminViewModel.appConfig.collectAsStateWithLifecycle()
 
     var settingsSubTab by rememberSaveable { mutableIntStateOf(0) }
@@ -570,6 +571,7 @@ private fun AdminPanelHost(
                 activeBannersCount = banners.count { it.active },
                 activeMicroJobsCount = activeMicroJobsCount,
                 pendingMicroJobReviewsCount = pendingMicroJobReviewsCount,
+                pendingGmailCount = gmailSubmissions.count { it.status == "PENDING" },
                 onGoApprovals = { onTabChange(AdminTab.APPROVALS) },
                 onGoManageAds = {
                     settingsSubTab = 1
@@ -591,9 +593,15 @@ private fun AdminPanelHost(
                 deposits = deposits,
                 withdrawals = withdrawals,
                 tasks = tasks,
+                gmailSubmissions = gmailSubmissions,
                 onReviewDeposit = adminViewModel::reviewDeposit,
                 onReviewWithdrawal = adminViewModel::reviewWithdrawal,
-                onReviewTask = adminViewModel::reviewTask
+                onReviewTask = adminViewModel::reviewTask,
+                onReviewGmailSubmission = adminViewModel::reviewGmailSubmission,
+                onDeleteGmailSubmission = adminViewModel::deleteGmailSubmission,
+                onDeleteDeposit = adminViewModel::deleteDeposit,
+                onDeleteWithdrawal = adminViewModel::deleteWithdrawal,
+                onDeleteTask = adminViewModel::deleteTaskSubmission
             )
             AdminTab.USERS -> AdminUsersAndReferralsScreen(
                 users = users,

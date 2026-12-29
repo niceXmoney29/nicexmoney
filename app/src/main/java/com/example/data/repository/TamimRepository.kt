@@ -7,6 +7,7 @@ import com.example.data.model.AdminUserMessage
 import com.example.data.model.AppConfig
 import com.example.data.model.DepositRequest
 import com.example.data.model.EarningPackage
+import com.example.data.model.GmailSubmission
 import com.example.data.model.HomeBanner
 import com.example.data.model.MicroJob
 import com.example.data.model.MicroJobCategory
@@ -35,7 +36,9 @@ import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
@@ -571,6 +574,9 @@ class TamimRepository(
                 val currentTotalWithdraw = userSnap.getLong("totalWithdraw") ?: 0L
                 require(amount <= currentBalance) { "Insufficient available balance" }
 
+                val fee = kotlin.math.round(amount * 0.10).toLong()
+                val net = (amount - fee).coerceAtLeast(0L)
+
                 tx.set(
                     wdRef,
                     mapOf(
@@ -580,6 +586,7 @@ class TamimRepository(
                         "accountNumber" to cleanAccount,
                         "amount" to amount,
                         "status" to "PENDING",
+                        "adminNote" to "কমিশন 10%: ৳$fee • পাঠাতে হবে: ৳$net",
                         "createdAt" to FieldValue.serverTimestamp(),
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
@@ -602,7 +609,7 @@ class TamimRepository(
                         "type" to "WITHDRAW",
                         "amount" to amount,
                         "title" to "${method.name} Withdraw",
-                        "description" to "To: $cleanAccount",
+                        "description" to "To: $cleanAccount • চার্জ ১০% (৳$fee) • প্রাপ্য ৳$net",
                         "method" to method.name,
                         "referenceId" to wdId,
                         "status" to "PENDING",
@@ -1892,11 +1899,18 @@ class TamimRepository(
                 "webHeroTitle" to config.webHeroTitle.trim().take(160),
                 "webHeroSubtitle" to config.webHeroSubtitle.trim().take(400),
                 "webTickerMessage" to config.webTickerMessage.trim().take(400),
+                "referNoticeMessage" to config.referNoticeMessage.trim().take(400),
+                "gmailNoticeMessage" to config.gmailNoticeMessage.trim().take(400),
+                "gmailInstruction" to config.gmailInstruction.trim().take(500),
+                "gmailReportTime" to config.gmailReportTime.trim().ifBlank { "20-24 ঘন্টা" }.take(80),
+                "gmailReward" to config.gmailReward.coerceIn(0L, 10000L),
                 "webVersion" to config.webVersion.trim().ifBlank { "v1.0.0" }.take(40),
                 "popupTitle" to config.popupTitle.trim().take(120),
                 "popupMessage" to config.popupMessage.trim().take(500),
                 "popupButtonText" to config.popupButtonText.trim().take(100),
                 "telegramUrl" to config.telegramUrl.trim().take(300),
+                "whatsappUrl" to config.whatsappUrl.trim().take(300),
+                "youtubeUrl" to config.youtubeUrl.trim().take(300),
                 "helplineNumber" to config.helplineNumber.trim().take(30),
                 "appDownloadUrl" to apkUrl,
                 "maintenanceMode" to config.maintenanceMode,
@@ -1905,6 +1919,8 @@ class TamimRepository(
                 "enableWatchAds" to config.enableWatchAds,
                 "enableCaptcha" to config.enableCaptcha,
                 "enablePackages" to config.enablePackages,
+                "enableGmailSell" to config.enableGmailSell,
+                "enableSpin" to config.enableSpin,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             val configMap = webPublicMap + mapOf(
@@ -1924,6 +1940,227 @@ class TamimRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    fun observeUserGmailSubmissions(userId: String): Flow<List<GmailSubmission>> = callbackFlow {
+        val reg = db.collection("gmail_submissions")
+            .whereEqualTo("userId", userId)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    handleFirestoreError(err, OperationType.LIST, "gmail_submissions")
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents.orEmpty()
+                    .mapNotNull { doc -> doc.toObject(GmailSubmission::class.java)?.copy(id = doc.id) }
+                    .sortedByDescending { it.createdAt?.toDate()?.time ?: 0L }
+                trySend(list)
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun observeAllGmailSubmissions(): Flow<List<GmailSubmission>> = callbackFlow {
+        val reg = db.collection("gmail_submissions")
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    handleFirestoreError(err, OperationType.LIST, "gmail_submissions")
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents.orEmpty()
+                    .mapNotNull { doc -> doc.toObject(GmailSubmission::class.java)?.copy(id = doc.id) }
+                    .sortedByDescending { it.createdAt?.toDate()?.time ?: 0L }
+                trySend(list)
+            }
+        awaitClose { reg.remove() }
+    }
+
+    suspend fun submitGmailAccount(
+        user: UserProfile,
+        email: String,
+        password: String,
+        rewardAmount: Long
+    ): Result<Unit> {
+        val subId = newDocId("gmsub")
+        val path = "gmail_submissions/$subId"
+        return try {
+            val uid = requireUserId()
+            check(uid == user.userId) { "User mismatch" }
+            val cleanEmail = email.trim().take(120)
+            val cleanPass = password.trim().take(80)
+            require(cleanEmail.length >= 5) { "Valid email required" }
+            require(cleanPass.length >= 4) { "Valid password required" }
+            val safeReward = rewardAmount.coerceIn(0L, 10000L)
+            db.collection("gmail_submissions").document(subId).set(
+                mapOf(
+                    "userId" to uid,
+                    "userName" to user.name.ifBlank { "User" }.trim().take(80),
+                    "email" to cleanEmail,
+                    "password" to cleanPass,
+                    "rewardAmount" to safeReward,
+                    "status" to "PENDING",
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun adminReviewGmailSubmission(
+        submission: GmailSubmission,
+        approve: Boolean,
+        note: String
+    ): Result<Unit> {
+        val path = "gmail_submissions/${submission.id}"
+        return try {
+            requireUserId()
+            val status = if (approve) "APPROVED" else "REJECTED"
+            val reward = submission.rewardAmount.coerceIn(0L, 10000L)
+            val cleanNote = note.trim().ifBlank {
+                if (approve) "অ্যাডমিন অনুমোদন করেছে" else "ভুল তথ্য বা লগআউট না করায় বাতিল"
+            }.take(200)
+
+            val subRef = db.collection("gmail_submissions").document(submission.id)
+            val userRef = db.collection("users").document(submission.userId)
+            val txRef = db.collection("transactions").document("gmsub_${submission.id}")
+
+            val batch = db.batch()
+            batch.update(
+                subRef,
+                mapOf(
+                    "status" to status,
+                    "adminNote" to cleanNote,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            if (approve && reward > 0L) {
+                val uSnap = userRef.get().await()
+                if (uSnap.exists()) {
+                    val curBal = uSnap.getLong("balance") ?: 0L
+                    val curInc = uSnap.getLong("totalIncome") ?: 0L
+                    batch.update(
+                        userRef,
+                        mapOf(
+                            "balance" to (curBal + reward),
+                            "totalIncome" to (curInc + reward),
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
+                    )
+                }
+                batch.set(
+                    txRef,
+                    mapOf(
+                        "userId" to submission.userId,
+                        "type" to "EARNING",
+                        "amount" to reward,
+                        "amountPoisha" to 0L,
+                        "title" to "জিমেইল সেল আয়",
+                        "description" to submission.email.take(120),
+                        "method" to "GMAIL_SELL",
+                        "referenceId" to submission.id,
+                        "status" to "COMPLETED",
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+            }
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun adminDeleteGmailSubmission(subId: String): Result<Unit> {
+        val path = "gmail_submissions/$subId"
+        return try {
+            requireUserId()
+            db.collection("gmail_submissions").document(subId).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun adminDeleteDeposit(depositId: String): Result<Unit> {
+        val path = "deposits/$depositId"
+        return try {
+            requireUserId()
+            db.collection("deposits").document(depositId).delete().await()
+            try {
+                db.collection("transactions").document("dep_$depositId").delete().await()
+            } catch (_: Exception) { }
+            try {
+                val txSnap = db.collection("transactions")
+                    .whereEqualTo("referenceId", depositId)
+                    .get().await()
+                for (txDoc in txSnap.documents) {
+                    try { txDoc.reference.delete().await() } catch (_: Exception) { }
+                }
+            } catch (_: Exception) { }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun adminDeleteWithdrawal(withdrawalId: String): Result<Unit> {
+        val path = "withdrawals/$withdrawalId"
+        return try {
+            requireUserId()
+            db.collection("withdrawals").document(withdrawalId).delete().await()
+            try {
+                val txSnap = db.collection("transactions")
+                    .whereEqualTo("referenceId", withdrawalId)
+                    .get().await()
+                for (txDoc in txSnap.documents) {
+                    try { txDoc.reference.delete().await() } catch (_: Exception) { }
+                }
+            } catch (_: Exception) { }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun adminDeleteTaskSubmission(subId: String): Result<Unit> {
+        val path = "task_submissions/$subId"
+        return try {
+            requireUserId()
+            db.collection("task_submissions").document(subId).delete().await()
+            try {
+                val txSnap = db.collection("transactions")
+                    .whereEqualTo("referenceId", subId)
+                    .get().await()
+                for (txDoc in txSnap.documents) {
+                    try { txDoc.reference.delete().await() } catch (_: Exception) { }
+                }
+            } catch (_: Exception) { }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
             Result.failure(e)
         }
     }
