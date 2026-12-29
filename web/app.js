@@ -8,6 +8,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   updateProfile,
+  sendPasswordResetEmail,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
@@ -169,8 +170,18 @@ const state = {
     gmailInstruction: "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।",
     gmailReportTime: "20-24 ঘন্টা",
     gmailReward: 15,
+    gmailDailyLimit: 1000,
+    themePrimaryColor: "#ec0f65",
     enableGmailSell: true,
-    enableSpin: true
+    enableSpin: true,
+    enableTeam: true,
+    enableDailyMonthly: true,
+    enableJobPost: true,
+    enableRecharge: true,
+    enableWithdraw: true,
+    enableDeposit: true,
+    enableRefer: true,
+    enableDailyGift: true
   },
   transactions: [],
   microJobs: [],
@@ -344,6 +355,7 @@ function updateApkChromeLabels() {
   const isBn = state.lang !== "en";
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
   setText("top-lang-label", isBn ? "English" : "বাংলা");
+  setText("landing-lang-label", isBn ? "English" : "বাংলা");
   setText("drawer-user-sub", state.profile?.phone || state.profile?.email || (isBn ? "অনলাইন" : "Online"));
   setText("drawer-user-name", state.profile?.name || "nice X money");
   setText("drawer-verified-label", isBn ? "ভেরিফাইড" : "Verified");
@@ -697,9 +709,9 @@ async function ensureUserProfile(user, extra = {}) {
     referralCode: refCode,
     role: "USER",
     status: "ACTIVE",
-    balance: 100,
+    balance: 10,
     balancePoisha: 0,
-    totalIncome: 100,
+    totalIncome: 10,
     totalIncomePoisha: 0,
     totalDeposit: 0,
     totalWithdraw: 0,
@@ -724,7 +736,7 @@ async function ensureUserProfile(user, extra = {}) {
   batch.set(doc(db, "transactions", `welcome_${user.uid}`), {
     userId: user.uid,
     type: "EARNING",
-    amount: 100,
+    amount: 10,
     amountPoisha: 0,
     title: "Welcome Bonus",
     description: "Registration welcome bonus",
@@ -772,8 +784,29 @@ function clearSubscriptions() {
   stopAdTimer();
 }
 
+function applyLiveThemeColor(rawHex) {
+  const hex = /^#[0-9a-fA-F]{6}$/.test(String(rawHex || "").trim())
+    ? String(rawHex).trim()
+    : "#ec0f65";
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const darkHex = `#${[r, g, b].map((c) => Math.max(0, Math.round(c * 0.78)).toString(16).padStart(2, "0")).join("")}`;
+  const softHex = `rgba(${r}, ${g}, ${b}, 0.12)`;
+  const glowHex = `rgba(${r}, ${g}, ${b}, 0.28)`;
+  const root = document.documentElement;
+  root.style.setProperty("--brand-primary", hex);
+  root.style.setProperty("--brand-primary-dark", darkHex);
+  root.style.setProperty("--brand-primary-soft", softHex);
+  root.style.setProperty("--brand-primary-glow", glowHex);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", hex);
+}
+
 function applyWebPublicUi() {
   const wp = { ...state.appConfig, ...state.webPublic };
+  applyLiveThemeColor(wp.themePrimaryColor);
+
   const badge = document.getElementById("hero-eyebrow");
   const title = document.getElementById("hero-title");
   const sub = document.getElementById("hero-subtitle");
@@ -784,9 +817,13 @@ function applyWebPublicUi() {
   const maintMsg = document.getElementById("maintenance-message-text");
   const maintTg = document.getElementById("maintenance-telegram-link");
 
-  if (badge && wp.webHeroBadge) badge.textContent = wp.webHeroBadge;
-  if (title && wp.webHeroTitle) title.textContent = wp.webHeroTitle;
-  if (sub && wp.webHeroSubtitle) sub.textContent = wp.webHeroSubtitle;
+  const shell = document.getElementById("landing-view");
+  const curAuthMode = shell?.getAttribute("data-auth-mode") || "login";
+  if (curAuthMode === "register") {
+    if (badge && wp.webHeroBadge) badge.textContent = wp.webHeroBadge;
+    if (title && wp.webHeroTitle) title.textContent = wp.webHeroTitle;
+    if (sub && wp.webHeroSubtitle) sub.textContent = wp.webHeroSubtitle;
+  }
   if (verBadge && wp.webVersion) verBadge.textContent = wp.webVersion;
 
   const ticker = String(wp.webTickerMessage || wp.tickerText || "").trim();
@@ -800,6 +837,15 @@ function applyWebPublicUi() {
   }
 
   const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const waUrl = safeUrl(wp.whatsappUrl || `https://wa.me/88${String(wp.helplineNumber || "01954421577").replace(/\D/g, "")}`);
+  const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
+  const ftg = document.getElementById("footer-tg-link");
+  const fwa = document.getElementById("footer-wa-link");
+  const fyt = document.getElementById("footer-yt-link");
+  if (ftg) ftg.href = tgUrl;
+  if (fwa && waUrl) fwa.href = waUrl;
+  if (fyt) fyt.href = ytUrl;
+
   if (maintTg) maintTg.href = tgUrl;
   if (maintMsg && wp.maintenanceMessage) maintMsg.textContent = wp.maintenanceMessage;
   if (maintOverlay) {
@@ -1377,28 +1423,30 @@ function renderApp() {
     return;
   }
   const wp = { ...state.appConfig, ...state.webPublic };
-  if (state.subView === "captcha") html = wp.enableCaptcha === false && !state.isAdmin ? `<div class="empty-state">ক্যাপচা টাইপিং সাময়িকভাবে বন্ধ আছে।</div>` : renderCaptchaView();
+  if (state.subView === "captcha") html = wp.enableCaptcha === false && !state.isAdmin ? renderSocialOfflineView() : renderCaptchaView();
   else if (state.subView === "spin") html = wp.enableSpin === false && !state.isAdmin ? renderSocialOfflineView() : renderSpinView();
   else if (state.subView === "gmail_sell") html = wp.enableGmailSell === false && !state.isAdmin ? renderSocialOfflineView() : renderGmailSellView();
   else if (state.subView === "social_offline") html = renderSocialOfflineView();
-  else if (state.subView === "deposit") html = renderDepositView();
-  else if (state.subView === "withdraw") html = renderWithdrawView();
-  else if (state.subView === "recharge") html = renderRechargeView();
-  else if (state.subView === "packages") html = renderPackagesView();
+  else if (state.subView === "deposit") html = wp.enableDeposit === false && !state.isAdmin ? renderSocialOfflineView() : renderDepositView();
+  else if (state.subView === "withdraw") html = wp.enableWithdraw === false && !state.isAdmin ? renderSocialOfflineView() : renderWithdrawView();
+  else if (state.subView === "recharge") html = wp.enableRecharge === false && !state.isAdmin ? renderSocialOfflineView() : renderRechargeView();
+  else if (state.subView === "packages") html = wp.enablePackages === false && !state.isAdmin ? renderSocialOfflineView() : renderPackagesView();
   else if (state.subView === "transactions") html = renderTransactionsView();
   else if (state.subView === "category_history") html = renderCategoryHistoryView();
   else if (state.subView === "job_history") html = renderJobHistoryView();
-  else if (state.subView === "job_post") html = renderJobPostPage();
+  else if (state.subView === "job_post") html = wp.enableJobPost === false && !state.isAdmin ? renderSocialOfflineView() : renderJobPostPage();
   else if (state.subView === "job_detail") html = renderJobDetailView();
+  else if (state.subView === "team") html = wp.enableTeam === false && !state.isAdmin ? renderSocialOfflineView() : renderTeamView();
+  else if (state.subView === "daily_monthly") html = wp.enableDailyMonthly === false && !state.isAdmin ? renderSocialOfflineView() : renderDailyMonthlyView();
   else if (state.subView === "ad_detail") html = renderAdDetailView();
   else if (state.subView === "my_ads") html = renderMyAdsView();
   else if (state.subView === "ad_history") html = renderAdHistoryView();
   else if (state.activeTab === "home") html = renderHomeView();
   else if (state.activeTab === "my_products") html = renderMyProductsView();
-  else if (state.activeTab === "products") html = wp.enablePackages === false && !state.isAdmin ? `<div class="empty-state">প্যাকেজ সমূহ সাময়িকভাবে বন্ধ আছে।</div>` : renderPackagesView();
-  else if (state.activeTab === "jobs") html = wp.enableMyJobs === false && !state.isAdmin ? `<div class="empty-state">মাই জবস সাময়িকভাবে বন্ধ আছে।</div>` : renderJobsView();
-  else if (state.activeTab === "ads") html = wp.enableWatchAds === false && !state.isAdmin ? `<div class="empty-state">অ্যাড দেখা সাময়িকভাবে বন্ধ আছে।</div>` : renderAdsView();
-  else if (state.activeTab === "refer") html = renderReferView();
+  else if (state.activeTab === "products") html = wp.enablePackages === false && !state.isAdmin ? renderSocialOfflineView() : renderPackagesView();
+  else if (state.activeTab === "jobs") html = wp.enableMyJobs === false && !state.isAdmin ? renderSocialOfflineView() : renderJobsView();
+  else if (state.activeTab === "ads") html = wp.enableWatchAds === false && !state.isAdmin ? renderSocialOfflineView() : renderAdsView();
+  else if (state.activeTab === "refer") html = wp.enableRefer === false && !state.isAdmin ? renderSocialOfflineView() : renderReferView();
   else if (state.activeTab === "profile") html = renderProfileView();
 
   container.innerHTML = html;
@@ -1408,6 +1456,12 @@ function renderApp() {
   } else if (bannerSlideTimer) {
     clearInterval(bannerSlideTimer);
     bannerSlideTimer = null;
+  }
+  if (state.subView === "daily_monthly") {
+    startDailyMonthlyTimer();
+  } else if (window.__dmCountdownTimer) {
+    clearInterval(window.__dmCountdownTimer);
+    window.__dmCountdownTimer = null;
   }
   syncDhakaClock();
   const cCanvas = container.querySelector("#captcha-draw-canvas");
@@ -2152,9 +2206,10 @@ function renderJobsView() {
           const left = Math.max(0, total - done);
           const pct = Math.min(100, Math.round((done / total) * 100));
           const rewardStr = `৳${Number(job.rewardPerSpot || 0).toFixed(2)}`;
-          const spotsStr = isBn ? `${left}টি খালি` : `${left} spots left`;
+          const spotsStr = isBn ? `${left} জন বাকি` : `${left} left`;
+          const isFeatured = idx === 0;
           return `
-            <button type="button" class="job-card" data-open-job="${escapeHtml(job.id)}">
+            <button type="button" class="job-card ${isFeatured ? "featured" : ""}" data-open-job="${escapeHtml(job.id)}">
               <span class="job-card-icon" aria-hidden="true">${getMicroJobBadgeSvg(job, idx)}</span>
               <div class="job-card-body">
                 <div class="job-card-title">${escapeHtml(job.title)}</div>
@@ -2170,6 +2225,266 @@ function renderJobsView() {
             </button>
           `;
         }).join("") : `<div class="empty-state">${isBn ? "এই মুহূর্তে কোনো কাজ পাওয়া যায়নি।" : "No jobs available right now."}</div>`}
+      </div>
+    </div>
+  `;
+}
+
+// ---------- Team System View (Exact Screenshot Match) ----------
+const TEAM_TIERS = [
+  { id: "TEAM_1", name: "TEAM 1", target: 10, pct: 1 },
+  { id: "TEAM_2", name: "TEAM 2", target: 25, pct: 2 },
+  { id: "TEAM_3", name: "TEAM 3", target: 50, pct: 3 },
+  { id: "TEAM_4", name: "TEAM 4", target: 100, pct: 5 }
+];
+
+function getSavedActiveTeamId() {
+  const uid = state.user?.uid || "guest";
+  try { return localStorage.getItem(`nx_active_team_${uid}`) || ""; } catch { return ""; }
+}
+
+function setSavedActiveTeamId(teamId) {
+  const uid = state.user?.uid || "guest";
+  try {
+    if (teamId) localStorage.setItem(`nx_active_team_${uid}`, teamId);
+    else localStorage.removeItem(`nx_active_team_${uid}`);
+  } catch {}
+}
+
+function renderTeamView() {
+  const p = state.profile || {};
+  const totalRefs = Math.max(Number(p.referralCount || 0), (state.referrals || []).length);
+  const refCommSum = (state.referrals || []).reduce((acc, r) => acc + Number(r.commissionAmount || 0), 0);
+  const txCommSum = (state.transactions || [])
+    .filter((t) => t.method === "REFERRAL" && t.status === "COMPLETED")
+    .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+  const totalComm = Math.max(refCommSum, txCommSum);
+  const activeTeamId = getSavedActiveTeamId();
+  const activeTeam = TEAM_TIERS.find((t) => t.id === activeTeamId && totalRefs >= t.target) || null;
+  const wp = { ...state.appConfig, ...state.webPublic };
+  const depCommPct = Number(wp.referralCommissionPercent ?? 5);
+
+  const networkSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 7v4m0 0-5 3m5-3 5 3m-5-3v0M5 17a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm14 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm-7 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg>`;
+  const usersSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`;
+  const walletSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 7H3a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm-1 7h-4a1.5 1.5 0 1 1 0-3h4v3zm1-9H3V3h18v2z"/></svg>`;
+  const rosetteSvg = `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.39 1.65 2.9-.24 1.12 2.68 2.68 1.12-.24 2.9L22.5 12l-1.65 2.39.24 2.9-2.68 1.12-1.12 2.68-2.9-.24L12 22.5l-2.39-1.65-2.9.24-1.12-2.68-2.68-1.12.24-2.9L1.5 12l1.65-2.39-.24-2.9 2.68-1.12 1.12-2.68 2.9.24L12 2zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>`;
+  const lockSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM9 8V6a3 3 0 0 1 6 0v2H9z"/></svg>`;
+  const unlockSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-9.9-1h2.02a3 3 0 0 1 5.88 1v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2z"/></svg>`;
+
+  return `
+    <div class="tm-page">
+      <div class="tm-hero">
+        <div class="tm-badge-pill">${networkSvg}<span>টিম নেটওয়ার্ক</span></div>
+        <h1>মাই <span>টিম সিস্টেম</span></h1>
+        <p>আপনার রেফারেল নেটওয়ার্ক তৈরি করুন এবং লাইফটাইম কমিশন উপভোগ করুন!</p>
+      </div>
+
+      <div class="tm-info-card">
+        <div class="tm-info-circle">i</div>
+        <div>
+          <h3>কীভাবে কাজ করে?</h3>
+          <p>আপনি যতজনকে রেফার করবেন তার উপর ভিত্তি করে আপনি একটি নির্দিষ্ট টিমে যুক্ত হতে পারবেন। অন্য টিমে পরিবর্তন করলে আগের টিমটি অটোমেটিক রিমুভ হয়ে যাবে। আপনার রেফারে কেউ ডিপোজিট করলে <strong>${depCommPct}% অটোমেটিক বোনাস</strong> পাবেন।</p>
+        </div>
+      </div>
+
+      <div class="tm-stats-row">
+        <div class="tm-stat-card">
+          <div class="tm-stat-icon pink">${usersSvg}</div>
+          <div class="tm-stat-val">${totalRefs}</div>
+          <div class="tm-stat-lbl">মোট রেফারেল</div>
+        </div>
+        <div class="tm-stat-card">
+          <div class="tm-stat-icon green">${walletSvg}</div>
+          <div class="tm-stat-val green">৳${totalComm.toFixed(2)}</div>
+          <div class="tm-stat-lbl">টিম কমিশন আয়</div>
+        </div>
+      </div>
+
+      <div class="tm-active-card">
+        <div class="tm-active-circle">${rosetteSvg}</div>
+        <h2>${activeTeam ? escapeHtml(activeTeam.name) : "কোনো টিমে নেই"}</h2>
+        <p>অ্যাক্টিভ টিম${activeTeam ? ` • ⚡ ${activeTeam.pct}% বোনাস` : ""}</p>
+      </div>
+
+      <div class="tm-section-title">
+        <span class="tm-section-bar"></span>
+        <span>টিমসমূহ আনলক করুন</span>
+      </div>
+
+      ${TEAM_TIERS.map((tier) => {
+        const unlocked = totalRefs >= tier.target;
+        const isActive = activeTeam?.id === tier.id;
+        const pctWidth = Math.min(100, Math.round((totalRefs / tier.target) * 100));
+        const need = Math.max(0, tier.target - totalRefs);
+        return `
+          <div class="tm-tier-card ${unlocked ? "unlocked" : ""} ${isActive ? "active-tier" : ""}">
+            <div class="tm-tier-head">
+              <div class="tm-tier-name" style="color:${unlocked ? "#0f172a" : "#64748b"};">
+                <span style="color:${unlocked ? "#059669" : "#64748b"};display:inline-flex;">${unlocked ? unlockSvg : lockSvg}</span>
+                <span>${tier.name}</span>
+              </div>
+              <span class="tm-tier-pct">⚡ ${tier.pct}%</span>
+            </div>
+
+            <div class="tm-prog-box">
+              <div class="tm-prog-labels">
+                <span>রেফার: <span class="cur">${totalRefs}</span></span>
+                <span>টার্গেট: ${tier.target}</span>
+              </div>
+              <div class="tm-prog-track"><div class="tm-prog-fill" style="width:${pctWidth}%"></div></div>
+            </div>
+
+            <div class="tm-need-pill ${unlocked ? "ok" : ""}">
+              ${unlocked ? `অভিনন্দন! ${tier.name} আনলক হয়েছে` : `আরও ${need} জন রেফার প্রয়োজন`}
+            </div>
+
+            ${isActive ? `
+              <button type="button" class="tm-action-btn joined" disabled>✓ অ্যাক্টিভ টিম</button>
+            ` : unlocked ? `
+              <button type="button" class="tm-action-btn join" data-tm-join="${tier.id}">${tier.name} এ যুক্ত হন</button>
+            ` : `
+              <button type="button" class="tm-action-btn locked" disabled>${lockSvg}<span>লক করা আছে</span></button>
+            `}
+          </div>
+        `;
+      }).join("")}
+
+      <button type="button" class="jp-primary-btn" data-nav-tab="refer" style="margin-top:4px;">আমার রেফারেল লিংক শেয়ার করুন</button>
+    </div>
+  `;
+}
+
+// ---------- Daily & Monthly Top Referrer Leaderboard (Exact Screenshot Match) ----------
+function getMonthlyCountdownParts() {
+  const now = new Date();
+  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+  const diff = Math.max(0, nextMonth.getTime() - now.getTime());
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  return {
+    days: String(days).padStart(2, "0"),
+    hours: String(hours).padStart(2, "0"),
+    mins: String(mins).padStart(2, "0"),
+    secs: String(secs).padStart(2, "0")
+  };
+}
+
+function startDailyMonthlyTimer() {
+  if (window.__dmCountdownTimer) clearInterval(window.__dmCountdownTimer);
+  const tick = () => {
+    const dEl = document.getElementById("dm-cd-days");
+    const hEl = document.getElementById("dm-cd-hours");
+    const mEl = document.getElementById("dm-cd-mins");
+    const sEl = document.getElementById("dm-cd-secs");
+    if (!dEl) {
+      if (window.__dmCountdownTimer) {
+        clearInterval(window.__dmCountdownTimer);
+        window.__dmCountdownTimer = null;
+      }
+      return;
+    }
+    const cd = getMonthlyCountdownParts();
+    dEl.textContent = cd.days;
+    hEl.textContent = cd.hours;
+    mEl.textContent = cd.mins;
+    sEl.textContent = cd.secs;
+  };
+  tick();
+  window.__dmCountdownTimer = setInterval(tick, 1000);
+}
+
+function renderDailyMonthlyView() {
+  const cd = getMonthlyCountdownParts();
+  const p = state.profile || {};
+  const myRefs = Math.max(Number(p.referralCount || 0), (state.referrals || []).length);
+
+  // Build real ranked top 3 list without fabricated users
+  let ranked = [];
+  if (state.isAdmin && Array.isArray(state.adminUsers) && state.adminUsers.length) {
+    ranked = [...state.adminUsers]
+      .filter((u) => Number(u.referralCount || 0) > 0)
+      .sort((a, b) => Number(b.referralCount || 0) - Number(a.referralCount || 0))
+      .slice(0, 3)
+      .map((u) => ({ name: String(u.name || "Member"), count: Number(u.referralCount || 0), avatar: safeDataImage(u.photoBase64) || "" }));
+  } else if (myRefs > 0) {
+    ranked = [{ name: String(p.name || "আপনি"), count: myRefs, avatar: safeDataImage(p.photoBase64) || "" }];
+  }
+
+  const slot = (idx, prize) => ranked[idx] || { name: "খালি আছে", count: 0, avatar: "", prize };
+  const s1 = { ...slot(0, "৳500"), prize: "৳500" };
+  const s2 = { ...slot(1, "৳200"), prize: "৳200" };
+  const s3 = { ...slot(2, "৳100"), prize: "৳100" };
+
+  const avatarHtml = (s, cls) => {
+    const ch = escapeHtml((s.name || "?").trim().charAt(0).toUpperCase());
+    if (s.avatar) {
+      return `<div class="dm-pod-avatar ${cls}"><img src="${s.avatar}" alt="${escapeHtml(s.name)}" /></div>`;
+    }
+    return `<div class="dm-pod-avatar ${cls}">${ch}</div>`;
+  };
+
+  return `
+    <div class="dm-page">
+      <button type="button" class="jd-back-pill" data-nav-tab="profile">← প্রোফাইলে ফিরে যান</button>
+
+      <div class="dm-hero">
+        <h1>মাসের সেরা রেফারার 🏆</h1>
+        <div class="dm-hero-sub">প্রতি মাসে সেরা ৩ জন পাবেন</div>
+        <div class="dm-hero-prize">৳500, ৳200 ও ৳100 বোনাস!</div>
+
+        <div class="dm-countdown">
+          <div class="dm-cd-box"><strong id="dm-cd-days">${cd.days}</strong><span>দিন</span></div>
+          <div class="dm-cd-box"><strong id="dm-cd-hours">${cd.hours}</strong><span>ঘণ্টা</span></div>
+          <div class="dm-cd-box"><strong id="dm-cd-mins">${cd.mins}</strong><span>মিনিট</span></div>
+          <div class="dm-cd-box"><strong id="dm-cd-secs">${cd.secs}</strong><span>সেকেন্ড</span></div>
+        </div>
+
+        <div class="dm-hero-note">মাসের ১ তারিখে বোনাস নিজে থেকেই বিজয়ীর ব্যালেন্সে চলে যাবে, আর নতুন করে গোনা শুরু হবে।</div>
+      </div>
+
+      <div class="dm-podium">
+        <div class="dm-pod-col">
+          ${avatarHtml(s2, "second")}
+          <div class="dm-pod-name">${escapeHtml(s2.name)}</div>
+          <div class="dm-pod-pillar second">
+            <div class="dm-pod-rank">২য়</div>
+            <div class="dm-pod-count">${s2.count}</div>
+            <div class="dm-pod-ref-lbl">রেফার</div>
+            <div class="dm-pod-prize">${s2.prize}</div>
+          </div>
+        </div>
+
+        <div class="dm-pod-col">
+          ${avatarHtml(s1, "first")}
+          <div class="dm-pod-name">${escapeHtml(s1.name)}</div>
+          <div class="dm-pod-pillar first">
+            <div class="dm-pod-rank">১ম</div>
+            <div class="dm-pod-count">${s1.count}</div>
+            <div class="dm-pod-ref-lbl">রেফার</div>
+            <div class="dm-pod-prize">${s1.prize}</div>
+          </div>
+        </div>
+
+        <div class="dm-pod-col">
+          ${avatarHtml(s3, "third")}
+          <div class="dm-pod-name">${escapeHtml(s3.name)}</div>
+          <div class="dm-pod-pillar third">
+            <div class="dm-pod-rank">৩য়</div>
+            <div class="dm-pod-count">${s3.count}</div>
+            <div class="dm-pod-ref-lbl">রেফার</div>
+            <div class="dm-pod-prize">${s3.prize}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dm-my-card">
+        <div>
+          <div style="font-size:0.82rem;font-weight:700;color:#64748b;">আপনার বর্তমান রেফার</div>
+          <strong style="font-size:1.3rem;font-weight:900;color:#ec0f65;">${myRefs} জন</strong>
+        </div>
+        <button type="button" class="jp-new-btn" data-nav-tab="refer">রেফার করুন</button>
       </div>
     </div>
   `;
@@ -3647,6 +3962,9 @@ function renderGmailSellView() {
   if (!state.currentGmailPair) state.currentGmailPair = generateUnlimitedGmailPair();
   const { email, password } = state.currentGmailPair;
   const reward = Math.max(0, Number(wp.gmailReward ?? 15));
+  const dailyLimit = Math.max(1, Math.floor(Number(wp.gmailDailyLimit ?? 1000)));
+  const submittedCount = (state.gmailSubmissions || []).length;
+  const ytTutorialUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
   const reportTime = String(wp.gmailReportTime || (isBn ? "20-24 ঘন্টা" : "20-24 hours")).trim();
   const logoutInstruction = String(
     wp.gmailInstruction ||
@@ -3654,6 +3972,9 @@ function renderGmailSellView() {
       ? "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।"
       : "After submitting, please log out of this Gmail account from your mobile device immediately.")
   ).trim();
+  const gmailMSvg = `<svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true"><path fill="#4285F4" d="M2 22h5V10.5L0 5.5V20c0 1.1.9 2 2 2z"/><path fill="#34A853" d="M25 22h5c1.1 0 2-.9 2-2V5.5l-7 5V22z"/><path fill="#FBBC05" d="M25 2v8.5l7-5V3c0-1.9-2.2-3-3.7-1.9L25 2z"/><path fill="#EA4335" d="M7 10.5V2l9 6.75L25 2v8.5L16 17.25 7 10.5z"/><path fill="#C5221F" d="M0 3v2.5l7 5V2L3.7 1.1C2.2 0 0 1.1 0 3z"/></svg>`;
+  const playSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>`;
+  const whiteMailSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><polyline points="3 7 12 13 21 7"/></svg>`;
   const copyIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
   const skipIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="4,5 12,12 4,19"/><polygon points="11,5 19,12 11,19"/><rect x="19" y="5" width="2.4" height="14" rx="1"/></svg>`;
   const checkCircleIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.4l2.7 2.7 5.5-5.8" fill="none" stroke="#d9045a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -3662,6 +3983,50 @@ function renderGmailSellView() {
 
   return `
     ${renderScrollingNoticeBar("gmail")}
+    <div class="nx-gm-tutorial-card">
+      <div class="nx-gm-tut-logo">${gmailMSvg}</div>
+      <div class="nx-gm-tut-info">
+        <h3>${isBn ? "জিমেইল সেল টিউটোরিয়াল" : "Gmail Sell Tutorial"}</h3>
+        <p>${isBn ? "কাজের নিয়মাবলি জেনে নিন" : "Learn how to submit Gmail accounts"}</p>
+      </div>
+      <a href="${escapeHtml(ytTutorialUrl)}" target="_blank" rel="noopener" class="nx-gm-tut-play" aria-label="${isBn ? "ভিডিও টিউটোরিয়াল দেখুন" : "Watch Tutorial"}">
+        ${playSvg}
+      </a>
+    </div>
+
+    <div class="nx-gm-hero-card">
+      <div class="nx-gm-hero-head">
+        <div class="nx-gm-hero-mail-ico">${whiteMailSvg}</div>
+        <div>
+          <h2>${isBn ? "জিমেইল অ্যাকাউন্ট সেল" : "Gmail Account Sell"}</h2>
+          <p>${isBn ? "সহজেই জিমেইল সেল করে টাকা আয় করুন" : "Sell Gmail accounts easily and earn money"}</p>
+        </div>
+      </div>
+      <div class="nx-gm-hero-divider"></div>
+      <div class="nx-gm-hero-stats">
+        <div class="nx-gm-stat-col">
+          <span>${isBn ? "রেট" : "Rate"}</span>
+          <strong>৳${reward.toFixed(2)}</strong>
+        </div>
+        <div class="nx-gm-stat-col">
+          <span>${isBn ? "লিমিট" : "Limit"}</span>
+          <strong>${dailyLimit}</strong>
+        </div>
+        <div class="nx-gm-stat-col">
+          <span>${isBn ? "জমা" : "Submitted"}</span>
+          <strong>${submittedCount}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="nx-gm-quick-header">
+      <span class="nx-gm-quick-ico" aria-hidden="true">⚡</span>
+      <div>
+        <strong>${isBn ? "দ্রুত জমা দিন" : "Quick Submit"}</strong>
+        <span>${isBn ? "নিচের জিমেইলটি হুবহু তৈরি করে সাবমিট করুন" : "Create the exact Gmail below and submit"}</span>
+      </div>
+    </div>
+
     <div class="nx-gm-shell">
       <div class="nx-gm-top-bar">
         <button type="button" class="top-pill" data-nav-tab="home" style="padding:7px 13px;font-size:0.84rem;font-weight:800;">
@@ -3992,6 +4357,8 @@ function renderProfileView() {
     { attr: `data-nav-tab="my_products"`, label: isBn ? "আমার অর্ডার" : "My Orders", svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2z"/></svg>` },
     { attr: `data-open-sub="deposit"`, label: isBn ? "ডিপোজিট" : "Deposit", svg: APK_SVG.wallet },
     { attr: `data-open-sub="withdraw"`, label: isBn ? "উইথড্র" : "Withdraw", svg: APK_SVG.cash },
+    { attr: `data-open-sub="team"`, label: isBn ? "টিম" : "Team", svg: APK_SVG.group },
+    { attr: `data-open-sub="daily_monthly"`, label: isBn ? "ডেইলি ও মাসিক" : "Daily & Monthly", svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1a5 5 0 0 0 4.39 4.96A5.01 5.01 0 0 0 11 15.9V19H8v2h8v-2h-3v-3.1a5.01 5.01 0 0 0 3.61-2.94A5 5 0 0 0 21 8V7a2 2 0 0 0-2-2zM5 8V7h2v3.82A3 3 0 0 1 5 8zm14 0a3 3 0 0 1-2 2.82V7h2z"/></svg>` },
     { attr: `data-nav-tab="refer"`, label: isBn ? "রেফার ও টিম" : "Refer & Team", svg: APK_SVG.gift },
     { attr: `data-nav-tab="ads"`, label: isBn ? "এড দেখুন" : "Watch Ads", svg: APK_SVG.tv },
     { attr: `data-open-sub="captcha"`, label: isBn ? "ক্যাপচা টাইপিং" : "Captcha Typing", svg: APK_SVG.keyboard },
@@ -4986,14 +5353,27 @@ function bindAppEvents(root) {
       else if (a === "facebook" || a === "instagram") openSubView("social_offline");
       else if (a === "jobs") { state.jobCategory = "ALL"; goTab("jobs"); }
       else if (a === "post_job") openJobPostPage("list");
-      else if (a === "refer" || a === "team") goTab("refer");
+      else if (a === "refer") goTab("refer");
+      else if (a === "team") openSubView("team");
       else if (a === "support") showHelplineModal();
       else if (a === "recharge") openSubView("recharge");
       else if (a === "typing") openSubView("captcha");
       else if (a === "spin") openSubView("spin");
-      else if (a === "gift") showCheckInModal();
+      else if (a === "gift") {
+        const wp = { ...state.appConfig, ...state.webPublic };
+        if (wp.enableDailyGift === false && !state.isAdmin) openSubView("social_offline");
+        else showCheckInModal();
+      }
       else if (a === "ads") goTab("ads");
-      else if (a === "daily_monthly") goTab("my_products");
+      else if (a === "daily_monthly") openSubView("daily_monthly");
+    });
+  });
+  root.querySelectorAll("[data-tm-join]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tid = btn.dataset.tmJoin;
+      setSavedActiveTeamId(tid);
+      showToast(`${tid.replace("_", " ")} টিমে সফলভাবে যুক্ত হয়েছেন!`);
+      renderApp();
     });
   });
   root.querySelector("#nx-spin-now-btn")?.addEventListener("click", handleSpinClick);
@@ -5956,34 +6336,81 @@ function initLandingUi() {
     else { errBox.textContent = msg; errBox.classList.remove("hidden"); }
   };
 
-  let authMode = "register";
+  const shell = document.getElementById("landing-view");
+  const eyebrow = document.getElementById("hero-eyebrow");
+  const heroTitle = document.getElementById("hero-title");
+  const heroSub = document.getElementById("hero-subtitle");
+  const promoCard = document.getElementById("features");
+  const loginFeatures = document.getElementById("auth-login-features");
+  const regTrust = document.getElementById("auth-reg-trust");
+
+  let authMode = "login";
   const setMode = (mode) => {
     authMode = mode;
     showErr("");
+    shell?.setAttribute("data-auth-mode", mode);
     if (mode === "register") {
       tabReg?.classList.add("active");
       tabLog?.classList.remove("active");
       regForm?.classList.remove("hidden");
       logForm?.classList.add("hidden");
+      promoCard?.classList.add("hidden");
+      loginFeatures?.classList.add("hidden");
+      regTrust?.classList.remove("hidden");
+      if (eyebrow) eyebrow.textContent = "আজই যোগ দিন";
+      if (heroTitle) heroTitle.textContent = "একটি অ্যাকাউন্ট খুলে শুরু করুন আপনার ইনকামের যাত্রা!";
+      if (heroSub) heroSub.textContent = "রিসেল, মাইক্রো জব, জিমেইল সেল, রেফার এবং আরও অনেক সুযোগ — সবকিছু এক জায়গায়।";
       if (heading) heading.textContent = "রেজিস্ট্রেশন করুন";
       if (sub) sub.textContent = "নিচের তথ্যগুলো দিয়ে একটি অ্যাকাউন্ট তৈরি করুন";
       if (switchPrompt) switchPrompt.textContent = "ইতিমধ্যে অ্যাকাউন্ট আছে?";
-      if (switchBtn) switchBtn.textContent = "লগইন করুন";
+      if (switchBtn) switchBtn.textContent = "এখনই লগইন করুন →";
     } else {
       tabLog?.classList.add("active");
       tabReg?.classList.remove("active");
       logForm?.classList.remove("hidden");
       regForm?.classList.add("hidden");
+      promoCard?.classList.remove("hidden");
+      loginFeatures?.classList.remove("hidden");
+      regTrust?.classList.add("hidden");
+      if (eyebrow) eyebrow.textContent = "আবার স্বাগতম";
+      if (heroTitle) heroTitle.textContent = "আপনার অ্যাকাউন্টে লগইন করুন";
+      if (heroSub) heroSub.textContent = "আপনার অ্যাকাউন্টে লগইন করে আবার শুরু করুন আপনার ইনকামের যাত্রা।";
       if (heading) heading.textContent = "লগইন করুন";
-      if (sub) sub.textContent = "আপনার অ্যাকাউন্টে প্রবেশ করতে ইমেইল ও পাসওয়ার্ড দিন";
-      if (switchPrompt) switchPrompt.textContent = "নতুন ব্যবহারকারী?";
-      if (switchBtn) switchBtn.textContent = "রেজিস্ট্রেশন করুন";
+      if (sub) sub.textContent = "আপনার তথ্য দিয়ে লগইন করুন";
+      if (switchPrompt) switchPrompt.textContent = "নতুন এখানে?";
+      if (switchBtn) switchBtn.textContent = "এখনই রেজিস্ট্রেশন করুন →";
     }
   };
+  setMode("login");
+
+  const savedEmail = localStorage.getItem("nxm_remember_email");
+  const loginEmailInput = document.getElementById("login-email");
+  if (savedEmail && loginEmailInput) loginEmailInput.value = savedEmail;
 
   tabReg?.addEventListener("click", () => setMode("register"));
   tabLog?.addEventListener("click", () => setMode("login"));
   switchBtn?.addEventListener("click", () => setMode(authMode === "register" ? "login" : "register"));
+
+  document.getElementById("landing-lang-btn")?.addEventListener("click", toggleLanguage);
+  document.getElementById("footer-go-login")?.addEventListener("click", () => {
+    setMode("login"); document.getElementById("auth-card")?.scrollIntoView({ behavior: "smooth" });
+  });
+  document.getElementById("footer-go-register")?.addEventListener("click", () => {
+    setMode("register"); document.getElementById("auth-card")?.scrollIntoView({ behavior: "smooth" });
+  });
+  document.getElementById("forgot-password-btn")?.addEventListener("click", async () => {
+    showErr("");
+    const email = document.getElementById("login-email")?.value.trim() || "";
+    if (!email || !email.includes("@")) {
+      return showErr("পাসওয়ার্ড রিসেট করতে উপরে আপনার সঠিক ইমেইল ঠিকানা লিখুন।");
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showToast("পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে!");
+    } catch (err) {
+      showErr(mapAuthError(err));
+    }
+  });
 
   document.getElementById("drawer-go-register")?.addEventListener("click", () => {
     closeDrawer(); setMode("register"); document.getElementById("auth-card")?.scrollIntoView({ behavior: "smooth" });
@@ -6026,12 +6453,12 @@ function initLandingUi() {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       await updateProfile(cred.user, { displayName: name }).catch(() => {});
       await ensureUserProfile(cred.user, { name, phone, referralCode: refCode });
-      showToast("অ্যাকাউন্ট তৈরি সফল! ৳১০০ ওয়েলকাম বোনাস যোগ হয়েছে।");
+      showToast("অ্যাকাউন্ট তৈরি সফল! ৳১০ ওয়েলকাম বোনাস যোগ হয়েছে।");
     } catch (err) {
       showErr(mapAuthError(err));
     } finally {
       btn.disabled = false;
-      btn.textContent = "রেজিস্ট্রেশন করুন";
+      btn.innerHTML = `<span>রেজিস্ট্রেশন করুন</span><span aria-hidden="true" class="nx-btn-arrow">→</span>`;
     }
   });
 
@@ -6041,17 +6468,20 @@ function initLandingUi() {
     showErr("");
     const email = document.getElementById("login-email").value.trim();
     const pass = document.getElementById("login-password").value;
+    const remember = document.getElementById("login-remember")?.checked ?? true;
     if (!email || !pass) return showErr("ইমেইল ও পাসওয়ার্ড লিখুন।");
     const btn = document.getElementById("login-submit-btn");
     btn.disabled = true;
     btn.textContent = "প্রবেশ করছে...";
     try {
       await signInWithEmailAndPassword(auth, email, pass);
+      if (remember) localStorage.setItem("nxm_remember_email", email);
+      else localStorage.removeItem("nxm_remember_email");
     } catch (err) {
       showErr(mapAuthError(err));
     } finally {
       btn.disabled = false;
-      btn.textContent = "লগইন করুন";
+      btn.innerHTML = `<span>লগইন করুন</span><span aria-hidden="true" class="nx-btn-arrow">→</span>`;
     }
   });
 

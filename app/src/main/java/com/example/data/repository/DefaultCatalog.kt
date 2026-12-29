@@ -13,7 +13,7 @@ object DefaultCatalog {
     const val DEEP_LINK_INVITE_BASE = "nicexmoney://invite"
     const val OFFICIAL_TELEGRAM_URL = "https://t.me/shopxmoneyn"
     const val ADMIN_EMAIL = "samimco520@gmail.com"
-    const val WELCOME_BONUS_AMOUNT = 100L
+    const val WELCOME_BONUS_AMOUNT = 10L
     const val CAPTCHA_REWARD_COINS = 100L
     const val CAPTCHA_BONUS_COINS = 200L
     const val AD_WATCH_REWARD_COINS = 200L

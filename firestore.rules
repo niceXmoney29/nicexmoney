@@ -84,6 +84,16 @@ service cloud.firestore {
              (!('enablePackages' in data) || data.enablePackages is bool) &&
              (!('enableGmailSell' in data) || data.enableGmailSell is bool) &&
              (!('enableSpin' in data) || data.enableSpin is bool) &&
+             (!('enableTeam' in data) || data.enableTeam is bool) &&
+             (!('enableDailyMonthly' in data) || data.enableDailyMonthly is bool) &&
+             (!('enableJobPost' in data) || data.enableJobPost is bool) &&
+             (!('enableRecharge' in data) || data.enableRecharge is bool) &&
+             (!('enableWithdraw' in data) || data.enableWithdraw is bool) &&
+             (!('enableDeposit' in data) || data.enableDeposit is bool) &&
+             (!('enableRefer' in data) || data.enableRefer is bool) &&
+             (!('enableDailyGift' in data) || data.enableDailyGift is bool) &&
+             (!('gmailDailyLimit' in data) || (data.gmailDailyLimit is int && data.gmailDailyLimit >= 1 && data.gmailDailyLimit <= 100000)) &&
+             (!('themePrimaryColor' in data) || (data.themePrimaryColor is string && data.themePrimaryColor.size() <= 20)) &&
              isValidTimestamp(data.updatedAt);
     }
 
@@ -114,6 +124,16 @@ service cloud.firestore {
              (!('enablePackages' in data) || data.enablePackages is bool) &&
              (!('enableGmailSell' in data) || data.enableGmailSell is bool) &&
              (!('enableSpin' in data) || data.enableSpin is bool) &&
+             (!('enableTeam' in data) || data.enableTeam is bool) &&
+             (!('enableDailyMonthly' in data) || data.enableDailyMonthly is bool) &&
+             (!('enableJobPost' in data) || data.enableJobPost is bool) &&
+             (!('enableRecharge' in data) || data.enableRecharge is bool) &&
+             (!('enableWithdraw' in data) || data.enableWithdraw is bool) &&
+             (!('enableDeposit' in data) || data.enableDeposit is bool) &&
+             (!('enableRefer' in data) || data.enableRefer is bool) &&
+             (!('enableDailyGift' in data) || data.enableDailyGift is bool) &&
+             (!('gmailDailyLimit' in data) || (data.gmailDailyLimit is int && data.gmailDailyLimit >= 1 && data.gmailDailyLimit <= 100000)) &&
+             (!('themePrimaryColor' in data) || (data.themePrimaryColor is string && data.themePrimaryColor.size() <= 20)) &&
              isValidTimestamp(data.updatedAt);
     }
 
@@ -784,9 +804,9 @@ service cloud.firestore {
                        incoming().userId == request.auth.uid &&
                        incoming().role == 'USER' &&
                        incoming().status == 'ACTIVE' &&
-                       incoming().balance == 100 &&
+                       incoming().balance == 10 &&
                        (!('balancePoisha' in incoming()) || incoming().balancePoisha == 0) &&
-                       incoming().totalIncome == 100 &&
+                       incoming().totalIncome == 10 &&
                        (!('totalIncomePoisha' in incoming()) || incoming().totalIncomePoisha == 0) &&
                        incoming().totalDeposit == 0 &&
                        incoming().totalWithdraw == 0 &&
@@ -1087,7 +1107,7 @@ service cloud.firestore {
                             incoming().amount == getAfter(/databases/$(database)/documents/user_packages/$(incoming().referenceId)).data.earnedAmount - get(/databases/$(database)/documents/user_packages/$(incoming().referenceId)).data.earnedAmount) ||
                            (incoming().type == 'EARNING' && incoming().status == 'COMPLETED' && incoming().method == 'WELCOME_BONUS' &&
                             txId == 'welcome_' + request.auth.uid &&
-                            incoming().amount == 100 &&
+                            incoming().amount == 10 &&
                             incoming().referenceId == request.auth.uid &&
                             !exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
                             existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))) ||

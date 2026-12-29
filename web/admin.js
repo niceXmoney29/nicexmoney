@@ -2,6 +2,10 @@
 import {
   doc,
   getDoc,
+  getDocs,
+  collection,
+  query,
+  where,
   writeBatch,
   updateDoc,
   deleteDoc,
@@ -49,7 +53,7 @@ export function renderAdminView(state, helpers) {
         <p class="field-hint" style="margin-bottom:8px;">এখান থেকে সেভ করলেই Google/Chrome থেকে আসা সব ভিজিটরের কাছে সাথে সাথে আপডেট পৌঁছে যাবে — আলাদা করে হোস্টিংয়ে আপলোড করতে হবে না।</p>
 
         <label class="form-label">উপরের বোনাস ব্যাজ (Hero Badge)</label>
-        <input type="text" id="adm-hero-badge" class="plain-input" value="${escapeHtml(wp.webHeroBadge || ac.webHeroBadge || "🎁 নতুন অ্যাকাউন্টে ৳১০০ ওয়েলকাম বোনাস")}" />
+        <input type="text" id="adm-hero-badge" class="plain-input" value="${escapeHtml(wp.webHeroBadge || ac.webHeroBadge || "🎁 নতুন অ্যাকাউন্টে ৳১০ ওয়েলকাম বোনাস")}" />
 
         <label class="form-label">প্রধান শিরোনাম (Hero Title)</label>
         <input type="text" id="adm-hero-title" class="plain-input" value="${escapeHtml(wp.webHeroTitle || ac.webHeroTitle || "আপনার ইনকামের যাত্রা!")}" />
@@ -75,10 +79,14 @@ export function renderAdminView(state, helpers) {
 
       <div class="section-card">
         <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">📧 জিমেইল সেল সেটিংস</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
           <div>
             <label class="form-label">প্রতি জিমেইল রেট (৳)</label>
             <input type="number" id="adm-gmail-reward" class="plain-input" min="0" max="10000" value="${Number(wp.gmailReward ?? ac.gmailReward ?? 15)}" />
+          </div>
+          <div>
+            <label class="form-label">ডেইলি লিমিট</label>
+            <input type="number" id="adm-gmail-limit" class="plain-input" min="1" max="100000" value="${Number(wp.gmailDailyLimit ?? ac.gmailDailyLimit ?? 1000)}" />
           </div>
           <div>
             <label class="form-label">রিপোর্ট টাইম</label>
@@ -140,6 +148,59 @@ export function renderAdminView(state, helpers) {
           <span>স্পিন হুইল (Spin & Win) চালু রাখুন</span>
           <input type="checkbox" id="adm-en-spin" ${(wp.enableSpin ?? ac.enableSpin ?? true) ? "checked" : ""} />
         </label>
+        <label class="toggle-row">
+          <span>টিম সিস্টেম (Team) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-team" ${(wp.enableTeam ?? ac.enableTeam ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>ডেইলি/মান্থলি লিডারবোর্ড চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-dm" ${(wp.enableDailyMonthly ?? ac.enableDailyMonthly ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>জব পোস্ট (Job Post) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-jobpost" ${(wp.enableJobPost ?? ac.enableJobPost ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>মোবাইল রিচার্জ (Recharge) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-recharge" ${(wp.enableRecharge ?? ac.enableRecharge ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>উত্তোলন (Withdraw) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-withdraw" ${(wp.enableWithdraw ?? ac.enableWithdraw ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>ডিপোজিট (Deposit) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-deposit" ${(wp.enableDeposit ?? ac.enableDeposit ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>রেফার (Refer) চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-refer" ${(wp.enableRefer ?? ac.enableRefer ?? true) ? "checked" : ""} />
+        </label>
+        <label class="toggle-row">
+          <span>ডেইলি গিফট / চেক-ইন চালু রাখুন</span>
+          <input type="checkbox" id="adm-en-gift" ${(wp.enableDailyGift ?? ac.enableDailyGift ?? true) ? "checked" : ""} />
+        </label>
+      </div>
+
+      <div class="section-card">
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">🎨 লাইভ ওয়েবসাইট থিম কালার</h3>
+        <p class="field-hint" style="margin-bottom:6px;">যেকোনো একটি রঙ বেছে নিন অথবা কাস্টম কালার পিকার থেকে পরিবর্তন করে সেভ করুন।</p>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <input type="color" id="adm-theme-color" value="${escapeHtml(/^#[0-9a-fA-F]{6}$/.test(wp.themePrimaryColor || ac.themePrimaryColor || "") ? (wp.themePrimaryColor || ac.themePrimaryColor) : "#ec0f65")}" style="width:52px;height:48px;border:none;border-radius:12px;cursor:pointer;background:transparent;" />
+          <input type="text" id="adm-theme-hex" class="plain-input" maxlength="20" value="${escapeHtml(wp.themePrimaryColor || ac.themePrimaryColor || "#ec0f65")}" style="max-width:140px;" />
+        </div>
+        <div class="adm-swatch-row">
+          ${[
+            { hex: "#ec0f65", label: "পিঙ্ক" },
+            { hex: "#7c3aed", label: "পার্পল" },
+            { hex: "#0ea5e9", label: "নীল" },
+            { hex: "#059669", label: "সবুজ" },
+            { hex: "#ea580c", label: "কমলা" }
+          ].map((sw) => {
+            const active = (wp.themePrimaryColor || ac.themePrimaryColor || "#ec0f65").toLowerCase() === sw.hex;
+            return `<button type="button" class="adm-color-swatch ${active ? "active" : ""}" data-adm-swatch="${sw.hex}" style="background:${sw.hex};">${sw.label}</button>`;
+          }).join("")}
+        </div>
       </div>
 
       <div class="section-card">
@@ -465,6 +526,24 @@ export function bindAdminEvents(root, ctx) {
     });
   });
 
+  // Live theme color picker & swatch sync
+  const colorPicker = root.querySelector("#adm-theme-color");
+  const colorHex = root.querySelector("#adm-theme-hex");
+  const previewTheme = (hex) => {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+    if (colorPicker) colorPicker.value = hex;
+    if (colorHex) colorHex.value = hex;
+    document.documentElement.style.setProperty("--brand-primary", hex);
+    root.querySelectorAll("[data-adm-swatch]").forEach((s) => {
+      s.classList.toggle("active", s.dataset.admSwatch.toLowerCase() === hex.toLowerCase());
+    });
+  };
+  colorPicker?.addEventListener("input", () => previewTheme(colorPicker.value));
+  colorHex?.addEventListener("input", () => previewTheme(colorHex.value.trim()));
+  root.querySelectorAll("[data-adm-swatch]").forEach((btn) => {
+    btn.addEventListener("click", () => previewTheme(btn.dataset.admSwatch));
+  });
+
   // Save live website & payment updates atomically to BOTH app_config/settings and web_public/live
   root.querySelector("#adm-save-live-btn")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
@@ -473,6 +552,9 @@ export function bindAdminEvents(root, ctx) {
     const minWd = Math.max(10, parseInt(root.querySelector("#adm-min-wd").value || "50", 10));
     const refPct = Math.min(50, Math.max(0, parseInt(root.querySelector("#adm-ref-pct").value || "5", 10)));
     const gmailReward = Math.min(10000, Math.max(0, parseInt(root.querySelector("#adm-gmail-reward")?.value || "15", 10)));
+    const gmailDailyLimit = Math.min(100000, Math.max(1, parseInt(root.querySelector("#adm-gmail-limit")?.value || "1000", 10)));
+    const rawColor = (root.querySelector("#adm-theme-hex")?.value || root.querySelector("#adm-theme-color")?.value || "#ec0f65").trim();
+    const themePrimaryColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : "#ec0f65";
     const apkRaw = root.querySelector("#adm-apk-url").value.trim();
     const apkUrl = safeUrl(apkRaw) || "https://nicexmoney.netlify.app/";
     const bkash = root.querySelector("#adm-bkash").value.trim();
@@ -496,6 +578,8 @@ export function bindAdminEvents(root, ctx) {
       gmailInstruction: (root.querySelector("#adm-gmail-instruction")?.value || "").trim().slice(0, 500),
       gmailReportTime: (root.querySelector("#adm-gmail-report-time")?.value || "20-24 ঘন্টা").trim().slice(0, 80),
       gmailReward,
+      gmailDailyLimit,
+      themePrimaryColor,
       webVersion: root.querySelector("#adm-version").value.trim().slice(0, 40) || "v1.0.0",
       popupTitle: root.querySelector("#adm-popup-title").value.trim().slice(0, 120),
       popupMessage: root.querySelector("#adm-popup-msg").value.trim().slice(0, 500),
@@ -513,6 +597,14 @@ export function bindAdminEvents(root, ctx) {
       enablePackages: root.querySelector("#adm-en-pkgs").checked,
       enableGmailSell: root.querySelector("#adm-en-gmail")?.checked ?? true,
       enableSpin: root.querySelector("#adm-en-spin")?.checked ?? true,
+      enableTeam: root.querySelector("#adm-en-team")?.checked ?? true,
+      enableDailyMonthly: root.querySelector("#adm-en-dm")?.checked ?? true,
+      enableJobPost: root.querySelector("#adm-en-jobpost")?.checked ?? true,
+      enableRecharge: root.querySelector("#adm-en-recharge")?.checked ?? true,
+      enableWithdraw: root.querySelector("#adm-en-withdraw")?.checked ?? true,
+      enableDeposit: root.querySelector("#adm-en-deposit")?.checked ?? true,
+      enableRefer: root.querySelector("#adm-en-refer")?.checked ?? true,
+      enableDailyGift: root.querySelector("#adm-en-gift")?.checked ?? true,
       updatedAt: serverTimestamp()
     };
 
@@ -610,7 +702,7 @@ export function bindAdminEvents(root, ctx) {
     });
   });
 
-  // Approve / Reject Deposit
+  // Approve / Reject Deposit (with Automatic Referral Deposit Bonus!)
   root.querySelectorAll("[data-adm-dep]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const depId = btn.dataset.admDep;
@@ -620,16 +712,65 @@ export function bindAdminEvents(root, ctx) {
       btn.disabled = true;
       try {
         const batch = writeBatch(db);
+        let autoBonusMsg = "";
         batch.update(doc(db, "deposits", depId), { status: act, updatedAt: serverTimestamp() });
         if (act === "APPROVED") {
           const usnap = await getDoc(doc(db, "users", dep.userId));
           if (usnap.exists()) {
             const u = usnap.data();
+            const depAmt = Number(dep.amount || 0);
             batch.update(doc(db, "users", dep.userId), {
-              balance: Number(u.balance || 0) + Number(dep.amount || 0),
-              totalDeposit: Number(u.totalDeposit || 0) + Number(dep.amount || 0),
+              balance: Number(u.balance || 0) + depAmt,
+              totalDeposit: Number(u.totalDeposit || 0) + depAmt,
               updatedAt: serverTimestamp()
             });
+
+            // Automatic Referral Commission Bonus on Deposit Approval
+            const refUid = String(u.referredByUid || "").trim();
+            const pctRaw = Number(state.appConfig?.referralCommissionPercent ?? state.webPublic?.referralCommissionPercent ?? 5);
+            const pct = Math.max(0, Math.min(50, Number.isFinite(pctRaw) ? pctRaw : 5));
+            const commAmt = Math.floor((depAmt * pct) / 100);
+            if (refUid && refUid !== dep.userId && commAmt >= 1) {
+              const refSnap = await getDoc(doc(db, "users", refUid));
+              if (refSnap.exists()) {
+                const refData = refSnap.data();
+                batch.update(doc(db, "users", refUid), {
+                  balance: Number(refData.balance || 0) + commAmt,
+                  totalIncome: Number(refData.totalIncome || 0) + commAmt,
+                  updatedAt: serverTimestamp()
+                });
+                batch.set(doc(db, "transactions", `refcomm_${depId}`), {
+                  userId: refUid,
+                  type: "EARNING",
+                  amount: commAmt,
+                  amountPoisha: 0,
+                  title: `রেফারেল ডিপোজিট বোনাস (${pct}%)`,
+                  description: `${String(u.name || dep.userName || "User").slice(0, 50)} এর ৳${depAmt} ডিপোজিট থেকে অটো কমিশন`,
+                  method: "REFERRAL",
+                  referenceId: depId,
+                  status: "COMPLETED",
+                  createdAt: serverTimestamp(),
+                  updatedAt: serverTimestamp()
+                }, { merge: true });
+                try {
+                  const refQ = query(
+                    collection(db, "referrals"),
+                    where("referrerUid", "==", refUid),
+                    where("referredUid", "==", dep.userId)
+                  );
+                  const refListSnap = await getDocs(refQ);
+                  refListSnap.forEach((rDoc) => {
+                    const prevComm = Number(rDoc.data().commissionAmount || 0);
+                    batch.update(rDoc.ref, {
+                      commissionAmount: prevComm + commAmt,
+                      status: "VERIFIED",
+                      updatedAt: serverTimestamp()
+                    });
+                  });
+                } catch {}
+                autoBonusMsg = ` রেফারারকে ৳${commAmt} (${pct}%) অটো বোনাস দেওয়া হয়েছে!`;
+              }
+            }
           }
         }
         batch.set(doc(db, "transactions", `dep_${depId}`), {
@@ -638,7 +779,7 @@ export function bindAdminEvents(root, ctx) {
           updatedAt: serverTimestamp()
         }, { merge: true });
         await batch.commit();
-        showToast(act === "APPROVED" ? "ডিপোজিট অনুমোদিত হয়েছে!" : "ডিপোজিট বাতিল করা হয়েছে।");
+        showToast(act === "APPROVED" ? `ডিপোজিট অনুমোদিত হয়েছে!${autoBonusMsg}` : "ডিপোজিট বাতিল করা হয়েছে।");
       } catch (err) {
         showToast(err?.message || "ব্যর্থ হয়েছে।", true);
         btn.disabled = false;
