@@ -10,7 +10,8 @@ import {
   updateDoc,
   deleteDoc,
   setDoc,
-  serverTimestamp
+  serverTimestamp,
+  increment
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const JOB_CATS = ["FACEBOOK", "TIKTOK", "YOUTUBE", "SIGNUP", "TELEGRAM", "WHATSAPP", "OTHER"];
@@ -479,7 +480,11 @@ export function renderAdminView(state, helpers) {
       !q || `${u.name || ""} ${u.email || ""} ${u.phone || ""} ${u.referralCode || ""}`.toLowerCase().includes(q)
     );
     body = `
-      <input type="search" id="adm-user-search" class="plain-input" style="margin-bottom:10px;" placeholder="নাম, ইমেইল বা ফোন দিয়ে খুঁজুন..." value="${escapeHtml(state.adminUserSearch || "")}" />
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+        <input type="search" id="adm-user-search" class="plain-input" style="flex:1;margin:0;" placeholder="নাম, ইমেইল, ফোন বা রেফার কোড..." value="${escapeHtml(state.adminUserSearch || "")}" />
+        <button type="button" id="adm-user-db-search-btn" class="btn-outline btn-sm" style="white-space:nowrap;min-height:44px;">খুঁজুন</button>
+      </div>
+      <div style="font-size:0.75rem;color:#64748b;margin:-4px 0 8px;">সর্বশেষ ${(state.adminUsers || []).length} জন ইউজার লোড আছে। পুরোনো ইউজার পেতে পুরো ইমেইল/ফোন/কোড লিখে 'খুঁজুন' চাপুন।</div>
       ${users.slice(0, 50).map((u) => `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -712,7 +717,7 @@ export function bindAdminEvents(root, ctx) {
       const depId = btn.dataset.admDep;
       const act = btn.dataset.admAct;
       const dep = (state.adminDeposits || []).find((d) => d.id === depId);
-      if (!dep) return;
+      if (!dep || dep.status !== "PENDING") return;
       btn.disabled = true;
       try {
         const batch = writeBatch(db);
@@ -722,14 +727,14 @@ export function bindAdminEvents(root, ctx) {
           const usnap = await getDoc(doc(db, "users", dep.userId));
           if (usnap.exists()) {
             const u = usnap.data();
-            const depAmt = Number(dep.amount || 0);
+            const depAmt = Math.round(Number(dep.amount || 0));
             batch.update(doc(db, "users", dep.userId), {
-              balance: Number(u.balance || 0) + depAmt,
-              totalDeposit: Number(u.totalDeposit || 0) + depAmt,
+              balance: increment(depAmt),
+              totalDeposit: increment(depAmt),
               updatedAt: serverTimestamp()
             });
 
-            // Automatic Referral Commission Bonus on Deposit Approval
+            // Automatic Referral Commission Bonus on Deposit Approval (atomic increment, O(1) referral doc lookup)
             const refUid = String(u.referredByUid || "").trim();
             const pctRaw = Number(state.appConfig?.referralCommissionPercent ?? state.webPublic?.referralCommissionPercent ?? 5);
             const pct = Math.max(0, Math.min(50, Number.isFinite(pctRaw) ? pctRaw : 5));
@@ -737,10 +742,9 @@ export function bindAdminEvents(root, ctx) {
             if (refUid && refUid !== dep.userId && commAmt >= 1) {
               const refSnap = await getDoc(doc(db, "users", refUid));
               if (refSnap.exists()) {
-                const refData = refSnap.data();
                 batch.update(doc(db, "users", refUid), {
-                  balance: Number(refData.balance || 0) + commAmt,
-                  totalIncome: Number(refData.totalIncome || 0) + commAmt,
+                  balance: increment(commAmt),
+                  totalIncome: increment(commAmt),
                   updatedAt: serverTimestamp()
                 });
                 batch.set(doc(db, "transactions", `refcomm_${depId}`), {
@@ -757,20 +761,15 @@ export function bindAdminEvents(root, ctx) {
                   updatedAt: serverTimestamp()
                 }, { merge: true });
                 try {
-                  const refQ = query(
-                    collection(db, "referrals"),
-                    where("referrerUid", "==", refUid),
-                    where("referredUid", "==", dep.userId)
-                  );
-                  const refListSnap = await getDocs(refQ);
-                  refListSnap.forEach((rDoc) => {
-                    const prevComm = Number(rDoc.data().commissionAmount || 0);
-                    batch.update(rDoc.ref, {
-                      commissionAmount: prevComm + commAmt,
+                  const refRecRef = doc(db, "referrals", `ref_${dep.userId}`);
+                  const refRecSnap = await getDoc(refRecRef);
+                  if (refRecSnap.exists()) {
+                    batch.update(refRecRef, {
+                      commissionAmount: increment(commAmt),
                       status: "VERIFIED",
                       updatedAt: serverTimestamp()
                     });
-                  });
+                  }
                 } catch {}
                 autoBonusMsg = ` রেফারারকে ৳${commAmt} (${pct}%) অটো বোনাস দেওয়া হয়েছে!`;
               }
@@ -797,18 +796,19 @@ export function bindAdminEvents(root, ctx) {
       const wdId = btn.dataset.admWd;
       const act = btn.dataset.admAct;
       const wd = (state.adminWithdrawals || []).find((w) => w.id === wdId);
-      if (!wd) return;
+      if (!wd || wd.status !== "PENDING") return;
       btn.disabled = true;
       try {
         const batch = writeBatch(db);
         batch.update(doc(db, "withdrawals", wdId), { status: act, updatedAt: serverTimestamp() });
         if (act === "REJECTED") {
+          const wdAmt = Math.round(Number(wd.amount || 0));
           const usnap = await getDoc(doc(db, "users", wd.userId));
           if (usnap.exists()) {
             const u = usnap.data();
             batch.update(doc(db, "users", wd.userId), {
-              balance: Number(u.balance || 0) + Number(wd.amount || 0),
-              totalWithdraw: Math.max(0, Number(u.totalWithdraw || 0) - Number(wd.amount || 0)),
+              balance: increment(wdAmt),
+              totalWithdraw: Math.max(0, Number(u.totalWithdraw || 0) - wdAmt),
               updatedAt: serverTimestamp()
             });
           }
@@ -1112,6 +1112,37 @@ export function bindAdminEvents(root, ctx) {
       if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
     });
   }
+  root.querySelector("#adm-user-db-search-btn")?.addEventListener("click", async (e) => {
+    const raw = (state.adminUserSearch || "").trim();
+    if (!raw) return showToast("ইমেইল, ফোন নম্বর অথবা রেফার কোড লিখুন।", true);
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const found = [];
+      const seen = new Set();
+      const pushSnap = (s) => s.forEach((d) => { if (!seen.has(d.id)) { seen.add(d.id); found.push({ id: d.id, ...d.data() }); } });
+      if (raw.includes("@")) {
+        pushSnap(await getDocs(query(collection(db, "users"), where("email", "==", raw))));
+        pushSnap(await getDocs(query(collection(db, "users"), where("email", "==", raw.toLowerCase()))));
+      } else {
+        pushSnap(await getDocs(query(collection(db, "users"), where("phone", "==", raw))));
+        pushSnap(await getDocs(query(collection(db, "users"), where("referralCode", "==", raw.toUpperCase()))));
+      }
+      if (!found.length) {
+        const direct = await getDoc(doc(db, "users", raw)).catch(() => null);
+        if (direct?.exists()) found.push({ id: direct.id, ...direct.data() });
+      }
+      if (!found.length) return showToast("ডাটাবেসে এই তথ্যে কোনো ইউজার পাওয়া যায়নি।", true);
+      const existingIds = new Set((state.adminUsers || []).map((u) => u.id));
+      state.adminUsers = [...found.filter((u) => !existingIds.has(u.id)), ...(state.adminUsers || [])];
+      showToast(`${found.length} জন ইউজার পাওয়া গেছে!`);
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || "খুঁজতে সমস্যা হয়েছে।", true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
   root.querySelectorAll("[data-adm-utoggle]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const u = (state.adminUsers || []).find((x) => x.id === btn.dataset.admUtoggle);
@@ -1174,8 +1205,8 @@ export function bindAdminEvents(root, ctx) {
           if (!Number.isInteger(add) || add < 1) return showToast("সঠিক পরিমাণ দিন।", true);
           try {
             await updateDoc(doc(db, "users", u.id), {
-              balance: Number(u.balance || 0) + add,
-              totalIncome: Number(u.totalIncome || 0) + add,
+              balance: increment(add),
+              totalIncome: increment(add),
               updatedAt: serverTimestamp()
             });
             closeModal();

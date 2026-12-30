@@ -11073,7 +11073,7 @@ window.NICE_X_MONEY_CONFIG = {
   inviteUrl: "https://nicexmoney.samimco520.workers.dev",
   telegramUrl: "https://t.me/shopxmoneyn",
   helplineNumber: "01954421577",
-  welcomeBonus: 100
+  welcomeBonus: 10
 };
 
 </script>
@@ -11107,7 +11107,9 @@ import {
   updateDoc,
   setDoc,
   deleteDoc,
-  increment
+  increment,
+  orderBy,
+  limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const { renderAdminView, bindAdminEvents } = (() => {
 // nice X money — Full Website Admin Panel module
@@ -11577,7 +11579,11 @@ function renderAdminView(state, helpers) {
       !q || `${u.name || ""} ${u.email || ""} ${u.phone || ""} ${u.referralCode || ""}`.toLowerCase().includes(q)
     );
     body = `
-      <input type="search" id="adm-user-search" class="plain-input" style="margin-bottom:10px;" placeholder="নাম, ইমেইল বা ফোন দিয়ে খুঁজুন..." value="${escapeHtml(state.adminUserSearch || "")}" />
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+        <input type="search" id="adm-user-search" class="plain-input" style="flex:1;margin:0;" placeholder="নাম, ইমেইল, ফোন বা রেফার কোড..." value="${escapeHtml(state.adminUserSearch || "")}" />
+        <button type="button" id="adm-user-db-search-btn" class="btn-outline btn-sm" style="white-space:nowrap;min-height:44px;">খুঁজুন</button>
+      </div>
+      <div style="font-size:0.75rem;color:#64748b;margin:-4px 0 8px;">সর্বশেষ ${(state.adminUsers || []).length} জন ইউজার লোড আছে। পুরোনো ইউজার পেতে পুরো ইমেইল/ফোন/কোড লিখে 'খুঁজুন' চাপুন।</div>
       ${users.slice(0, 50).map((u) => `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -11810,7 +11816,7 @@ function bindAdminEvents(root, ctx) {
       const depId = btn.dataset.admDep;
       const act = btn.dataset.admAct;
       const dep = (state.adminDeposits || []).find((d) => d.id === depId);
-      if (!dep) return;
+      if (!dep || dep.status !== "PENDING") return;
       btn.disabled = true;
       try {
         const batch = writeBatch(db);
@@ -11820,14 +11826,14 @@ function bindAdminEvents(root, ctx) {
           const usnap = await getDoc(doc(db, "users", dep.userId));
           if (usnap.exists()) {
             const u = usnap.data();
-            const depAmt = Number(dep.amount || 0);
+            const depAmt = Math.round(Number(dep.amount || 0));
             batch.update(doc(db, "users", dep.userId), {
-              balance: Number(u.balance || 0) + depAmt,
-              totalDeposit: Number(u.totalDeposit || 0) + depAmt,
+              balance: increment(depAmt),
+              totalDeposit: increment(depAmt),
               updatedAt: serverTimestamp()
             });
 
-            // Automatic Referral Commission Bonus on Deposit Approval
+            // Automatic Referral Commission Bonus on Deposit Approval (atomic increment, O(1) referral doc lookup)
             const refUid = String(u.referredByUid || "").trim();
             const pctRaw = Number(state.appConfig?.referralCommissionPercent ?? state.webPublic?.referralCommissionPercent ?? 5);
             const pct = Math.max(0, Math.min(50, Number.isFinite(pctRaw) ? pctRaw : 5));
@@ -11835,10 +11841,9 @@ function bindAdminEvents(root, ctx) {
             if (refUid && refUid !== dep.userId && commAmt >= 1) {
               const refSnap = await getDoc(doc(db, "users", refUid));
               if (refSnap.exists()) {
-                const refData = refSnap.data();
                 batch.update(doc(db, "users", refUid), {
-                  balance: Number(refData.balance || 0) + commAmt,
-                  totalIncome: Number(refData.totalIncome || 0) + commAmt,
+                  balance: increment(commAmt),
+                  totalIncome: increment(commAmt),
                   updatedAt: serverTimestamp()
                 });
                 batch.set(doc(db, "transactions", `refcomm_${depId}`), {
@@ -11855,20 +11860,15 @@ function bindAdminEvents(root, ctx) {
                   updatedAt: serverTimestamp()
                 }, { merge: true });
                 try {
-                  const refQ = query(
-                    collection(db, "referrals"),
-                    where("referrerUid", "==", refUid),
-                    where("referredUid", "==", dep.userId)
-                  );
-                  const refListSnap = await getDocs(refQ);
-                  refListSnap.forEach((rDoc) => {
-                    const prevComm = Number(rDoc.data().commissionAmount || 0);
-                    batch.update(rDoc.ref, {
-                      commissionAmount: prevComm + commAmt,
+                  const refRecRef = doc(db, "referrals", `ref_${dep.userId}`);
+                  const refRecSnap = await getDoc(refRecRef);
+                  if (refRecSnap.exists()) {
+                    batch.update(refRecRef, {
+                      commissionAmount: increment(commAmt),
                       status: "VERIFIED",
                       updatedAt: serverTimestamp()
                     });
-                  });
+                  }
                 } catch {}
                 autoBonusMsg = ` রেফারারকে ৳${commAmt} (${pct}%) অটো বোনাস দেওয়া হয়েছে!`;
               }
@@ -11895,18 +11895,19 @@ function bindAdminEvents(root, ctx) {
       const wdId = btn.dataset.admWd;
       const act = btn.dataset.admAct;
       const wd = (state.adminWithdrawals || []).find((w) => w.id === wdId);
-      if (!wd) return;
+      if (!wd || wd.status !== "PENDING") return;
       btn.disabled = true;
       try {
         const batch = writeBatch(db);
         batch.update(doc(db, "withdrawals", wdId), { status: act, updatedAt: serverTimestamp() });
         if (act === "REJECTED") {
+          const wdAmt = Math.round(Number(wd.amount || 0));
           const usnap = await getDoc(doc(db, "users", wd.userId));
           if (usnap.exists()) {
             const u = usnap.data();
             batch.update(doc(db, "users", wd.userId), {
-              balance: Number(u.balance || 0) + Number(wd.amount || 0),
-              totalWithdraw: Math.max(0, Number(u.totalWithdraw || 0) - Number(wd.amount || 0)),
+              balance: increment(wdAmt),
+              totalWithdraw: Math.max(0, Number(u.totalWithdraw || 0) - wdAmt),
               updatedAt: serverTimestamp()
             });
           }
@@ -12210,6 +12211,37 @@ function bindAdminEvents(root, ctx) {
       if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
     });
   }
+  root.querySelector("#adm-user-db-search-btn")?.addEventListener("click", async (e) => {
+    const raw = (state.adminUserSearch || "").trim();
+    if (!raw) return showToast("ইমেইল, ফোন নম্বর অথবা রেফার কোড লিখুন।", true);
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const found = [];
+      const seen = new Set();
+      const pushSnap = (s) => s.forEach((d) => { if (!seen.has(d.id)) { seen.add(d.id); found.push({ id: d.id, ...d.data() }); } });
+      if (raw.includes("@")) {
+        pushSnap(await getDocs(query(collection(db, "users"), where("email", "==", raw))));
+        pushSnap(await getDocs(query(collection(db, "users"), where("email", "==", raw.toLowerCase()))));
+      } else {
+        pushSnap(await getDocs(query(collection(db, "users"), where("phone", "==", raw))));
+        pushSnap(await getDocs(query(collection(db, "users"), where("referralCode", "==", raw.toUpperCase()))));
+      }
+      if (!found.length) {
+        const direct = await getDoc(doc(db, "users", raw)).catch(() => null);
+        if (direct?.exists()) found.push({ id: direct.id, ...direct.data() });
+      }
+      if (!found.length) return showToast("ডাটাবেসে এই তথ্যে কোনো ইউজার পাওয়া যায়নি।", true);
+      const existingIds = new Set((state.adminUsers || []).map((u) => u.id));
+      state.adminUsers = [...found.filter((u) => !existingIds.has(u.id)), ...(state.adminUsers || [])];
+      showToast(`${found.length} জন ইউজার পাওয়া গেছে!`);
+      renderApp();
+    } catch (err) {
+      showToast(err?.message || "খুঁজতে সমস্যা হয়েছে।", true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
   root.querySelectorAll("[data-adm-utoggle]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const u = (state.adminUsers || []).find((x) => x.id === btn.dataset.admUtoggle);
@@ -12272,8 +12304,8 @@ function bindAdminEvents(root, ctx) {
           if (!Number.isInteger(add) || add < 1) return showToast("সঠিক পরিমাণ দিন।", true);
           try {
             await updateDoc(doc(db, "users", u.id), {
-              balance: Number(u.balance || 0) + add,
-              totalIncome: Number(u.totalIncome || 0) + add,
+              balance: increment(add),
+              totalIncome: increment(add),
               updatedAt: serverTimestamp()
             });
             closeModal();
@@ -13136,7 +13168,8 @@ async function handleProfilePhotoFile(file) {
 
 function makeRefCode(uid) {
   const cleaned = String(uid || "USER").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return ("TAMIM" + cleaned.slice(0, 6)).padEnd(8, "X").slice(0, 12);
+  const uniquePart = (cleaned.slice(0, 8) + cleaned.slice(-1)).padEnd(9, "X");
+  return ("TAMIM" + uniquePart).slice(0, 14);
 }
 
 // ---------- Profile Creation & Firestore Sync ----------
@@ -13265,7 +13298,7 @@ function resetUserScopedState() {
   state.jobDetailFilter = "ALL";
   state.jobPostMode = "list";
   state.subView = null;
-  state.tab = "home";
+  state.activeTab = "home";
 }
 
 function clearSubscriptions() {
@@ -13352,7 +13385,17 @@ function applyWebPublicUi() {
   if (drawerAdminBtn) drawerAdminBtn.classList.toggle("hidden", !state.isAdmin);
 }
 
+let __renderRaf = null;
+function scheduleRender() {
+  if (__renderRaf !== null) return;
+  __renderRaf = requestAnimationFrame(() => {
+    __renderRaf = null;
+    renderApp();
+  });
+}
+
 function subscribeAdminData() {
+  if (state.adminUnsubscribers.length > 0) return;
   clearAdminSubscriptions();
   const sortDesc = (arr) =>
     arr.sort((a, b) => {
@@ -13362,29 +13405,30 @@ function subscribeAdminData() {
     });
   const add = (u) => state.adminUnsubscribers.push(u);
 
-  add(onSnapshot(collection(db, "users"), (snap) => {
+  // Bounded latest-first listeners so Admin Panel stays fast even with 25,000+ users
+  add(onSnapshot(query(collection(db, "users"), orderBy("createdAt", "desc"), limit(250)), (snap) => {
     state.adminUsers = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "admin") renderApp();
+    if (state.subView === "admin") scheduleRender();
   }, () => {}));
-  add(onSnapshot(collection(db, "deposits"), (snap) => {
+  add(onSnapshot(query(collection(db, "deposits"), orderBy("createdAt", "desc"), limit(200)), (snap) => {
     state.adminDeposits = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "admin") renderApp();
+    if (state.subView === "admin") scheduleRender();
   }, () => {}));
-  add(onSnapshot(collection(db, "withdrawals"), (snap) => {
+  add(onSnapshot(query(collection(db, "withdrawals"), orderBy("createdAt", "desc"), limit(200)), (snap) => {
     state.adminWithdrawals = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "admin") renderApp();
+    if (state.subView === "admin") scheduleRender();
   }, () => {}));
-  add(onSnapshot(collection(db, "micro_jobs"), (snap) => {
+  add(onSnapshot(query(collection(db, "micro_jobs"), orderBy("createdAt", "desc"), limit(200)), (snap) => {
     state.adminJobs = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "admin") renderApp();
+    if (state.subView === "admin") scheduleRender();
   }, () => {}));
-  add(onSnapshot(collection(db, "transactions"), (snap) => {
+  add(onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc"), limit(250)), (snap) => {
     state.adminTransactions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "admin") renderApp();
+    if (state.subView === "admin") scheduleRender();
   }, () => {}));
-  add(onSnapshot(collection(db, "gmail_submissions"), (snap) => {
+  add(onSnapshot(query(collection(db, "gmail_submissions"), orderBy("createdAt", "desc"), limit(200)), (snap) => {
     state.adminGmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "admin") renderApp();
+    if (state.subView === "admin") scheduleRender();
   }, () => {}));
 }
 
@@ -13400,8 +13444,8 @@ async function detectAndBindAdmin(user) {
   }
   state.isAdmin = isAdm;
   applyWebPublicUi();
-  if (isAdm) subscribeAdminData();
-  else clearAdminSubscriptions();
+  if (isAdm && state.subView === "admin") subscribeAdminData();
+  else if (!isAdm) clearAdminSubscriptions();
 }
 
 function subscribeUserData(uid) {
@@ -13419,122 +13463,124 @@ function subscribeUserData(uid) {
   add(onSnapshot(doc(db, "users", uid), (snap) => {
     if (snap.exists()) {
       state.profile = { id: snap.id, ...snap.data() };
-      renderApp();
+      scheduleRender();
     }
+  }, (err) => {
+    console.warn("Profile listener error:", err?.code || err?.message);
   }));
 
   add(onSnapshot(doc(db, "app_config", "settings"), (snap) => {
     if (snap.exists()) {
       state.appConfig = { ...state.appConfig, ...snap.data() };
-      renderApp();
+      scheduleRender();
     }
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "transactions"), where("userId", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "transactions"), where("userId", "==", uid), limit(150)), (snap) => {
     state.transactions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(collection(db, "spin_plays"), (snap) => {
+  add(onSnapshot(query(collection(db, "spin_plays"), orderBy("createdAt", "desc"), limit(40)), (snap) => {
     state.spinPlays = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() }))).slice(0, 40);
-    if (state.subView === "spin" && !state.isSpinning) renderApp();
+    if (state.subView === "spin" && !state.isSpinning) scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(collection(db, "scratch_plays"), (snap) => {
-    state.scratchPlays = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() }))).slice(0, 50);
-    if (state.subView === "scratch_card" && !state.isScratching) renderApp();
+  add(onSnapshot(query(collection(db, "scratch_plays"), orderBy("createdAt", "desc"), limit(40)), (snap) => {
+    state.scratchPlays = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() }))).slice(0, 40);
+    if (state.subView === "scratch_card" && !state.isScratching) scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "micro_jobs"), where("status", "==", "ACTIVE")), (snap) => {
+  add(onSnapshot(query(collection(db, "micro_jobs"), where("status", "==", "ACTIVE"), limit(150)), (snap) => {
     state.microJobs = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "micro_jobs"), where("creatorUid", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "micro_jobs"), where("creatorUid", "==", uid), limit(100)), (snap) => {
     state.myCreatedJobs = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("workerUid", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("workerUid", "==", uid), limit(150)), (snap) => {
     state.mySubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorUid", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorUid", "==", uid), limit(200)), (snap) => {
     state.creatorSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(collection(db, "sponsored_ads"), (snap) => {
+  add(onSnapshot(query(collection(db, "sponsored_ads"), orderBy("sortOrder", "asc"), limit(80)), (snap) => {
     state.sponsoredAds = snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "ad_watch_claims"), where("userId", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "ad_watch_claims"), where("userId", "==", uid), limit(200)), (snap) => {
     state.adClaims = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "deposits"), where("userId", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "deposits"), where("userId", "==", uid), limit(80)), (snap) => {
     state.deposits = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "withdrawals"), where("userId", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "withdrawals"), where("userId", "==", uid), limit(80)), (snap) => {
     state.withdrawals = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(collection(db, "packages"), (snap) => {
+  add(onSnapshot(query(collection(db, "packages"), limit(50)), (snap) => {
     state.packages = snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
       .filter((p) => p.active !== false)
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "user_packages"), where("userId", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "user_packages"), where("userId", "==", uid), limit(60)), (snap) => {
     state.userPackages = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(collection(db, "notices"), (snap) => {
+  add(onSnapshot(query(collection(db, "notices"), limit(40)), (snap) => {
     state.notices = snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
       .filter((n) => n.active !== false)
       .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(collection(db, "home_banners"), (snap) => {
+  add(onSnapshot(query(collection(db, "home_banners"), limit(20)), (snap) => {
     state.homeBanners = snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
       .filter((b) => b.active !== false)
       .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "referrals"), where("referrerUid", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "referrals"), where("referrerUid", "==", uid), limit(250)), (snap) => {
     state.referrals = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "task_submissions"), where("userId", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "task_submissions"), where("userId", "==", uid), limit(100)), (snap) => {
     state.taskSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "user_messages"), where("userId", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "user_messages"), where("userId", "==", uid), limit(50)), (snap) => {
     state.userMessages = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     updateApkChromeLabels();
-    renderApp();
+    scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "gmail_submissions"), where("userId", "==", uid)), (snap) => {
+  add(onSnapshot(query(collection(db, "gmail_submissions"), where("userId", "==", uid), limit(120)), (snap) => {
     state.gmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "gmail_sell") renderApp();
+    if (state.subView === "gmail_sell") scheduleRender();
   }, () => {}));
 }
 
@@ -13868,6 +13914,7 @@ function goTab(tab) {
   if (state.adTimer.opened && !state.adTimer.ready && tab !== "ads") {
     cancelAdWatchEarly(state.adTimer.duration || 30);
   }
+  if (state.adminUnsubscribers.length) clearAdminSubscriptions();
   state.activeTab = tab;
   state.subView = null;
   state.selectedJob = null;
@@ -13888,6 +13935,8 @@ function openSubView(name) {
   if (name !== "ad_detail" && state.adTimer.opened && !state.adTimer.ready) {
     cancelAdWatchEarly(state.adTimer.duration || 30);
   }
+  if (name === "admin" && state.isAdmin) subscribeAdminData();
+  else if (name !== "admin" && state.adminUnsubscribers.length) clearAdminSubscriptions();
   state.subView = name;
   if (name === "captcha" && !state.captchaCode) generateCaptcha();
   const highlight = ["deposit", "withdraw", "category_history"].includes(name) ? "profile" : "home";

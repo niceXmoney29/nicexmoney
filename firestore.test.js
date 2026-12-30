@@ -30,8 +30,8 @@ function makeUserPayload(uid, code) {
     referralCode: code,
     role: "USER",
     status: "ACTIVE",
-    balance: 100,
-    totalIncome: 100,
+    balance: 10,
+    totalIncome: 10,
     totalDeposit: 0,
     totalWithdraw: 0,
     referralCount: 0,
@@ -73,16 +73,16 @@ test("Unauthenticated user cannot read or write any collection", async () => {
   await assertFails(unauthDb.collection("deposits").get());
 });
 
-test("User registration enforces 100 BDT welcome bonus, USER role, and blocks self-privilege escalation", async () => {
+test("User registration enforces 10 BDT welcome bonus, USER role, and blocks self-privilege escalation", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID, { email: "alice@example.com", email_verified: true }).firestore();
 
-  // Valid atomic registration with 100 BDT welcome bonus + welcome transaction succeeds
+  // Valid atomic registration with 10 BDT welcome bonus + welcome transaction succeeds
   const regBatch = aliceDb.batch();
   regBatch.set(aliceDb.collection("users").doc(ALICE_UID), makeUserPayload(ALICE_UID, "TAMIM111"));
   regBatch.set(aliceDb.collection("transactions").doc(`welcome_${ALICE_UID}`), {
     userId: ALICE_UID,
     type: "EARNING",
-    amount: 100,
+    amount: 10,
     title: "Welcome Bonus",
     description: "Automatic registration welcome bonus",
     method: "WELCOME_BONUS",
@@ -98,7 +98,7 @@ test("User registration enforces 100 BDT welcome bonus, USER role, and blocks se
     aliceDb.collection("transactions").doc(`welcome_${ALICE_UID}_2`).set({
       userId: ALICE_UID,
       type: "EARNING",
-      amount: 100,
+      amount: 10,
       title: "Welcome Bonus",
       description: "Duplicate bonus attempt",
       method: "WELCOME_BONUS",
@@ -549,6 +549,8 @@ test("Daily package collect credits exact dailyCollectAmount once per 24h and bl
 test("Captcha typing enforces 100 coins per solve with unlimited daily solves, daily bonus, and 1000=1 BDT conversion", async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const alice = makeUserPayload(ALICE_UID, "TAMIM111");
+    alice.balance = 100;
+    alice.totalIncome = 100;
     alice.typingCoins = 1900;
     alice.captchaDailyCount = 19;
     alice.captchaLastDate = "2026-12-08";
@@ -1441,10 +1443,12 @@ test("12. Micro job creator reviews pending proof, approves payout atomically, b
     await db.collection("users").doc(BOB_UID).set({
       ...makeUserPayload(BOB_UID, "BOB1234"),
       balance: 100,
+      totalIncome: 100,
     });
     await db.collection("users").doc(charlieUid).set({
       ...makeUserPayload(charlieUid, "CHARLIE9"),
       balance: 100,
+      totalIncome: 100,
     });
     await db.collection("micro_jobs").doc("job_creator_1").set({
       creatorUid: ALICE_UID,

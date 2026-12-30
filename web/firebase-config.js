@@ -12,5 +12,5 @@ window.NICE_X_MONEY_CONFIG = {
   inviteUrl: "https://nicexmoney.samimco520.workers.dev",
   telegramUrl: "https://t.me/shopxmoneyn",
   helplineNumber: "01954421577",
-  welcomeBonus: 100
+  welcomeBonus: 10
 };

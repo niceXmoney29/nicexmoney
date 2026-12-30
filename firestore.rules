@@ -31,7 +31,7 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        (request.auth.token.email_verified == true && request.auth.token.email == 'samimco520@gmail.com')
+        (request.auth.token.get('email_verified', false) == true && request.auth.token.get('email', '') == 'samimco520@gmail.com')
       );
     }
 
@@ -882,159 +882,114 @@ service cloud.firestore {
                        incoming().keys().hasAll(['userId', 'name', 'email', 'phone', 'phoneVerified', 'referralCode', 'role', 'status', 'balance', 'totalIncome', 'totalDeposit', 'totalWithdraw', 'referralCount', 'activePackagesCount', 'createdAt', 'updatedAt']) &&
                        incoming().keys().hasOnly(['userId', 'name', 'email', 'phone', 'phoneVerified', 'referralCode', 'referredByCode', 'referredByUid', 'role', 'status', 'balance', 'balancePoisha', 'totalIncome', 'totalIncomePoisha', 'totalDeposit', 'totalWithdraw', 'referralCount', 'activePackagesCount', 'lastPurchaseId', 'lastCollectId', 'lastWithdrawId', 'typingCoins', 'captchaDailyCount', 'captchaLastDate', 'captchaLastBonusDate', 'adWatchDailyCount', 'adWatchLastDate', 'lastAdWatchClaimId', 'lastCoinConvertId', 'lastJobPostId', 'lastJobEarnId', 'lastAdPostId', 'pinHash', 'createdAt', 'updatedAt']);
 
-      // 1. Admin status, role, and financial adjustments
-      allow update: if isValidId(userId) && isAdmin() &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'role', 'balance', 'totalIncome', 'totalDeposit', 'totalWithdraw', 'referralCount', 'activePackagesCount', 'updatedAt']) &&
-                       incoming().role in ['USER', 'ADMIN'] &&
-                       incoming().status in ['ACTIVE', 'SUSPENDED'] &&
-                       incoming().balance is int && incoming().balance >= 0 &&
-                       incoming().totalIncome is int && incoming().totalIncome >= 0 &&
-                       incoming().totalDeposit is int && incoming().totalDeposit >= 0 &&
-                       incoming().totalWithdraw is int && incoming().totalWithdraw >= 0 &&
-                       incoming().referralCount is int && incoming().referralCount >= 0 &&
-                       incoming().activePackagesCount is int && incoming().activePackagesCount >= 0 &&
-                       isValidTimestamp(incoming().updatedAt);
+      function isValidAdminUserBranch(changed) {
+        return changed.hasOnly(['status', 'role', 'balance', 'totalIncome', 'totalDeposit', 'totalWithdraw', 'referralCount', 'activePackagesCount', 'updatedAt']) &&
+               incoming().role in ['USER', 'ADMIN'] &&
+               incoming().status in ['ACTIVE', 'SUSPENDED'] &&
+               incoming().balance is int && incoming().balance >= 0 &&
+               incoming().totalIncome is int && incoming().totalIncome >= 0 &&
+               incoming().totalDeposit is int && incoming().totalDeposit >= 0 &&
+               incoming().totalWithdraw is int && incoming().totalWithdraw >= 0 &&
+               incoming().referralCount is int && incoming().referralCount >= 0 &&
+               incoming().activePackagesCount is int && incoming().activePackagesCount >= 0;
+      }
 
-      // 2. Owner profile & PIN update
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'phoneVerified', 'pinHash', 'photoBase64', 'referredByCode', 'referredByUid', 'updatedAt']) &&
-                       incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 80 &&
-                       incoming().phone is string && incoming().phone.size() <= 20 &&
-                       incoming().phoneVerified is bool &&
-                       (!('referredByUid' in existing()) || incoming().referredByUid == existing().referredByUid) &&
-                       (!('referredByCode' in existing()) || incoming().referredByCode == existing().referredByCode) &&
-                       (!('pinHash' in incoming()) || (incoming().pinHash is string && incoming().pinHash.size() <= 128)) &&
-                       (!('photoBase64' in incoming()) || (incoming().photoBase64 is string && incoming().photoBase64.size() <= 120000)) &&
-                       isValidTimestamp(incoming().updatedAt);
+      function isValidOwnerUserBranch(uid, changed) {
+        return ('lastPurchaseId' in changed) ? (
+          changed.hasOnly(['balance', 'activePackagesCount', 'lastPurchaseId', 'updatedAt']) &&
+          isValidId(incoming().lastPurchaseId) &&
+          incoming().balance is int && incoming().activePackagesCount is int &&
+          isValidPurchaseUserUpdate(uid)
+        ) : ('lastCollectId' in changed) ? (
+          changed.hasOnly(['balance', 'totalIncome', 'lastCollectId', 'updatedAt']) &&
+          isValidId(incoming().lastCollectId) &&
+          incoming().balance is int && incoming().totalIncome is int &&
+          isValidDailyCollectUserUpdate(uid)
+        ) : ('lastWithdrawId' in changed) ? (
+          changed.hasOnly(['balance', 'totalWithdraw', 'lastWithdrawId', 'updatedAt']) &&
+          isValidId(incoming().lastWithdrawId) &&
+          incoming().balance is int && incoming().totalWithdraw is int &&
+          isValidWithdrawalUserUpdate(uid)
+        ) : ('captchaDailyCount' in changed || 'captchaLastDate' in changed) ? (
+          changed.hasOnly(['typingCoins', 'captchaDailyCount', 'captchaLastDate', 'updatedAt']) &&
+          incoming().typingCoins is int && incoming().typingCoins <= 10000000 &&
+          incoming().captchaDailyCount is int && incoming().captchaDailyCount >= 1 &&
+          isValidCaptchaSolveUserUpdate()
+        ) : ('captchaLastBonusDate' in changed) ? (
+          changed.hasOnly(['typingCoins', 'captchaLastBonusDate', 'updatedAt']) &&
+          incoming().typingCoins is int && incoming().typingCoins <= 10000000 &&
+          isValidCaptchaBonusUserUpdate()
+        ) : ('lastCoinConvertId' in changed) ? (
+          changed.hasOnly(['typingCoins', 'balance', 'totalIncome', 'lastCoinConvertId', 'updatedAt']) &&
+          isValidId(incoming().lastCoinConvertId) &&
+          incoming().typingCoins is int && incoming().balance is int && incoming().totalIncome is int &&
+          isValidCoinConvertUserUpdate(uid)
+        ) : ('lastAdWatchClaimId' in changed) ? (
+          changed.hasOnly(['balance', 'balancePoisha', 'totalIncome', 'totalIncomePoisha', 'adWatchDailyCount', 'adWatchLastDate', 'lastAdWatchClaimId', 'updatedAt']) &&
+          isValidId(incoming().lastAdWatchClaimId) &&
+          incoming().balance is int && incoming().balancePoisha is int &&
+          incoming().totalIncome is int && incoming().totalIncomePoisha is int &&
+          incoming().adWatchDailyCount is int && incoming().adWatchDailyCount >= 1 &&
+          isValidAdWatchUserUpdate(uid)
+        ) : ('lastJobPostId' in changed) ? (
+          changed.hasOnly(['balance', 'lastJobPostId', 'updatedAt']) &&
+          isValidId(incoming().lastJobPostId) &&
+          incoming().balance is int &&
+          isValidJobPostUserUpdate(uid)
+        ) : ('lastAdPostId' in changed) ? (
+          changed.hasOnly(['balance', 'lastAdPostId', 'updatedAt']) &&
+          isValidId(incoming().lastAdPostId) &&
+          incoming().balance is int &&
+          isValidAdPostUserUpdate(uid)
+        ) : ('lastSpinBuyId' in changed) ? (
+          changed.hasOnly(['balance', 'spinCredits', 'lastSpinBuyId', 'updatedAt']) &&
+          isValidId(incoming().lastSpinBuyId) &&
+          incoming().balance is int && incoming().spinCredits is int &&
+          isValidSpinBuyUserUpdate(uid)
+        ) : ('lastSpinPlayId' in changed) ? (
+          changed.hasOnly(['balance', 'totalIncome', 'spinCredits', 'totalSpinsDone', 'lastSpinPlayId', 'updatedAt']) &&
+          isValidId(incoming().lastSpinPlayId) &&
+          incoming().balance is int && incoming().totalIncome is int &&
+          incoming().spinCredits is int && incoming().totalSpinsDone is int &&
+          isValidSpinPlayUserUpdate(uid)
+        ) : ('lastScratchBuyId' in changed) ? (
+          changed.hasOnly(['balance', 'scratchCredits', 'lastScratchBuyId', 'updatedAt']) &&
+          isValidId(incoming().lastScratchBuyId) &&
+          incoming().balance is int && incoming().scratchCredits is int &&
+          isValidScratchBuyUserUpdate(uid)
+        ) : ('lastScratchPlayId' in changed) ? (
+          changed.hasOnly(['balance', 'totalIncome', 'scratchCredits', 'totalScratchDone', 'lastScratchPlayId', 'updatedAt']) &&
+          isValidId(incoming().lastScratchPlayId) &&
+          incoming().balance is int && incoming().totalIncome is int &&
+          incoming().scratchCredits is int && incoming().totalScratchDone is int &&
+          isValidScratchPlayUserUpdate(uid)
+        ) : (
+          // Profile & PIN update
+          changed.hasOnly(['name', 'phone', 'phoneVerified', 'pinHash', 'photoBase64', 'referredByCode', 'referredByUid', 'updatedAt']) &&
+          incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 80 &&
+          incoming().phone is string && incoming().phone.size() <= 20 &&
+          incoming().phoneVerified is bool &&
+          (!('referredByUid' in existing()) || incoming().referredByUid == existing().referredByUid) &&
+          (!('referredByCode' in existing()) || incoming().referredByCode == existing().referredByCode) &&
+          (!('pinHash' in incoming()) || (incoming().pinHash is string && incoming().pinHash.size() <= 128)) &&
+          (!('photoBase64' in incoming()) || (incoming().photoBase64 is string && incoming().photoBase64.size() <= 120000))
+        );
+      }
 
-      // 3. Owner atomic package purchase
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'activePackagesCount', 'lastPurchaseId', 'updatedAt']) &&
-                       'lastPurchaseId' in incoming() && isValidId(incoming().lastPurchaseId) &&
-                       incoming().balance is int && incoming().activePackagesCount is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidPurchaseUserUpdate(userId);
+      function isValidUserUpdate(uid) {
+        let changed = incoming().diff(existing()).affectedKeys();
+        return (
+          ('lastJobEarnId' in changed &&
+            changed.hasOnly(['balance', 'totalIncome', 'lastJobEarnId', 'updatedAt']) &&
+            isValidId(incoming().lastJobEarnId) &&
+            incoming().balance is int && incoming().totalIncome is int &&
+            isValidJobApprovalWorkerUpdate(uid)) ||
+          (isOwner(uid) && existing().status == 'ACTIVE' && isValidOwnerUserBranch(uid, changed)) ||
+          (isAdmin() && isValidAdminUserBranch(changed))
+        );
+      }
 
-      // 4. Owner atomic daily collect reward
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalIncome', 'lastCollectId', 'updatedAt']) &&
-                       'lastCollectId' in incoming() && isValidId(incoming().lastCollectId) &&
-                       incoming().balance is int && incoming().totalIncome is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidDailyCollectUserUpdate(userId);
-
-      // 5. Owner atomic withdrawal request (immediately deducts balance)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalWithdraw', 'lastWithdrawId', 'updatedAt']) &&
-                       'lastWithdrawId' in incoming() && isValidId(incoming().lastWithdrawId) &&
-                       incoming().balance is int && incoming().totalWithdraw is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidWithdrawalUserUpdate(userId);
-
-      // 6. Owner unlimited captcha typing solve (+100 coins per solve)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['typingCoins', 'captchaDailyCount', 'captchaLastDate', 'updatedAt']) &&
-                       incoming().typingCoins is int && incoming().typingCoins <= 10000000 &&
-                       incoming().captchaDailyCount is int && incoming().captchaDailyCount >= 1 &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidCaptchaSolveUserUpdate();
-
-      // 7. Owner daily captcha bonus claim (+200 coins once per day)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['typingCoins', 'captchaLastBonusDate', 'updatedAt']) &&
-                       incoming().typingCoins is int && incoming().typingCoins <= 10000000 &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidCaptchaBonusUserUpdate();
-
-      // 8. Owner atomic typing coins conversion (1000 coins = 1 BDT)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['typingCoins', 'balance', 'totalIncome', 'lastCoinConvertId', 'updatedAt']) &&
-                       'lastCoinConvertId' in incoming() && isValidId(incoming().lastCoinConvertId) &&
-                       incoming().typingCoins is int && incoming().balance is int && incoming().totalIncome is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidCoinConvertUserUpdate(userId);
-
-      // 9. Owner single-claim watch-ad reward backed by ad_watch_claims ledger (credits main BDT/poisha wallet)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'balancePoisha', 'totalIncome', 'totalIncomePoisha', 'adWatchDailyCount', 'adWatchLastDate', 'lastAdWatchClaimId', 'updatedAt']) &&
-                       'lastAdWatchClaimId' in incoming() && isValidId(incoming().lastAdWatchClaimId) &&
-                       incoming().balance is int && incoming().balancePoisha is int &&
-                       incoming().totalIncome is int && incoming().totalIncomePoisha is int &&
-                       incoming().adWatchDailyCount is int && incoming().adWatchDailyCount >= 1 &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidAdWatchUserUpdate(userId);
-
-      // 10. Owner atomic micro-job posting (deducts full budget upfront into escrow)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'lastJobPostId', 'updatedAt']) &&
-                       'lastJobPostId' in incoming() && isValidId(incoming().lastJobPostId) &&
-                       incoming().balance is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidJobPostUserUpdate(userId);
-
-      // 11. Owner atomic sponsored-ad posting (deducts full budget upfront into escrow)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'lastAdPostId', 'updatedAt']) &&
-                       'lastAdPostId' in incoming() && isValidId(incoming().lastAdPostId) &&
-                       incoming().balance is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidAdPostUserUpdate(userId);
-
-      // 12. Job creator atomic worker payout on micro-job submission approval
-      allow update: if isValidId(userId) &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalIncome', 'lastJobEarnId', 'updatedAt']) &&
-                       'lastJobEarnId' in incoming() && isValidId(incoming().lastJobEarnId) &&
-                       incoming().balance is int && incoming().totalIncome is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidJobApprovalWorkerUpdate(userId);
-
-      // 13. Owner atomic spin credit purchase (10 BDT per spin)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'spinCredits', 'lastSpinBuyId', 'updatedAt']) &&
-                       'lastSpinBuyId' in incoming() && isValidId(incoming().lastSpinBuyId) &&
-                       incoming().balance is int && incoming().spinCredits is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidSpinBuyUserUpdate(userId);
-
-      // 14. Owner atomic spin play backed by spin_plays ledger
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalIncome', 'spinCredits', 'totalSpinsDone', 'lastSpinPlayId', 'updatedAt']) &&
-                       'lastSpinPlayId' in incoming() && isValidId(incoming().lastSpinPlayId) &&
-                       incoming().balance is int && incoming().totalIncome is int &&
-                       incoming().spinCredits is int && incoming().totalSpinsDone is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidSpinPlayUserUpdate(userId);
-
-      // 15. Owner atomic scratch card purchase (10 BDT per card)
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'scratchCredits', 'lastScratchBuyId', 'updatedAt']) &&
-                       'lastScratchBuyId' in incoming() && isValidId(incoming().lastScratchBuyId) &&
-                       incoming().balance is int && incoming().scratchCredits is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidScratchBuyUserUpdate(userId);
-
-      // 16. Owner atomic scratch card reveal backed by scratch_plays ledger
-      allow update: if isOwner(userId) &&
-                       existing().status == 'ACTIVE' &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalIncome', 'scratchCredits', 'totalScratchDone', 'lastScratchPlayId', 'updatedAt']) &&
-                       'lastScratchPlayId' in incoming() && isValidId(incoming().lastScratchPlayId) &&
-                       incoming().balance is int && incoming().totalIncome is int &&
-                       incoming().scratchCredits is int && incoming().totalScratchDone is int &&
-                       isValidTimestamp(incoming().updatedAt) &&
-                       isValidScratchPlayUserUpdate(userId);
+      allow update: if isValidId(userId) && isValidTimestamp(incoming().updatedAt) && isValidUserUpdate(userId);
 
       allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid && existing().role != 'ADMIN';
     }
