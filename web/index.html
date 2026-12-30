@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261230b" />
 
   <script type="application/ld+json">
   {
@@ -270,6 +270,14 @@
             <span id="auth-switch-prompt">নতুন এখানে?</span>
             <button type="button" id="auth-switch-btn" class="nx-auth-switch-link">এখনই রেজিস্ট্রেশন করুন →</button>
           </div>
+          <div class="nx-acct-bar" aria-label="একই ফোনে একাধিক অ্যাকাউন্ট">
+            <span class="nx-acct-label">একই ফোনে অ্যাকাউন্ট:</span>
+            <div class="nx-acct-pills">
+              <button type="button" class="nx-acct-pill" data-acct-slot="1">১ (মূল)</button>
+              <button type="button" class="nx-acct-pill" data-acct-slot="2">২</button>
+              <button type="button" class="nx-acct-pill" data-acct-slot="3">৩</button>
+            </div>
+          </div>
         </div>
 
         <!-- Promo Star Card (Login View) -->
@@ -499,6 +507,14 @@
           <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
           <span>অ্যাডমিন প্যানেল</span>
         </button>
+        <div class="nx-acct-bar in-drawer" aria-label="একই ফোনে একাধিক অ্যাকাউন্ট">
+          <span class="nx-acct-label">একই ফোনে আলাদা অ্যাকাউন্ট খুলুন:</span>
+          <div class="nx-acct-pills">
+            <button type="button" class="nx-acct-pill" data-acct-slot="1">১ (মূল)</button>
+            <button type="button" class="nx-acct-pill" data-acct-slot="2">২</button>
+            <button type="button" class="nx-acct-pill" data-acct-slot="3">৩</button>
+          </div>
+        </div>
         <button type="button" id="drawer-logout-btn" class="nx-drawer-pill-btn nx-drawer-logout">
           <span class="nx-dp-ico pink"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
           <span>লগআউট</span>
@@ -554,7 +570,7 @@
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
-  <script src="firebase-config.js"></script>
-  <script type="module" src="app.js"></script>
+  <script src="firebase-config.js?v=20261230b"></script>
+  <script type="module" src="app.js?v=20261230b"></script>
 </body>
 </html>

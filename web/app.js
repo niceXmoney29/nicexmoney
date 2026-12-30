@@ -2,6 +2,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getAuth,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -25,18 +28,28 @@ import {
   deleteDoc,
   increment
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230b";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
-const app = initializeApp({
+const _acctParam = new URLSearchParams(window.location.search).get("acct");
+const ACCT_SLOT = (_acctParam === "2" || _acctParam === "3") ? _acctParam : "1";
+const REMEMBER_EMAIL_KEY = ACCT_SLOT === "1" ? "nxm_remember_email" : `nxm_remember_email_slot_${ACCT_SLOT}`;
+const firebaseCfg = {
   apiKey: cfg.apiKey,
   authDomain: cfg.authDomain,
   projectId: cfg.projectId,
   storageBucket: cfg.storageBucket,
   messagingSenderId: cfg.messagingSenderId,
   appId: cfg.appId
-});
+};
+const app = ACCT_SLOT === "1" ? initializeApp(firebaseCfg) : initializeApp(firebaseCfg, `nxm_acct_${ACCT_SLOT}`);
 const auth = getAuth(app);
+// Slot 1 uses persistent local login; Slots 2 & 3 use isolated per-tab session login
+// so up to 3 separate accounts (e.g. Admin + 2 users) work side-by-side on the same phone without overwriting each other.
+const authReadyPromise = setPersistence(
+  auth,
+  ACCT_SLOT === "1" ? browserLocalPersistence : browserSessionPersistence
+).catch(() => {});
 const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
@@ -974,6 +987,28 @@ function clearAdminSubscriptions() {
   state.adminJobs = [];
   state.adminTransactions = [];
   state.adminGmailSubmissions = [];
+}
+
+function resetUserScopedState() {
+  state.transactions = [];
+  state.microJobs = [];
+  state.myCreatedJobs = [];
+  state.mySubmissions = [];
+  state.creatorSubmissions = [];
+  state.deposits = [];
+  state.withdrawals = [];
+  state.userPackages = [];
+  state.referrals = [];
+  state.taskSubmissions = [];
+  state.userMessages = [];
+  state.gmailSubmissions = [];
+  state.adClaims = [];
+  state.selectedJobForReview = null;
+  state.jobDetailId = null;
+  state.jobDetailFilter = "ALL";
+  state.jobPostMode = "list";
+  state.subView = null;
+  state.tab = "home";
 }
 
 function clearSubscriptions() {
@@ -6200,11 +6235,20 @@ function bindAppEvents(root) {
       const sub = state.creatorSubmissions.find((s) => s.id === subId);
       const job = state.myCreatedJobs.find((j) => j.id === sub?.jobId);
       if (!sub || !job || sub.status !== "PENDING") return;
+      const activeUid = auth.currentUser?.uid;
+      if (!activeUid) {
+        showToast("অনুগ্রহ করে আবার লগইন করুন।", true);
+        return;
+      }
+      if (job.creatorUid !== activeUid) {
+        showToast("এই ট্যাবে অন্য অ্যাকাউন্ট লগইন আছে। সঠিক কাজদাতা অ্যাকাউন্টে গিয়ে অনুমোদন করুন।", true);
+        return;
+      }
       const card = btn.closest(".nx-proof-card, .review-sub-card");
       const actionBtns = card ? [...card.querySelectorAll("[data-review-sub]")] : [btn];
       actionBtns.forEach((b) => { b.disabled = true; });
-      try {
-        const batch = writeBatch(db);
+      const buildBatch = (includeTx) => {
+        const b = writeBatch(db);
         if (action === "APPROVED") {
           const curSpots = Number(job.completedSpots || 0);
           const totalSpots = Number(job.totalSpots || 1);
@@ -6217,43 +6261,62 @@ function bindAppEvents(root) {
           }
           const nextSpots = curSpots + 1;
           const nextJobStatus = nextSpots >= totalSpots ? "COMPLETED" : "ACTIVE";
-          batch.update(doc(db, "micro_job_submissions", subId), {
+          b.update(doc(db, "micro_job_submissions", subId), {
             status: "APPROVED",
             adminNote: "Approved by job creator",
             updatedAt: serverTimestamp()
           });
-          batch.update(doc(db, "micro_jobs", job.id), {
+          b.update(doc(db, "micro_jobs", job.id), {
             completedSpots: nextSpots,
             status: nextJobStatus,
             updatedAt: serverTimestamp()
           });
-          batch.update(doc(db, "users", sub.workerUid), {
+          b.update(doc(db, "users", sub.workerUid), {
             balance: increment(rewardInt),
             totalIncome: increment(rewardInt),
             lastJobEarnId: subId,
             updatedAt: serverTimestamp()
           });
-          batch.update(doc(db, "transactions", `mjob_${subId}`), {
-            status: "APPROVED",
-            description: "Verified My Jobs reward credited",
-            updatedAt: serverTimestamp()
-          });
+          if (includeTx) {
+            b.update(doc(db, "transactions", `mjob_${subId}`), {
+              status: "APPROVED",
+              description: "Verified My Jobs reward credited",
+              updatedAt: serverTimestamp()
+            });
+          }
         } else {
-          batch.update(doc(db, "micro_job_submissions", subId), {
+          b.update(doc(db, "micro_job_submissions", subId), {
             status: "REJECTED",
             adminNote: "Rejected by job creator",
             updatedAt: serverTimestamp()
           });
-          batch.update(doc(db, "transactions", `mjob_${subId}`), {
-            status: "REJECTED",
-            description: "Rejected by job creator",
-            updatedAt: serverTimestamp()
-          });
+          if (includeTx) {
+            b.update(doc(db, "transactions", `mjob_${subId}`), {
+              status: "REJECTED",
+              description: "Rejected by job creator",
+              updatedAt: serverTimestamp()
+            });
+          }
         }
-        await batch.commit();
+        return b;
+      };
+      try {
+        try {
+          await buildBatch(true).commit();
+        } catch (firstErr) {
+          if (firstErr?.code === "not-found") {
+            await buildBatch(false).commit();
+          } else {
+            throw firstErr;
+          }
+        }
         showToast(action === "APPROVED" ? "কাজ অনুমোদিত হয়েছে ও টাকা ইউজারের অ্যাকাউন্টে পাঠানো হয়েছে!" : "কাজটি বাতিল করা হয়েছে।");
       } catch (err) {
-        showToast(err?.message || "আপডেট করা যায়নি।", true);
+        console.error("[job_approve_error]", { activeUid, jobCreatorUid: job.creatorUid, jobCreatorRole: job.creatorRole, workerUid: sub.workerUid, code: err?.code, message: err?.message });
+        const friendly = err?.code === "permission-denied"
+          ? "অনুমোদন করা যায়নি: সঠিক কাজদাতা অ্যাকাউন্টে লগইন করে পেজটি রিফ্রেশ করুন।"
+          : (err?.message || "আপডেট করা যায়নি।");
+        showToast(friendly, true);
         actionBtns.forEach((b) => { b.disabled = false; });
       }
     });
@@ -7007,9 +7070,26 @@ function initLandingUi() {
   };
   setMode("login");
 
-  const savedEmail = localStorage.getItem("nxm_remember_email");
+  const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
   const loginEmailInput = document.getElementById("login-email");
   if (savedEmail && loginEmailInput) loginEmailInput.value = savedEmail;
+
+  // Bind 3-slot multi-account switcher pills (works on both Login & Drawer)
+  document.querySelectorAll("[data-acct-slot]").forEach((pill) => {
+    const slot = pill.dataset.acctSlot;
+    pill.classList.toggle("active", slot === ACCT_SLOT);
+    pill.addEventListener("click", () => {
+      if (slot === ACCT_SLOT) return;
+      const url = new URL(window.location.href);
+      if (slot === "1") url.searchParams.delete("acct");
+      else url.searchParams.set("acct", slot);
+      if (state.user) {
+        window.open(url.toString(), "_blank", "noopener");
+      } else {
+        window.location.href = url.toString();
+      }
+    });
+  });
 
   tabReg?.addEventListener("click", () => setMode("register"));
   tabLog?.addEventListener("click", () => setMode("login"));
@@ -7061,6 +7141,7 @@ function initLandingUi() {
     btn.disabled = true;
     btn.textContent = "তৈরি হচ্ছে...";
     try {
+      await authReadyPromise;
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       await updateProfile(cred.user, { displayName: name }).catch(() => {});
       await ensureUserProfile(cred.user, { name, phone, referralCode: refCode });
@@ -7085,9 +7166,10 @@ function initLandingUi() {
     btn.disabled = true;
     btn.textContent = "প্রবেশ করছে...";
     try {
+      await authReadyPromise;
       await signInWithEmailAndPassword(auth, email, pass);
-      if (remember) localStorage.setItem("nxm_remember_email", email);
-      else localStorage.removeItem("nxm_remember_email");
+      if (remember) localStorage.setItem(REMEMBER_EMAIL_KEY, email);
+      else localStorage.removeItem(REMEMBER_EMAIL_KEY);
     } catch (err) {
       showErr(mapAuthError(err));
     } finally {
@@ -7102,6 +7184,7 @@ function initLandingUi() {
     const refCode = document.getElementById("reg-ref")?.value.trim() || "";
     const provider = new GoogleAuthProvider();
     try {
+      await authReadyPromise;
       const cred = await signInWithPopup(auth, provider);
       await ensureUserProfile(cred.user, { referralCode: refCode });
     } catch (err) {
@@ -7207,6 +7290,11 @@ onAuthStateChanged(auth, async (user) => {
   const appView = document.getElementById("app-view");
 
   if (user) {
+    if (state.user && state.user.uid !== user.uid) {
+      clearSubscriptions();
+      resetUserScopedState();
+      state.isAdmin = false;
+    }
     state.user = user;
     landing?.classList.add("hidden");
     appView?.classList.remove("hidden");
@@ -7225,6 +7313,7 @@ onAuthStateChanged(auth, async (user) => {
     setTimeout(showTelegramPopupOnce, popupDelay);
   } else {
     clearSubscriptions();
+    resetUserScopedState();
     state.isAdmin = false;
     state.user = null;
     state.profile = null;

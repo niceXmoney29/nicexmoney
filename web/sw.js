@@ -1,5 +1,5 @@
-const CACHE_NAME = "nice-x-money-v5";
-const STATIC_ASSETS = ["/", "/index.html", "/styles.css", "/firebase-config.js", "/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
+const CACHE_NAME = "nice-x-money-v6";
+const STATIC_ASSETS = ["/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -21,6 +21,17 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  const isCodeOrDoc =
+    url.pathname === "/" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+  if (isCodeOrDoc) {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );
