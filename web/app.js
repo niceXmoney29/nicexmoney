@@ -4734,7 +4734,7 @@ function renderSocialOfflineView() {
 function renderReferView() {
   const isBn = state.lang !== "en";
   const code = state.profile.referralCode || "";
-  const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+  const link = `${(cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
   const commPct = Number(state.appConfig.referralCommissionPercent || 5);
   const totalRefIncome = state.referrals.reduce((s, r) => s + Number(r.commissionAmount || 0), 0);
   const shareMsg = isBn
@@ -6927,13 +6927,13 @@ function bindAppEvents(root) {
   });
   root.querySelector("#copy-ref-link-btn")?.addEventListener("click", () => {
     const code = state.profile.referralCode || "";
-    const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+    const link = `${(cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
     navigator.clipboard?.writeText(link).catch(() => {});
     showToast("রেফারেল লিংক কপি হয়েছে!");
   });
   root.querySelector("#share-native-btn")?.addEventListener("click", () => {
     const code = state.profile.referralCode || "";
-    const link = `${(cfg.inviteUrl || "https://nicexmoney.samimco520.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+    const link = `${(cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
     const text = `nice X money — রেফার কোড: ${code} — ${link}`;
     if (navigator.share) navigator.share({ title: "nice X money", text, url: link }).catch(() => {});
     else { navigator.clipboard?.writeText(text).catch(() => {}); showToast("শেয়ার টেক্সট কপি হয়েছে!"); }
