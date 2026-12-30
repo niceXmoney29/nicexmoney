@@ -11036,12 +11036,11 @@ import {
   serverTimestamp,
   updateDoc,
   setDoc,
-  deleteDoc
+  deleteDoc,
+  increment
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const { renderAdminView, bindAdminEvents } = (() => {
 // nice X money — Full Website Admin Panel module
-
-
 const JOB_CATS = ["FACEBOOK", "TIKTOK", "YOUTUBE", "SIGNUP", "TELEGRAM", "WHATSAPP", "OTHER"];
 const AD_REWARDS = [
   { label: "৳0.10", coins: 100 },
@@ -12218,7 +12217,6 @@ function bindAdminEvents(root, ctx) {
 
 return { renderAdminView, bindAdminEvents };
 })();
-
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const app = initializeApp({
   apiKey: cfg.apiKey,
@@ -18391,16 +18389,24 @@ function bindAppEvents(root) {
       const action = btn.dataset.reviewAction;
       const sub = state.creatorSubmissions.find((s) => s.id === subId);
       const job = state.myCreatedJobs.find((j) => j.id === sub?.jobId);
-      if (!sub || !job) return;
-      btn.disabled = true;
+      if (!sub || !job || sub.status !== "PENDING") return;
+      const card = btn.closest(".nx-proof-card, .review-sub-card");
+      const actionBtns = card ? [...card.querySelectorAll("[data-review-sub]")] : [btn];
+      actionBtns.forEach((b) => { b.disabled = true; });
       try {
         const batch = writeBatch(db);
         if (action === "APPROVED") {
-          const workerSnap = await getDoc(doc(db, "users", sub.workerUid));
-          if (!workerSnap.exists()) throw new Error("ওয়ার্কার অ্যাকাউন্ট পাওয়া যায়নি।");
-          const wd = workerSnap.data();
-          const nextSpots = Number(job.completedSpots || 0) + 1;
-          const nextJobStatus = nextSpots >= Number(job.totalSpots || 1) ? "COMPLETED" : "ACTIVE";
+          const curSpots = Number(job.completedSpots || 0);
+          const totalSpots = Number(job.totalSpots || 1);
+          if (curSpots >= totalSpots) {
+            throw new Error("এই কাজের সব স্পট ইতোমধ্যে সম্পূর্ণ হয়েছে।");
+          }
+          const rewardInt = Math.round(Number(sub.rewardAmount || job.rewardPerSpot || 0));
+          if (rewardInt < 1) {
+            throw new Error("কাজের রিওয়ার্ড পরিমাণ সঠিক নয়।");
+          }
+          const nextSpots = curSpots + 1;
+          const nextJobStatus = nextSpots >= totalSpots ? "COMPLETED" : "ACTIVE";
           batch.update(doc(db, "micro_job_submissions", subId), {
             status: "APPROVED",
             adminNote: "Approved by job creator",
@@ -18412,8 +18418,8 @@ function bindAppEvents(root) {
             updatedAt: serverTimestamp()
           });
           batch.update(doc(db, "users", sub.workerUid), {
-            balance: Number(wd.balance || 0) + Number(sub.rewardAmount || 0),
-            totalIncome: Number(wd.totalIncome || 0) + Number(sub.rewardAmount || 0),
+            balance: increment(rewardInt),
+            totalIncome: increment(rewardInt),
             lastJobEarnId: subId,
             updatedAt: serverTimestamp()
           });
@@ -18435,10 +18441,10 @@ function bindAppEvents(root) {
           });
         }
         await batch.commit();
-        showToast(action === "APPROVED" ? "কাজ অনুমোদিত হয়েছে ও টাকা পাঠানো হয়েছে!" : "কাজটি বাতিল করা হয়েছে।");
+        showToast(action === "APPROVED" ? "কাজ অনুমোদিত হয়েছে ও টাকা ইউজারের অ্যাকাউন্টে পাঠানো হয়েছে!" : "কাজটি বাতিল করা হয়েছে।");
       } catch (err) {
         showToast(err?.message || "আপডেট করা যায়নি।", true);
-        btn.disabled = false;
+        actionBtns.forEach((b) => { b.disabled = false; });
       }
     });
   });

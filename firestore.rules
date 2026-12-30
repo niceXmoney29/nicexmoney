@@ -719,6 +719,15 @@ service cloud.firestore {
              get(/databases/$(database)/documents/micro_jobs/$(jobId)).data.creatorRole == 'ADMIN';
     }
 
+    function isJobCreatorForSubmission(submissionId) {
+      let subPath = /databases/$(database)/documents/micro_job_submissions/$(submissionId);
+      return exists(subPath) && (
+        get(subPath).data.get('jobCreatorUid', '') == request.auth.uid ||
+        (exists(/databases/$(database)/documents/micro_jobs/$(get(subPath).data.jobId)) &&
+         get(/databases/$(database)/documents/micro_jobs/$(get(subPath).data.jobId)).data.creatorUid == request.auth.uid)
+      );
+    }
+
     function isValidMicroJobSubmission(data, submissionId) {
       return data.jobId is string && isValidId(data.jobId) &&
              data.jobTitle is string && data.jobTitle.size() >= 2 && data.jobTitle.size() <= 120 &&
@@ -761,8 +770,8 @@ service cloud.firestore {
              jobData.status == 'ACTIVE' &&
              jobData.completedSpots < jobData.totalSpots &&
              getAfter(jobPath).data.completedSpots == jobData.completedSpots + 1 &&
-             incoming().balance == existing().balance + subData.rewardAmount &&
-             incoming().totalIncome == existing().totalIncome + subData.rewardAmount;
+             incoming().balance == existing().get('balance', 0) + subData.rewardAmount &&
+             incoming().totalIncome == existing().get('totalIncome', 0) + subData.rewardAmount;
     }
 
     function isValidCreatorMicroJobApproveUpdate(jobId) {
@@ -1256,8 +1265,7 @@ service cloud.firestore {
                          (isSignedIn() && existing().method == 'MICRO_JOB' &&
                           existing().status == 'PENDING' &&
                           incoming().status in ['APPROVED', 'REJECTED'] &&
-                          exists(/databases/$(database)/documents/micro_job_submissions/$(existing().referenceId)) &&
-                          get(/databases/$(database)/documents/micro_job_submissions/$(existing().referenceId)).data.get('jobCreatorUid', '') == request.auth.uid &&
+                          isJobCreatorForSubmission(existing().referenceId) &&
                           getAfter(/databases/$(database)/documents/micro_job_submissions/$(existing().referenceId)).data.status == incoming().status)
                        );
 

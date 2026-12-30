@@ -1,4 +1,4 @@
-=== index.html ===
+==================== index.html ====================
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -560,7 +560,8 @@
 </body>
 </html>
 
-=== styles.css ===
+
+==================== styles.css ====================
 :root {
   --brand-crimson: #e11d48;
   --brand-magenta: #be185d;
@@ -10994,7 +10995,11 @@ button:not(:disabled):active {
   }
 }
 
-=== firebase-config.js ===
+
+
+
+
+==================== firebase-config.js ====================
 // Shared Firebase configuration matching the nice X money Android app.
 // Replace appId with your Firebase Console Web App ID if you register a dedicated web app.
 window.NICE_X_MONEY_CONFIG = {
@@ -11012,7 +11017,65 @@ window.NICE_X_MONEY_CONFIG = {
   welcomeBonus: 100
 };
 
-=== admin.js ===
+
+==================== manifest.json ====================
+{
+  "name": "nice X money — অনলাইনে আয় করুন",
+  "short_name": "nice X money",
+  "description": "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ এবং রেফার করে আয় করার প্ল্যাটফর্ম।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff1f5",
+  "theme_color": "#e11d48",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
+
+==================== sw.js ====================
+const CACHE_NAME = "nice-x-money-v5";
+const STATIC_ASSETS = ["/", "/index.html", "/styles.css", "/firebase-config.js", "/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
+  );
+});
+
+
+==================== admin.js ====================
 // nice X money — Full Website Admin Panel module
 import {
   doc,
@@ -12202,7 +12265,8 @@ export function bindAdminEvents(root, ctx) {
   });
 }
 
-=== app.js ===
+
+==================== app.js ====================
 // nice X money — Full Web App connected to shared Firebase Auth & named Firestore database
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
@@ -12227,7 +12291,8 @@ import {
   serverTimestamp,
   updateDoc,
   setDoc,
-  deleteDoc
+  deleteDoc,
+  increment
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { renderAdminView, bindAdminEvents } from "./admin.js";
 
@@ -18403,16 +18468,24 @@ function bindAppEvents(root) {
       const action = btn.dataset.reviewAction;
       const sub = state.creatorSubmissions.find((s) => s.id === subId);
       const job = state.myCreatedJobs.find((j) => j.id === sub?.jobId);
-      if (!sub || !job) return;
-      btn.disabled = true;
+      if (!sub || !job || sub.status !== "PENDING") return;
+      const card = btn.closest(".nx-proof-card, .review-sub-card");
+      const actionBtns = card ? [...card.querySelectorAll("[data-review-sub]")] : [btn];
+      actionBtns.forEach((b) => { b.disabled = true; });
       try {
         const batch = writeBatch(db);
         if (action === "APPROVED") {
-          const workerSnap = await getDoc(doc(db, "users", sub.workerUid));
-          if (!workerSnap.exists()) throw new Error("ওয়ার্কার অ্যাকাউন্ট পাওয়া যায়নি।");
-          const wd = workerSnap.data();
-          const nextSpots = Number(job.completedSpots || 0) + 1;
-          const nextJobStatus = nextSpots >= Number(job.totalSpots || 1) ? "COMPLETED" : "ACTIVE";
+          const curSpots = Number(job.completedSpots || 0);
+          const totalSpots = Number(job.totalSpots || 1);
+          if (curSpots >= totalSpots) {
+            throw new Error("এই কাজের সব স্পট ইতোমধ্যে সম্পূর্ণ হয়েছে।");
+          }
+          const rewardInt = Math.round(Number(sub.rewardAmount || job.rewardPerSpot || 0));
+          if (rewardInt < 1) {
+            throw new Error("কাজের রিওয়ার্ড পরিমাণ সঠিক নয়।");
+          }
+          const nextSpots = curSpots + 1;
+          const nextJobStatus = nextSpots >= totalSpots ? "COMPLETED" : "ACTIVE";
           batch.update(doc(db, "micro_job_submissions", subId), {
             status: "APPROVED",
             adminNote: "Approved by job creator",
@@ -18424,8 +18497,8 @@ function bindAppEvents(root) {
             updatedAt: serverTimestamp()
           });
           batch.update(doc(db, "users", sub.workerUid), {
-            balance: Number(wd.balance || 0) + Number(sub.rewardAmount || 0),
-            totalIncome: Number(wd.totalIncome || 0) + Number(sub.rewardAmount || 0),
+            balance: increment(rewardInt),
+            totalIncome: increment(rewardInt),
             lastJobEarnId: subId,
             updatedAt: serverTimestamp()
           });
@@ -18447,10 +18520,10 @@ function bindAppEvents(root) {
           });
         }
         await batch.commit();
-        showToast(action === "APPROVED" ? "কাজ অনুমোদিত হয়েছে ও টাকা পাঠানো হয়েছে!" : "কাজটি বাতিল করা হয়েছে।");
+        showToast(action === "APPROVED" ? "কাজ অনুমোদিত হয়েছে ও টাকা ইউজারের অ্যাকাউন্টে পাঠানো হয়েছে!" : "কাজটি বাতিল করা হয়েছে।");
       } catch (err) {
         showToast(err?.message || "আপডেট করা যায়নি।", true);
-        btn.disabled = false;
+        actionBtns.forEach((b) => { b.disabled = false; });
       }
     });
   });
@@ -19482,4 +19555,5 @@ document.addEventListener("click", (e) => {
     setTimeout(() => btn.classList.remove("nx-btn-spin-once"), 560);
   }
 }, { passive: true });
+
 

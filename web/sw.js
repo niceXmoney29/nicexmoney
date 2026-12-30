@@ -1,4 +1,4 @@
-const CACHE_NAME = "nice-x-money-v4";
+const CACHE_NAME = "nice-x-money-v5";
 const STATIC_ASSETS = ["/", "/index.html", "/styles.css", "/firebase-config.js", "/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
 
 self.addEventListener("install", (event) => {
