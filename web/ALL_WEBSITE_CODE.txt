@@ -1,4 +1,4 @@
-==================== index.html ====================
+===== FILE: web/index.html =====
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261230i" />
+  <link rel="stylesheet" href="styles.css?v=20261230j" />
 
   <script type="application/ld+json">
   {
@@ -571,13 +571,13 @@
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
-  <script src="firebase-config.js?v=20261230i"></script>
-  <script type="module" src="app.js?v=20261230i"></script>
+  <script src="firebase-config.js?v=20261230j"></script>
+  <script type="module" src="app.js?v=20261230j"></script>
 </body>
 </html>
 
 
-==================== styles.css ====================
+===== FILE: web/styles.css =====
 :root {
   --brand-crimson: #e11d48;
   --brand-magenta: #be185d;
@@ -11067,7 +11067,7 @@ button:not(:disabled):active {
 
 
 
-==================== firebase-config.js ====================
+===== FILE: web/firebase-config.js =====
 // Shared Firebase configuration matching the nice X money Android app.
 // Replace appId with your Firebase Console Web App ID if you register a dedicated web app.
 window.NICE_X_MONEY_CONFIG = {
@@ -11086,79 +11086,7 @@ window.NICE_X_MONEY_CONFIG = {
 };
 
 
-==================== manifest.json ====================
-{
-  "name": "nice X money — অনলাইনে আয় করুন",
-  "short_name": "nice X money",
-  "description": "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ এবং রেফার করে আয় করার প্ল্যাটফর্ম।",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#fff1f5",
-  "theme_color": "#e11d48",
-  "lang": "bn",
-  "icons": [
-    {
-      "src": "assets/icon-512.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
-}
-
-
-==================== sw.js ====================
-const CACHE_NAME = "nice-x-money-v7";
-const STATIC_ASSETS = ["/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  const isCodeOrDoc =
-    url.pathname === "/" ||
-    url.pathname.endsWith(".html") ||
-    url.pathname.endsWith(".js") ||
-    url.pathname.endsWith(".css");
-  if (isCodeOrDoc) {
-    event.respondWith(
-      fetch(event.request, { cache: "no-store" }).catch(() => caches.match(event.request))
-    );
-    return;
-  }
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
-});
-
-
-==================== _redirects ====================
-/*    /index.html   200
-
-
-==================== admin.js ====================
+===== FILE: web/admin.js =====
 // nice X money — Full Website Admin Panel module
 import {
   doc,
@@ -11395,6 +11323,19 @@ export function renderAdminView(state, helpers) {
         </div>
         <label class="form-label">Android অ্যাপ ডাউনলোড লিংক</label>
         <input type="url" id="adm-apk-url" class="plain-input" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
+
+        <div class="admin-section-divider" style="margin:14px 0 8px;border-top:1px dashed #cbd5e1;padding-top:12px;">
+          <h4 style="font-size:0.96rem;font-weight:800;color:#0f172a;margin:0 0 8px;">🔗 রেফারেল ও ওয়েবসাইট লিংক কন্ট্রোল</h4>
+          <label class="form-label" for="adm-ref-url">রেফারেল লিংক (বেস URL — শেষে <code>/?ref=কোড</code> অটো যুক্ত হবে)</label>
+          <input type="url" id="adm-ref-url" class="plain-input" placeholder="https://nicexmoney.nicex.workers.dev" value="${escapeHtml(wp.referralBaseUrl || ac.referralBaseUrl || (window.NICE_X_MONEY_CONFIG?.inviteUrl || "https://nicexmoney.nicex.workers.dev"))}" />
+          <div id="adm-ref-url-preview" style="font-size:0.78rem;font-weight:700;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:7px 10px;margin:6px 0 12px;word-break:break-all;">
+            প্রিভিউ: ${escapeHtml(String(wp.referralBaseUrl || ac.referralBaseUrl || window.NICE_X_MONEY_CONFIG?.inviteUrl || "https://nicexmoney.nicex.workers.dev").trim().replace(/\/$/, ""))}/?ref=${escapeHtml(state.profile?.referralCode || "TAMIM12345")}
+          </div>
+
+          <label class="form-label" for="adm-website-url">ওয়েবসাইট লিংক (Website URL)</label>
+          <input type="url" id="adm-website-url" class="plain-input" placeholder="https://nicexmoney.nicex.workers.dev" value="${escapeHtml(wp.websiteUrl || ac.websiteUrl || (window.NICE_X_MONEY_CONFIG?.publicUrl || "https://nicexmoney.netlify.app/"))}" />
+          <small style="display:block;color:#64748b;font-size:0.75rem;margin:4px 0 12px;">এখানে পরিবর্তন করে সেভ করলেই সব ইউজারের রেফারেল লিংক ও ওয়েবসাইট লিংক রিয়েল-টাইমে আপডেট হয়ে যাবে।</small>
+        </div>
 
         <button type="button" id="adm-save-live-btn" class="primary-btn">🚀 লাইভ আপডেট প্রকাশ করুন</button>
       </div>
@@ -11714,6 +11655,15 @@ export function bindAdminEvents(root, ctx) {
     btn.addEventListener("click", () => previewTheme(btn.dataset.admSwatch));
   });
 
+  // Live preview for referral link input
+  root.querySelector("#adm-ref-url")?.addEventListener("input", (ev) => {
+    const pv = root.querySelector("#adm-ref-url-preview");
+    if (!pv) return;
+    const raw = String(ev.target.value || "").trim().replace(/\/$/, "");
+    const demoCode = state.profile?.referralCode || "TAMIM12345";
+    pv.textContent = raw ? `প্রিভিউ: ${raw}/?ref=${demoCode}` : "প্রিভিউ: একটি সঠিক https:// লিংক লিখুন";
+  });
+
   // Save live website & payment updates atomically to BOTH app_config/settings and web_public/live
   root.querySelector("#adm-save-live-btn")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
@@ -11727,6 +11677,16 @@ export function bindAdminEvents(root, ctx) {
     const themePrimaryColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : "#ec0f65";
     const apkRaw = root.querySelector("#adm-apk-url").value.trim();
     const apkUrl = safeUrl(apkRaw) || "https://nicexmoney.netlify.app/";
+    const refBaseRaw = (root.querySelector("#adm-ref-url")?.value || "").trim().replace(/\/+$/, "");
+    if (refBaseRaw && !/^https?:\/\/.+/i.test(refBaseRaw)) {
+      return showToast("সঠিক রেফারেল লিংক লিখুন (https:// দিয়ে শুরু করুন)।", true);
+    }
+    const referralBaseUrl = refBaseRaw ? safeUrl(refBaseRaw).replace(/\/+$/, "").slice(0, 300) : "";
+    const websiteRaw = (root.querySelector("#adm-website-url")?.value || "").trim();
+    if (websiteRaw && !/^https?:\/\/.+/i.test(websiteRaw)) {
+      return showToast("সঠিক ওয়েবসাইট লিংক লিখুন (https:// দিয়ে শুরু করুন)।", true);
+    }
+    const websiteUrl = websiteRaw ? safeUrl(websiteRaw).slice(0, 300) : "";
     const bkash = root.querySelector("#adm-bkash").value.trim();
     const nagad = root.querySelector("#adm-nagad").value.trim();
     if (bkash.length < 6 || nagad.length < 6) {
@@ -11759,6 +11719,8 @@ export function bindAdminEvents(root, ctx) {
       youtubeUrl: ytSafe || "https://www.youtube.com/",
       helplineNumber: root.querySelector("#adm-helpline").value.trim().slice(0, 30) || "01954421577",
       appDownloadUrl: apkUrl,
+      referralBaseUrl,
+      websiteUrl,
       maintenanceMode: root.querySelector("#adm-maint-mode").checked,
       maintenanceMessage: root.querySelector("#adm-maint-msg").value.trim().slice(0, 400),
       enableMyJobs: root.querySelector("#adm-en-jobs").checked,
@@ -12380,7 +12342,7 @@ export function bindAdminEvents(root, ctx) {
 }
 
 
-==================== app.js ====================
+===== FILE: web/app.js =====
 // nice X money — Full Web App connected to shared Firebase Auth & named Firestore database
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
@@ -12413,7 +12375,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230h";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230j";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -12563,6 +12525,8 @@ const state = {
     minWithdraw: 100,
     referralCommissionPercent: 5,
     appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
+    referralBaseUrl: cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev",
+    websiteUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
     referNoticeMessage: "",
     gmailNoticeMessage: "",
     gmailInstruction: "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।",
@@ -13428,6 +13392,13 @@ function applyLiveThemeColor(rawHex) {
 function applyWebPublicUi() {
   const wp = { ...state.appConfig, ...state.webPublic };
   applyLiveThemeColor(wp.themePrimaryColor);
+  const liveSiteUrl = String(wp.websiteUrl || "").trim();
+  if (/^https?:\/\/.+/i.test(liveSiteUrl)) {
+    const canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.setAttribute("href", liveSiteUrl);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", liveSiteUrl);
+  }
 
   const badge = document.getElementById("hero-eyebrow");
   const title = document.getElementById("hero-title");
@@ -13990,7 +13961,7 @@ function showAboutModal() {
     <div style="text-align:center;margin-bottom:10px;">
       <img src="assets/logo.png" alt="nice X money" style="width:64px;height:64px;border-radius:16px;margin:0 auto 8px;object-fit:cover;" />
       <strong style="font-size:1.15rem;display:block;">nice X money</strong>
-      <small style="color:#64748B;">${isBn ? "ডোমেইন:" : "Domain:"} https://nicexmoney.netlify.app/</small>
+      <small style="color:#64748B;">${isBn ? "ডোমেইন:" : "Domain:"} ${escapeHtml(String(state.webPublic?.websiteUrl || state.appConfig?.websiteUrl || cfg.publicUrl || "https://nicexmoney.netlify.app/").trim())}</small>
     </div>
     <p style="font-size:0.86rem;color:#475569;line-height:1.6;">
       ${isBn
@@ -17115,7 +17086,9 @@ function renderSocialOfflineView() {
 }
 
 function getReferralLink(code) {
-  return `https://nicexmoney.nicex.workers.dev/?ref=${encodeURIComponent(code || "")}`;
+  const liveRaw = String(state.webPublic?.referralBaseUrl || state.appConfig?.referralBaseUrl || cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev").trim().replace(/\/+$/, "");
+  const base = /^https?:\/\/.+/i.test(liveRaw) ? liveRaw : "https://nicexmoney.nicex.workers.dev";
+  return `${base}/?ref=${encodeURIComponent(code || "")}`;
 }
 
 function renderReferView() {
@@ -19782,4 +19755,112 @@ document.addEventListener("click", (e) => {
   }
 }, { passive: true });
 
+
+
+
+===== FILE: web/sw.js =====
+const CACHE_NAME = "nice-x-money-v11";
+const STATIC_ASSETS = ["/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  const isCodeOrDoc =
+    url.pathname === "/" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+  if (isCodeOrDoc) {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
+  );
+});
+
+
+===== FILE: web/manifest.json =====
+{
+  "name": "nice X money — অনলাইনে আয় করুন",
+  "short_name": "nice X money",
+  "description": "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ এবং রেফার করে আয় করার প্ল্যাটফর্ম।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff1f5",
+  "theme_color": "#e11d48",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
+
+===== FILE: web/netlify.toml =====
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+
+===== FILE: web/_redirects =====
+/*    /index.html   200
+
+
+===== FILE: web/robots.txt =====
+User-agent: *
+Allow: /
+
+Sitemap: https://nicexmoney.netlify.app/sitemap.xml
+
+
+===== FILE: web/sitemap.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://nicexmoney.netlify.app/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
 

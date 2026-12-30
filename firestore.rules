@@ -94,6 +94,8 @@ service cloud.firestore {
              (!('enableDailyGift' in data) || data.enableDailyGift is bool) &&
              (!('gmailDailyLimit' in data) || (data.gmailDailyLimit is int && data.gmailDailyLimit >= 1 && data.gmailDailyLimit <= 100000)) &&
              (!('themePrimaryColor' in data) || (data.themePrimaryColor is string && data.themePrimaryColor.size() <= 20)) &&
+             (!('referralBaseUrl' in data) || (data.referralBaseUrl is string && data.referralBaseUrl.size() <= 300 && (data.referralBaseUrl.size() == 0 || data.referralBaseUrl.matches('^https?://.*')))) &&
+             (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300 && (data.websiteUrl.size() == 0 || data.websiteUrl.matches('^https?://.*')))) &&
              isValidTimestamp(data.updatedAt);
     }
 
@@ -134,6 +136,8 @@ service cloud.firestore {
              (!('enableDailyGift' in data) || data.enableDailyGift is bool) &&
              (!('gmailDailyLimit' in data) || (data.gmailDailyLimit is int && data.gmailDailyLimit >= 1 && data.gmailDailyLimit <= 100000)) &&
              (!('themePrimaryColor' in data) || (data.themePrimaryColor is string && data.themePrimaryColor.size() <= 20)) &&
+             (!('referralBaseUrl' in data) || (data.referralBaseUrl is string && data.referralBaseUrl.size() <= 300 && (data.referralBaseUrl.size() == 0 || data.referralBaseUrl.matches('^https?://.*')))) &&
+             (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300 && (data.websiteUrl.size() == 0 || data.websiteUrl.matches('^https?://.*')))) &&
              isValidTimestamp(data.updatedAt);
     }
 

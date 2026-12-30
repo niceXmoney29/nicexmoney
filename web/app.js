@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230h";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230j";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -180,6 +180,8 @@ const state = {
     minWithdraw: 100,
     referralCommissionPercent: 5,
     appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
+    referralBaseUrl: cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev",
+    websiteUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
     referNoticeMessage: "",
     gmailNoticeMessage: "",
     gmailInstruction: "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।",
@@ -1045,6 +1047,13 @@ function applyLiveThemeColor(rawHex) {
 function applyWebPublicUi() {
   const wp = { ...state.appConfig, ...state.webPublic };
   applyLiveThemeColor(wp.themePrimaryColor);
+  const liveSiteUrl = String(wp.websiteUrl || "").trim();
+  if (/^https?:\/\/.+/i.test(liveSiteUrl)) {
+    const canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.setAttribute("href", liveSiteUrl);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", liveSiteUrl);
+  }
 
   const badge = document.getElementById("hero-eyebrow");
   const title = document.getElementById("hero-title");
@@ -1607,7 +1616,7 @@ function showAboutModal() {
     <div style="text-align:center;margin-bottom:10px;">
       <img src="assets/logo.png" alt="nice X money" style="width:64px;height:64px;border-radius:16px;margin:0 auto 8px;object-fit:cover;" />
       <strong style="font-size:1.15rem;display:block;">nice X money</strong>
-      <small style="color:#64748B;">${isBn ? "ডোমেইন:" : "Domain:"} https://nicexmoney.netlify.app/</small>
+      <small style="color:#64748B;">${isBn ? "ডোমেইন:" : "Domain:"} ${escapeHtml(String(state.webPublic?.websiteUrl || state.appConfig?.websiteUrl || cfg.publicUrl || "https://nicexmoney.netlify.app/").trim())}</small>
     </div>
     <p style="font-size:0.86rem;color:#475569;line-height:1.6;">
       ${isBn
@@ -4732,7 +4741,9 @@ function renderSocialOfflineView() {
 }
 
 function getReferralLink(code) {
-  return `https://nicexmoney.nicex.workers.dev/?ref=${encodeURIComponent(code || "")}`;
+  const liveRaw = String(state.webPublic?.referralBaseUrl || state.appConfig?.referralBaseUrl || cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev").trim().replace(/\/+$/, "");
+  const base = /^https?:\/\/.+/i.test(liveRaw) ? liveRaw : "https://nicexmoney.nicex.workers.dev";
+  return `${base}/?ref=${encodeURIComponent(code || "")}`;
 }
 
 function renderReferView() {

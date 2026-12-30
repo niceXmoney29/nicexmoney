@@ -235,6 +235,19 @@ export function renderAdminView(state, helpers) {
         <label class="form-label">Android অ্যাপ ডাউনলোড লিংক</label>
         <input type="url" id="adm-apk-url" class="plain-input" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
 
+        <div class="admin-section-divider" style="margin:14px 0 8px;border-top:1px dashed #cbd5e1;padding-top:12px;">
+          <h4 style="font-size:0.96rem;font-weight:800;color:#0f172a;margin:0 0 8px;">🔗 রেফারেল ও ওয়েবসাইট লিংক কন্ট্রোল</h4>
+          <label class="form-label" for="adm-ref-url">রেফারেল লিংক (বেস URL — শেষে <code>/?ref=কোড</code> অটো যুক্ত হবে)</label>
+          <input type="url" id="adm-ref-url" class="plain-input" placeholder="https://nicexmoney.nicex.workers.dev" value="${escapeHtml(wp.referralBaseUrl || ac.referralBaseUrl || (window.NICE_X_MONEY_CONFIG?.inviteUrl || "https://nicexmoney.nicex.workers.dev"))}" />
+          <div id="adm-ref-url-preview" style="font-size:0.78rem;font-weight:700;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:7px 10px;margin:6px 0 12px;word-break:break-all;">
+            প্রিভিউ: ${escapeHtml(String(wp.referralBaseUrl || ac.referralBaseUrl || window.NICE_X_MONEY_CONFIG?.inviteUrl || "https://nicexmoney.nicex.workers.dev").trim().replace(/\/$/, ""))}/?ref=${escapeHtml(state.profile?.referralCode || "TAMIM12345")}
+          </div>
+
+          <label class="form-label" for="adm-website-url">ওয়েবসাইট লিংক (Website URL)</label>
+          <input type="url" id="adm-website-url" class="plain-input" placeholder="https://nicexmoney.nicex.workers.dev" value="${escapeHtml(wp.websiteUrl || ac.websiteUrl || (window.NICE_X_MONEY_CONFIG?.publicUrl || "https://nicexmoney.netlify.app/"))}" />
+          <small style="display:block;color:#64748b;font-size:0.75rem;margin:4px 0 12px;">এখানে পরিবর্তন করে সেভ করলেই সব ইউজারের রেফারেল লিংক ও ওয়েবসাইট লিংক রিয়েল-টাইমে আপডেট হয়ে যাবে।</small>
+        </div>
+
         <button type="button" id="adm-save-live-btn" class="primary-btn">🚀 লাইভ আপডেট প্রকাশ করুন</button>
       </div>
     `;
@@ -553,6 +566,15 @@ export function bindAdminEvents(root, ctx) {
     btn.addEventListener("click", () => previewTheme(btn.dataset.admSwatch));
   });
 
+  // Live preview for referral link input
+  root.querySelector("#adm-ref-url")?.addEventListener("input", (ev) => {
+    const pv = root.querySelector("#adm-ref-url-preview");
+    if (!pv) return;
+    const raw = String(ev.target.value || "").trim().replace(/\/$/, "");
+    const demoCode = state.profile?.referralCode || "TAMIM12345";
+    pv.textContent = raw ? `প্রিভিউ: ${raw}/?ref=${demoCode}` : "প্রিভিউ: একটি সঠিক https:// লিংক লিখুন";
+  });
+
   // Save live website & payment updates atomically to BOTH app_config/settings and web_public/live
   root.querySelector("#adm-save-live-btn")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
@@ -566,6 +588,16 @@ export function bindAdminEvents(root, ctx) {
     const themePrimaryColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : "#ec0f65";
     const apkRaw = root.querySelector("#adm-apk-url").value.trim();
     const apkUrl = safeUrl(apkRaw) || "https://nicexmoney.netlify.app/";
+    const refBaseRaw = (root.querySelector("#adm-ref-url")?.value || "").trim().replace(/\/+$/, "");
+    if (refBaseRaw && !/^https?:\/\/.+/i.test(refBaseRaw)) {
+      return showToast("সঠিক রেফারেল লিংক লিখুন (https:// দিয়ে শুরু করুন)।", true);
+    }
+    const referralBaseUrl = refBaseRaw ? safeUrl(refBaseRaw).replace(/\/+$/, "").slice(0, 300) : "";
+    const websiteRaw = (root.querySelector("#adm-website-url")?.value || "").trim();
+    if (websiteRaw && !/^https?:\/\/.+/i.test(websiteRaw)) {
+      return showToast("সঠিক ওয়েবসাইট লিংক লিখুন (https:// দিয়ে শুরু করুন)।", true);
+    }
+    const websiteUrl = websiteRaw ? safeUrl(websiteRaw).slice(0, 300) : "";
     const bkash = root.querySelector("#adm-bkash").value.trim();
     const nagad = root.querySelector("#adm-nagad").value.trim();
     if (bkash.length < 6 || nagad.length < 6) {
@@ -598,6 +630,8 @@ export function bindAdminEvents(root, ctx) {
       youtubeUrl: ytSafe || "https://www.youtube.com/",
       helplineNumber: root.querySelector("#adm-helpline").value.trim().slice(0, 30) || "01954421577",
       appDownloadUrl: apkUrl,
+      referralBaseUrl,
+      websiteUrl,
       maintenanceMode: root.querySelector("#adm-maint-mode").checked,
       maintenanceMessage: root.querySelector("#adm-maint-msg").value.trim().slice(0, 400),
       enableMyJobs: root.querySelector("#adm-en-jobs").checked,
