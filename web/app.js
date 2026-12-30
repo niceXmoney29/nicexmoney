@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230f";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230h";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -4731,10 +4731,18 @@ function renderSocialOfflineView() {
   `;
 }
 
+function getReferralLink(code) {
+  const rawBase = String(cfg.inviteUrl || "").trim().replace(/\/$/, "");
+  const base = (!rawBase || rawBase.includes("samimco520.workers.dev"))
+    ? "https://nicexmoney.nicex.workers.dev"
+    : rawBase;
+  return `${base}/?ref=${encodeURIComponent(code || "")}`;
+}
+
 function renderReferView() {
   const isBn = state.lang !== "en";
   const code = state.profile.referralCode || "";
-  const link = `${(cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+  const link = getReferralLink(code);
   const commPct = Number(state.appConfig.referralCommissionPercent || 5);
   const totalRefIncome = state.referrals.reduce((s, r) => s + Number(r.commissionAmount || 0), 0);
   const shareMsg = isBn
@@ -6927,13 +6935,13 @@ function bindAppEvents(root) {
   });
   root.querySelector("#copy-ref-link-btn")?.addEventListener("click", () => {
     const code = state.profile.referralCode || "";
-    const link = `${(cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+    const link = getReferralLink(code);
     navigator.clipboard?.writeText(link).catch(() => {});
     showToast("রেফারেল লিংক কপি হয়েছে!");
   });
   root.querySelector("#share-native-btn")?.addEventListener("click", () => {
     const code = state.profile.referralCode || "";
-    const link = `${(cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev").replace(/\/$/, "")}/?ref=${encodeURIComponent(code)}`;
+    const link = getReferralLink(code);
     const text = `nice X money — রেফার কোড: ${code} — ${link}`;
     if (navigator.share) navigator.share({ title: "nice X money", text, url: link }).catch(() => {});
     else { navigator.clipboard?.writeText(text).catch(() => {}); showToast("শেয়ার টেক্সট কপি হয়েছে!"); }
