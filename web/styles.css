@@ -5964,12 +5964,13 @@ body.app-mode::before {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 11px 12px;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 800;
+  line-height: 1.4;
   color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  white-space: normal;
+  word-break: break-all;
   margin-bottom: 11px;
 }
 .nx-ref-copy-cta {

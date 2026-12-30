@@ -5997,12 +5997,13 @@ body.app-mode::before {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 11px 12px;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 800;
+  line-height: 1.4;
   color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  white-space: normal;
+  word-break: break-all;
   margin-bottom: 11px;
 }
 .nx-ref-copy-cta {
@@ -17019,11 +17020,7 @@ function renderSocialOfflineView() {
 }
 
 function getReferralLink(code) {
-  const rawBase = String(cfg.inviteUrl || "").trim().replace(/\/$/, "");
-  const base = (!rawBase || rawBase.includes("samimco520.workers.dev"))
-    ? "https://nicexmoney.nicex.workers.dev"
-    : rawBase;
-  return `${base}/?ref=${encodeURIComponent(code || "")}`;
+  return `https://nicexmoney.nicex.workers.dev/?ref=${encodeURIComponent(code || "")}`;
 }
 
 function renderReferView() {

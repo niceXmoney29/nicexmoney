@@ -4732,11 +4732,7 @@ function renderSocialOfflineView() {
 }
 
 function getReferralLink(code) {
-  const rawBase = String(cfg.inviteUrl || "").trim().replace(/\/$/, "");
-  const base = (!rawBase || rawBase.includes("samimco520.workers.dev"))
-    ? "https://nicexmoney.nicex.workers.dev"
-    : rawBase;
-  return `${base}/?ref=${encodeURIComponent(code || "")}`;
+  return `https://nicexmoney.nicex.workers.dev/?ref=${encodeURIComponent(code || "")}`;
 }
 
 function renderReferView() {

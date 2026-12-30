@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261230f" />
+  <link rel="stylesheet" href="styles.css?v=20261230i" />
 
   <script type="application/ld+json">
   {
@@ -571,8 +571,8 @@
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
-  <script src="firebase-config.js?v=20261230h"></script>
-  <script type="module" src="app.js?v=20261230h"></script>
+  <script src="firebase-config.js?v=20261230i"></script>
+  <script type="module" src="app.js?v=20261230i"></script>
 </body>
 </html>
 
@@ -6544,12 +6544,13 @@ body.app-mode::before {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 11px 12px;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 800;
+  line-height: 1.4;
   color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  white-space: normal;
+  word-break: break-all;
   margin-bottom: 11px;
 }
 .nx-ref-copy-cta {
@@ -17114,11 +17115,7 @@ function renderSocialOfflineView() {
 }
 
 function getReferralLink(code) {
-  const rawBase = String(cfg.inviteUrl || "").trim().replace(/\/$/, "");
-  const base = (!rawBase || rawBase.includes("samimco520.workers.dev"))
-    ? "https://nicexmoney.nicex.workers.dev"
-    : rawBase;
-  return `${base}/?ref=${encodeURIComponent(code || "")}`;
+  return `https://nicexmoney.nicex.workers.dev/?ref=${encodeURIComponent(code || "")}`;
 }
 
 function renderReferView() {
