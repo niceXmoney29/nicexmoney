@@ -5097,6 +5097,9 @@ function renderJobPostPage() {
         <div class="section-row-head" style="margin:4px 2px 0;">
           <h2 style="font-size:1rem;">জমা পড়া কাজসমূহ (${allSubs.length})</h2>
         </div>
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:12px;padding:9px 12px;font-size:0.82rem;font-weight:700;line-height:1.45;">
+          🔒 প্রাইভেট রিভিউ: এই কাজের প্রুফ শুধুমাত্র আপনিই দেখতে এবং কাজ সঠিক হলে অনুমোদন বা ভুল হলে বাতিল করতে পারবেন (অ্যাডমিন প্যানেল থেকে নয়)।
+        </div>
         <div class="jp-filter-row">
           ${[
             ["ALL", `সব (${allSubs.length})`],
@@ -6071,6 +6074,7 @@ function bindAppEvents(root) {
         jobId: job.id,
         jobTitle: String(job.title).slice(0, 120),
         jobCreatorUid: job.creatorUid,
+        jobCreatorRole: job.creatorRole === "ADMIN" ? "ADMIN" : "USER",
         category: job.category || "OTHER",
         workerUid: state.user.uid,
         workerName: String(state.profile.name || "User").slice(0, 80),

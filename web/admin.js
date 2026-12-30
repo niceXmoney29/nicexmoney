@@ -399,12 +399,16 @@ export function renderAdminView(state, helpers) {
       </div>
 
       <div class="section-row-head"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
+      <div class="notice-strip" style="margin-bottom:10px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px 12px;font-size:0.84rem;font-weight:700;line-height:1.45;">
+        🔒 ইউজারদের পোস্ট করা কাজের প্রুফ (কাজ সঠিক হয়েছে নাকি ভুল) শুধুমাত্র যে ইউজার কাজ দিয়েছে সেই দেখতে ও অনুমোদন/বাতিল করতে পারবে। অ্যাডমিন প্যানেল থেকে ইউজার-জবের প্রুফ দেখা বা পরিবর্তন করা যাবে না।
+      </div>
       ${(state.adminJobs || []).slice(0, 60).map((j) => `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div>
               <strong>${escapeHtml(j.title)}</strong>
               <div class="spots-text">${escapeHtml(j.creatorName)} • ৳${Number(j.rewardPerSpot || 0)} • ${Number(j.completedSpots || 0)}/${Number(j.totalSpots || 0)}</div>
+              ${j.creatorRole === "USER" ? `<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:0.72rem;font-weight:800;">🔒 প্রুফ রিভিউ: শুধুমাত্র ক্রিয়েটর</div>` : ""}
             </div>
             ${statusPillHtml(j.status)}
           </div>

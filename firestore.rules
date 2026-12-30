@@ -714,10 +714,16 @@ service cloud.firestore {
              isValidTimestamp(data.updatedAt);
     }
 
+    function isAdminCreatedJob(jobId) {
+      return exists(/databases/$(database)/documents/micro_jobs/$(jobId)) &&
+             get(/databases/$(database)/documents/micro_jobs/$(jobId)).data.creatorRole == 'ADMIN';
+    }
+
     function isValidMicroJobSubmission(data, submissionId) {
       return data.jobId is string && isValidId(data.jobId) &&
              data.jobTitle is string && data.jobTitle.size() >= 2 && data.jobTitle.size() <= 120 &&
              (!('jobCreatorUid' in data) || (data.jobCreatorUid is string && isValidId(data.jobCreatorUid))) &&
+             (!('jobCreatorRole' in data) || data.jobCreatorRole in ['ADMIN', 'USER']) &&
              data.category in ['FACEBOOK', 'TIKTOK', 'YOUTUBE', 'SIGNUP', 'TELEGRAM', 'WHATSAPP', 'OTHER'] &&
              data.workerUid is string && isValidId(data.workerUid) &&
              submissionId == data.workerUid + '_' + data.jobId &&
@@ -1242,7 +1248,11 @@ service cloud.firestore {
                        incoming().amount == existing().amount &&
                        incoming().createdAt == existing().createdAt &&
                        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'description', 'updatedAt']) && (
-                         isAdmin() ||
+                         (isAdmin() && (
+                           existing().method != 'MICRO_JOB' ||
+                           (exists(/databases/$(database)/documents/micro_job_submissions/$(existing().referenceId)) &&
+                            isAdminCreatedJob(get(/databases/$(database)/documents/micro_job_submissions/$(existing().referenceId)).data.jobId))
+                         )) ||
                          (isSignedIn() && existing().method == 'MICRO_JOB' &&
                           existing().status == 'PENDING' &&
                           incoming().status in ['APPROVED', 'REJECTED'] &&
@@ -1372,12 +1382,12 @@ service cloud.firestore {
                       existing().get('jobCreatorUid', '') == request.auth.uid ||
                       (exists(/databases/$(database)/documents/micro_jobs/$(existing().jobId)) &&
                        get(/databases/$(database)/documents/micro_jobs/$(existing().jobId)).data.creatorUid == request.auth.uid) ||
-                      isAdmin()
+                      (isAdmin() && isAdminCreatedJob(existing().jobId))
                     );
       allow list: if isSignedIn() && (
                        resource.data.workerUid == request.auth.uid ||
                        resource.data.get('jobCreatorUid', '') == request.auth.uid ||
-                       isAdmin()
+                       (isAdmin() && resource.data.get('jobCreatorRole', '') == 'ADMIN')
                      );
 
       allow create: if isSignedIn() && isValidId(submissionId) && isValidMicroJobSubmission(incoming(), submissionId) &&
@@ -1389,12 +1399,14 @@ service cloud.firestore {
                        get(/databases/$(database)/documents/micro_jobs/$(incoming().jobId)).data.completedSpots < get(/databases/$(database)/documents/micro_jobs/$(incoming().jobId)).data.totalSpots &&
                        (get(/databases/$(database)/documents/micro_jobs/$(incoming().jobId)).data.creatorRole == 'ADMIN' || get(/databases/$(database)/documents/micro_jobs/$(incoming().jobId)).data.creatorUid != request.auth.uid) &&
                        (!('jobCreatorUid' in incoming()) || incoming().jobCreatorUid == get(/databases/$(database)/documents/micro_jobs/$(incoming().jobId)).data.creatorUid) &&
+                       (!('jobCreatorRole' in incoming()) || incoming().jobCreatorRole == get(/databases/$(database)/documents/micro_jobs/$(incoming().jobId)).data.creatorRole) &&
                        incoming().rewardAmount == get(/databases/$(database)/documents/micro_jobs/$(incoming().jobId)).data.rewardPerSpot &&
                        incoming().keys().hasAll(['jobId', 'jobTitle', 'category', 'workerUid', 'workerName', 'workProof', 'rewardAmount', 'status', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['jobId', 'jobTitle', 'jobCreatorUid', 'category', 'workerUid', 'workerName', 'workProof', 'proofImageBase64', 'proofImagesBase64', 'rewardAmount', 'status', 'adminNote', 'createdAt', 'updatedAt']);
+                       incoming().keys().hasOnly(['jobId', 'jobTitle', 'jobCreatorUid', 'jobCreatorRole', 'category', 'workerUid', 'workerName', 'workProof', 'proofImageBase64', 'proofImagesBase64', 'rewardAmount', 'status', 'adminNote', 'createdAt', 'updatedAt']);
 
       allow update: if isValidId(submissionId) && isValidMicroJobSubmission(incoming(), submissionId) && (
                        (isAdmin() &&
+                        isAdminCreatedJob(existing().jobId) &&
                         incoming().jobId == existing().jobId &&
                         incoming().workerUid == existing().workerUid &&
                         incoming().rewardAmount == existing().rewardAmount &&
@@ -1403,7 +1415,7 @@ service cloud.firestore {
                        isValidCreatorMicroJobSubmissionReview(submissionId)
                      );
 
-      allow delete: if isAdmin() && isValidId(submissionId);
+      allow delete: if isAdmin() && isValidId(submissionId) && isAdminCreatedJob(existing().jobId);
     }
 
     match /spin_plays/{playId} {
