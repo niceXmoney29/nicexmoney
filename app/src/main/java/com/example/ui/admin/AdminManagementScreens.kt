@@ -54,6 +54,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.data.model.AdminUserMessage
 import com.example.data.model.AppConfig
@@ -820,6 +822,16 @@ fun AdminSettingsAndNoticesScreen(
     var enablePackages by remember(appConfig.enablePackages) { mutableStateOf(appConfig.enablePackages) }
     var enableGmailSell by remember(appConfig.enableGmailSell) { mutableStateOf(appConfig.enableGmailSell) }
     var enableSpin by remember(appConfig.enableSpin) { mutableStateOf(appConfig.enableSpin) }
+    var enableTeam by remember(appConfig.enableTeam) { mutableStateOf(appConfig.enableTeam) }
+    var enableDailyMonthly by remember(appConfig.enableDailyMonthly) { mutableStateOf(appConfig.enableDailyMonthly) }
+    var enableJobPost by remember(appConfig.enableJobPost) { mutableStateOf(appConfig.enableJobPost) }
+    var enableRecharge by remember(appConfig.enableRecharge) { mutableStateOf(appConfig.enableRecharge) }
+    var enableWithdraw by remember(appConfig.enableWithdraw) { mutableStateOf(appConfig.enableWithdraw) }
+    var enableDeposit by remember(appConfig.enableDeposit) { mutableStateOf(appConfig.enableDeposit) }
+    var enableRefer by remember(appConfig.enableRefer) { mutableStateOf(appConfig.enableRefer) }
+    var enableDailyGift by remember(appConfig.enableDailyGift) { mutableStateOf(appConfig.enableDailyGift) }
+    var gmailDailyLimitStr by remember(appConfig.gmailDailyLimit) { mutableStateOf(appConfig.gmailDailyLimit.toString()) }
+    var themePrimaryColor by remember(appConfig.themePrimaryColor) { mutableStateOf(appConfig.themePrimaryColor.ifBlank { "#EC0F65" }) }
 
     var titleBn by remember { mutableStateOf("") }
     var titleEn by remember { mutableStateOf("") }
@@ -929,7 +941,17 @@ fun AdminSettingsAndNoticesScreen(
                                     enableCaptcha = enableCaptcha,
                                     enablePackages = enablePackages,
                                     enableGmailSell = enableGmailSell,
-                                    enableSpin = enableSpin
+                                    enableSpin = enableSpin,
+                                    enableTeam = enableTeam,
+                                    enableDailyMonthly = enableDailyMonthly,
+                                    enableJobPost = enableJobPost,
+                                    enableRecharge = enableRecharge,
+                                    enableWithdraw = enableWithdraw,
+                                    enableDeposit = enableDeposit,
+                                    enableRefer = enableRefer,
+                                    enableDailyGift = enableDailyGift,
+                                    gmailDailyLimit = gmailDailyLimitStr.toLongOrNull()?.coerceIn(1L, 100000L) ?: 1000L,
+                                    themePrimaryColor = themePrimaryColor.trim().ifBlank { "#EC0F65" }
                                 )
                             ) { res ->
                                 val msg = if (res.isSuccess) "Settings updated" else res.exceptionOrNull()?.localizedMessage ?: "Failed"
@@ -1012,9 +1034,78 @@ fun AdminSettingsAndNoticesScreen(
                         Switch(checked = enableGmailSell, onCheckedChange = { enableGmailSell = it })
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("স্ক্র্যাচ কার্ড / গিফট চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableDailyGift, onCheckedChange = { enableDailyGift = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("টিম সিস্টেম চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableTeam, onCheckedChange = { enableTeam = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("ডেইলি ও মান্থলি লিডারবোর্ড", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableDailyMonthly, onCheckedChange = { enableDailyMonthly = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("জব পোস্ট চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableJobPost, onCheckedChange = { enableJobPost = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("মোবাইল রিচার্জ চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableRecharge, onCheckedChange = { enableRecharge = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("উত্তোলন (Withdraw) চালু", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableWithdraw, onCheckedChange = { enableWithdraw = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("ডিপোজিট (Deposit) চালু", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableDeposit, onCheckedChange = { enableDeposit = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("রেফার অপশন চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                        Switch(checked = enableRefer, onCheckedChange = { enableRefer = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         Text("স্পিন হুইল চালু রাখুন", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
                         Switch(checked = enableSpin, onCheckedChange = { enableSpin = it })
                     }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = gmailDailyLimitStr,
+                        onValueChange = { gmailDailyLimitStr = it.filter { c -> c.isDigit() } },
+                        label = { Text("জিমেইল দৈনিক লিমিট") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("🎨 লাইভ থিম কালার (অ্যাপ + ওয়েবসাইট)", style = MaterialTheme.typography.labelLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        listOf("#EC0F65", "#7C3AED", "#0EA5E9", "#059669", "#EA580C").forEach { hex ->
+                            val swatchColor = Color(android.graphics.Color.parseColor(hex))
+                            val selected = themePrimaryColor.equals(hex, ignoreCase = true)
+                            Surface(
+                                onClick = { themePrimaryColor = hex },
+                                shape = CircleShape,
+                                color = swatchColor,
+                                border = BorderStroke(if (selected) 3.dp else 1.dp, if (selected) TextPrimary else Color.White),
+                                shadowElevation = if (selected) 6.dp else 2.dp,
+                                modifier = Modifier.size(48.dp)
+                            ) {}
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = themePrimaryColor,
+                        onValueChange = { themePrimaryColor = it.take(7) },
+                        label = { Text("Theme Hex (#EC0F65)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = {
@@ -1047,7 +1138,17 @@ fun AdminSettingsAndNoticesScreen(
                                     enableCaptcha = enableCaptcha,
                                     enablePackages = enablePackages,
                                     enableGmailSell = enableGmailSell,
-                                    enableSpin = enableSpin
+                                    enableSpin = enableSpin,
+                                    enableTeam = enableTeam,
+                                    enableDailyMonthly = enableDailyMonthly,
+                                    enableJobPost = enableJobPost,
+                                    enableRecharge = enableRecharge,
+                                    enableWithdraw = enableWithdraw,
+                                    enableDeposit = enableDeposit,
+                                    enableRefer = enableRefer,
+                                    enableDailyGift = enableDailyGift,
+                                    gmailDailyLimit = gmailDailyLimitStr.toLongOrNull()?.coerceIn(1L, 100000L) ?: 1000L,
+                                    themePrimaryColor = themePrimaryColor.trim().ifBlank { "#EC0F65" }
                                 )
                             ) { res ->
                                 val msg = if (res.isSuccess) "ওয়েবসাইট লাইভ আপডেট প্রকাশ হয়েছে!" else res.exceptionOrNull()?.localizedMessage ?: "Failed"

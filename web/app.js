@@ -486,10 +486,24 @@ let toastTimer = null;
 function showToast(msg, isError = false) {
   const el = document.getElementById("toast");
   if (!el) return;
-  el.textContent = msg;
+  const iconSvg = isError
+    ? `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#DC2626" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" d="M12 9v4.2"/><circle cx="12" cy="16.8" r="1.2" fill="#FFFFFF"/></svg>`
+    : `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#169853"/><path fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M7.6 12.4l3 3 5.8-6"/></svg>`;
+  const closeSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+  el.innerHTML = `
+    <span class="nx-toast-icon ${isError ? "err" : "ok"}">${iconSvg}</span>
+    <span class="nx-toast-msg">${escapeHtml(String(msg ?? ""))}</span>
+    <button type="button" class="nx-toast-close" aria-label="বন্ধ করুন">${closeSvg}</button>
+  `;
+  el.className = "toast-banner hidden";
+  void el.offsetWidth;
   el.className = `toast-banner ${isError ? "err" : "ok"}`;
+  el.querySelector(".nx-toast-close")?.addEventListener("click", () => {
+    clearTimeout(toastTimer);
+    el.classList.add("hidden");
+  });
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), isError ? 4200 : 3600);
 }
 
 let isRefreshingBalance = false;
@@ -501,11 +515,12 @@ async function refreshUserBalance(triggerBtn) {
     return;
   }
   isRefreshingBalance = true;
-  const btns = document.querySelectorAll("[data-refresh-balance]");
+  const btns = document.querySelectorAll("[data-refresh-balance], [data-nx-refresh]");
   btns.forEach((b) => {
     b.classList.add("spinning");
     b.disabled = true;
   });
+  if (triggerBtn) triggerBtn.classList.add("spinning");
   const startedAt = Date.now();
   try {
     const snap = await getDoc(doc(db, "users", state.user.uid));
@@ -513,17 +528,199 @@ async function refreshUserBalance(triggerBtn) {
       state.profile = { ...state.profile, ...snap.data() };
     }
     const elapsed = Date.now() - startedAt;
-    if (elapsed < 500) {
-      await new Promise((res) => setTimeout(res, 500 - elapsed));
+    if (elapsed < 300) {
+      await new Promise((res) => setTimeout(res, 300 - elapsed));
     }
-    showToast(isBn ? "ব্যালেন্স আপডেট হয়েছে!" : "Balance refreshed!");
+    showToast(isBn ? "রিফ্রেশ সম্পন্ন হয়েছে!" : "Refreshed successfully!");
   } catch (err) {
     console.warn("Balance refresh failed:", err);
-    showToast(isBn ? "ব্যালেন্স আপডেট করা যায়নি। আবার চেষ্টা করুন।" : "Could not refresh balance. Please try again.", true);
+    showToast(isBn ? "আপডেট করা যায়নি। আবার চেষ্টা করুন।" : "Could not refresh. Please try again.", true);
   } finally {
     isRefreshingBalance = false;
     renderApp();
   }
+}
+
+// ---------- SCREENSHOT 1 & 2 HELPERS (HISTORY & POSTED JOBS) ----------
+const NX_SVG = {
+  cashHero: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>`,
+  bankLine: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/></svg>`,
+  calendarSm: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  trendUp: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+  eye: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  checkCircleOutline: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.8-4.8"/></svg>`,
+  trash: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+  plus: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  hourglass: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>`,
+  checkTiny: `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.3-4.1-4.1 1.4-1.4 2.7 2.7 5.7-5.7 1.4 1.4z"/></svg>`,
+  closeTiny: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  briefcase: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 0h-4V4h4v2z"/></svg>`
+};
+
+function maskPhoneNumber(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "—";
+  if (s.length <= 7) return s;
+  return `${s.slice(0, 4)}***${s.slice(-4)}`;
+}
+
+function formatEnHistoryDate(ts) {
+  if (!ts) return "—";
+  try {
+    const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+    const day = String(d.getDate()).padStart(2, "0");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const mon = months[d.getMonth()] || "";
+    const yr = d.getFullYear();
+    let hr = d.getHours();
+    const ampm = hr >= 12 ? "PM" : "AM";
+    hr = hr % 12 || 12;
+    const min = String(d.getMinutes()).padStart(2, "0");
+    return `${day} ${mon} ${yr}, ${String(hr).padStart(2, "0")}:${min} ${ampm}`;
+  } catch {
+    return "";
+  }
+}
+
+function formatShortJobDate(ts) {
+  if (!ts) return "—";
+  try {
+    const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+    const day = String(d.getDate()).padStart(2, "0");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${day} ${months[d.getMonth()] || ""}, ${d.getFullYear()}`;
+  } catch {
+    return "";
+  }
+}
+
+function renderNxHistoryHeroHtml(kind, isBn) {
+  const isDep = kind === "DEPOSIT";
+  const title = isDep ? "DEPOSIT HISTORY" : "WITHDRAW HISTORY";
+  const sub = isDep
+    ? (isBn ? "আপনার ডিপোজিটের সকল রেকর্ড ও স্ট্যাটাস" : "All your deposit records & status")
+    : (isBn ? "আপনার টাকা উত্তোলনের সকল রেকর্ড ও স্ট্যাটাস" : "All your withdraw records & status");
+  return `
+    <div class="nx-hist-hero">
+      <div class="nx-hist-hero-icon">${NX_SVG.cashHero}</div>
+      <h3 class="nx-hist-hero-title">${title}</h3>
+      <p class="nx-hist-hero-sub">${sub}</p>
+      <div class="nx-hist-hero-actions">
+        <button type="button" class="nx-refresh-btn" data-nx-refresh aria-label="${isBn ? "হিস্টোরি রিফ্রেশ করুন" : "Refresh history"}">
+          ${APK_SVG.refresh}
+          <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderNxHistoryCardHtml(item, kind, idx, isBn) {
+  const isDep = kind === "DEPOSIT";
+  const rawSt = String(item.status || "PENDING").toUpperCase();
+  const stGroup = ["APPROVED", "COMPLETED", "VERIFIED"].includes(rawSt)
+    ? "approved"
+    : rawSt === "REJECTED"
+      ? "rejected"
+      : "pending";
+  const stLabel = stGroup === "approved"
+    ? `${NX_SVG.checkTiny}<span>APPROVED</span>`
+    : stGroup === "rejected"
+      ? `${NX_SVG.closeTiny}<span>REJECTED</span>`
+      : `${NX_SVG.hourglass}<span>PENDING</span>`;
+  const mRaw = String(item.method || "BKASH").toUpperCase();
+  const methodTitle = mRaw.includes("NAGAD") ? "NAGAD PERSONAL" : mRaw.includes("ROCKET") ? "ROCKET PERSONAL" : "BKASH PERSONAL";
+  const numLabel = isDep ? (isBn ? "প্রেরক নম্বর:" : "Sender No:") : (isBn ? "রিসিভার নম্বর:" : "Receiver No:");
+  const pillText = isDep
+    ? (item.senderNumber ? maskPhoneNumber(item.senderNumber) : (item.transactionId || "—"))
+    : maskPhoneNumber(item.accountNumber);
+  const amtNum = Number(item.amount || 0).toFixed(2);
+  const amtText = isDep ? `+ ৳${amtNum}` : `- ৳${amtNum}`;
+  const icoTheme = idx % 3 === 2 ? "pink" : "blue";
+  const dateStr = formatEnHistoryDate(item.createdAt || item.updatedAt);
+  const feeLine = !isDep
+    ? (() => {
+        const wf = calcWithdrawFee(item.amount || 0);
+        return `<div class="nx-hist-fee-note"><span>${isBn ? "কমিশন ১০%:" : "Fee 10%:"} <strong class="fee">-৳${wf.fee.toLocaleString("en-US")}</strong></span><span>${isBn ? "প্রাপ্য:" : "Net:"} <strong class="net">৳${wf.net.toLocaleString("en-US")}</strong></span></div>`;
+      })()
+    : (item.transactionId ? `<div class="nx-hist-fee-note"><span>TrxID: <strong>${escapeHtml(item.transactionId)}</strong></span></div>` : "");
+
+  return `
+    <article class="nx-hist-card status-${stGroup}">
+      <div class="nx-hist-left">
+        <div class="nx-hist-icon-box ${icoTheme}">${NX_SVG.bankLine}</div>
+        <div class="nx-hist-meta">
+          <div class="nx-hist-method">${escapeHtml(methodTitle)}</div>
+          <div class="nx-hist-lbl">${numLabel}</div>
+          <span class="nx-hist-num-pill">${escapeHtml(pillText)}</span>
+          <div class="nx-hist-date">${NX_SVG.calendarSm}<span>${escapeHtml(dateStr)}</span></div>
+          ${feeLine}
+        </div>
+      </div>
+      <div class="nx-hist-right">
+        <div class="nx-hist-amt ${isDep ? "credit" : "debit"}">${amtText}</div>
+        <span class="nx-hist-status-pill ${stGroup}">${stLabel}</span>
+      </div>
+    </article>
+  `;
+}
+
+function renderNxPostedJobCardHtml(job, isBn) {
+  const allSubs = (state.creatorSubmissions || []).filter((s) => s.jobId === job.id);
+  const pendingCnt = allSubs.filter((s) => String(s.status || "").toUpperCase() === "PENDING").length;
+  const doneCnt = Number(job.completedSpots || 0);
+  const limitCnt = Math.max(1, Number(job.totalSpots || 1));
+  const budgetAmt = Number(job.totalBudget || (Number(job.rewardPerSpot || 0) * limitCnt)).toFixed(2);
+  const rawSt = String(job.status || "ACTIVE").toUpperCase();
+  const stGroup = rawSt === "PENDING" ? "pending" : rawSt === "REJECTED" ? "rejected" : "approved";
+  const stText = rawSt === "ACTIVE" || rawSt === "APPROVED" ? "APPROVED" : rawSt === "COMPLETED" ? "COMPLETED" : rawSt;
+  const dateStr = formatShortJobDate(job.createdAt || job.updatedAt);
+
+  return `
+    <article class="nx-pj-card">
+      <h3 class="nx-pj-title">${escapeHtml(job.title)}</h3>
+      <div class="nx-pj-meta-row">
+        <span class="nx-pj-dot ${stGroup}" aria-hidden="true"></span>
+        <span class="nx-pj-status-pill ${stGroup}">${escapeHtml(stText)}</span>
+        <span class="nx-pj-date">${NX_SVG.calendarSm}<span>${escapeHtml(dateStr)}</span></span>
+      </div>
+      <div class="nx-pj-actions">
+        <button type="button" class="nx-pj-ico-btn analytics" data-pj-analytics="${escapeHtml(job.id)}" aria-label="${isBn ? "জব রিপোর্ট" : "Job analytics"}" title="${isBn ? "রিপোর্ট" : "Analytics"}">
+          ${NX_SVG.trendUp}
+        </button>
+        <button type="button" class="nx-pj-ico-btn view" data-pj-preview="${escapeHtml(job.id)}" aria-label="${isBn ? "কাজটি দেখুন" : "View job"}" title="${isBn ? "বিস্তারিত" : "Preview"}">
+          ${NX_SVG.eye}
+        </button>
+        <button type="button" class="nx-pj-proofs-btn" data-pj-proofs="${escapeHtml(job.id)}">
+          ${NX_SVG.checkCircleOutline}
+          <span>PROOFS</span>
+          ${pendingCnt > 0 ? `<span class="nx-pj-proofs-badge">${pendingCnt}</span>` : ""}
+        </button>
+        ${job.creatorRole === "USER" && job.creatorUid === state.user?.uid ? `
+          <button type="button" class="nx-pj-ico-btn del" data-delete-own-job="${escapeHtml(job.id)}" aria-label="${isBn ? "কাজ ডিলিট করুন" : "Delete job"}" title="${isBn ? "ডিলিট" : "Delete"}">
+            ${NX_SVG.trash}
+          </button>` : ""}
+      </div>
+      <div class="nx-pj-stats-box">
+        <div class="nx-pj-stat-col">
+          <span>BUDGET</span>
+          <strong class="budget">৳${budgetAmt}</strong>
+        </div>
+        <div class="nx-pj-stat-col">
+          <span>LIMIT</span>
+          <strong>${limitCnt}</strong>
+        </div>
+        <div class="nx-pj-stat-col">
+          <span>PENDING</span>
+          <strong class="pending">${pendingCnt}</strong>
+        </div>
+        <div class="nx-pj-stat-col">
+          <span>DONE</span>
+          <strong class="done">${doneCnt}</strong>
+        </div>
+      </div>
+    </article>
+  `;
 }
 
 function mapAuthError(err) {
@@ -2638,14 +2835,14 @@ function renderJobHistoryView() {
               <div class="tx-desc">${escapeHtml(sub.workProof)}</div>
               ${imgs.length ? `<div class="review-proof-grid">${imgs.map((src) => `<img src="${src}" alt="Proof" data-zoom-img="${src}" />`).join("")}</div>` : ""}
               ${sub.status === "PENDING" ? `
-                <div class="btn-row">
-                  <button type="button" class="btn-success" data-review-sub="${escapeHtml(sub.id)}" data-review-action="APPROVED">অনুমোদন (৳${Number(sub.rewardAmount || 0)})</button>
-                  <button type="button" class="btn-danger" data-review-sub="${escapeHtml(sub.id)}" data-review-action="REJECTED">বাতিল</button>
+                <div class="nx-proof-action-bar">
+                  <button type="button" class="nx-proof-approve-btn" data-review-sub="${escapeHtml(sub.id)}" data-review-action="APPROVED">✅ অনুমোদন (৳${Number(sub.rewardAmount || 0)})</button>
+                  <button type="button" class="nx-proof-reject-btn" data-review-sub="${escapeHtml(sub.id)}" data-review-action="REJECTED">❌ বাতিল</button>
                 </div>
               ` : ""}
             </div>
           `;
-        }).join("") : `<div class="empty-state" style="margin-top:10px;">এখনো কেউ কাজ জমা দেয়নি।</div>`}
+        }).join("") : `<div class="empty-state" style="margin-top:10px;">এখনো কেউ কাজ জমা দেয়নি।</div>`}
       </div>
     `;
   } else if (tab === "submitted") {
@@ -2663,24 +2860,22 @@ function renderJobHistoryView() {
       </div>
     `).join("") : `<div class="empty-state">আপনি এখনো কোনো কাজ জমা দেননি।</div>`;
   } else {
-    bodyHtml = state.myCreatedJobs.length ? state.myCreatedJobs.map((job) => {
-      const pendingCnt = state.creatorSubmissions.filter((s) => s.jobId === job.id && s.status === "PENDING").length;
-      return `
-        <div class="pkg-card">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <strong style="font-size:0.98rem;">${escapeHtml(job.title)}</strong>
-            ${statusPillHtml(job.status)}
-          </div>
-          <div class="spots-text" style="margin-top:4px;">সম্পন্ন: ${Number(job.completedSpots || 0)}/${Number(job.totalSpots || 0)} • বাজেট: ৳${Number(job.totalBudget || 0)}</div>
-          <div class="btn-row">
-            <button type="button" class="pill-cta" data-open-review="${escapeHtml(job.id)}">
-              জমা দেখুন ${pendingCnt > 0 ? `(${pendingCnt} পেন্ডিং)` : ""}
-            </button>
-            <button type="button" class="btn-danger btn-sm" data-delete-own-job="${escapeHtml(job.id)}">ডিলিট করুন</button>
-          </div>
+    const isBn = state.lang !== "en";
+    bodyHtml = `
+      <div class="nx-pj-head">
+        <div class="nx-pj-head-left">
+          <span class="nx-pj-head-icon">${NX_SVG.briefcase}</span>
+          <div class="nx-pj-head-title">MY POSTED JOBS<br/>(${state.myCreatedJobs.length})</div>
         </div>
-      `;
-    }).join("") : `<div class="empty-state">আপনি এখনো কোনো কাজ পোস্ট করেননি।</div>`;
+        <button type="button" class="nx-pj-post-btn" id="jh-go-post-new-btn">
+          ${NX_SVG.plus}
+          <span class="ul">POST<br/>NEW</span>
+        </button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        ${state.myCreatedJobs.length ? state.myCreatedJobs.map((job) => renderNxPostedJobCardHtml(job, isBn)).join("") : `<div class="empty-state">আপনি এখনো কোনো কাজ পোস্ট করেননি।</div>`}
+      </div>
+    `;
   }
 
   return `
@@ -3103,26 +3298,10 @@ function renderDepositView() {
         ${isBn ? "রিচার্জ রিকোয়েস্ট জমা দিন" : "Submit Deposit Request"}
       </button>
 
-      <div class="apk-sub-head left">${isBn ? "রিচার্জ হিস্টোরি" : "Deposit History"}</div>
-      ${state.deposits.length ? state.deposits.map((d) => {
-        const done = ["APPROVED", "COMPLETED", "VERIFIED"].includes(String(d.status || "").toUpperCase());
-        const mName = d.method === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
-        return `
-          <div class="apk-tl-card">
-            <div class="apk-tl-head">
-              <div style="min-width:0;flex:1;">
-                <strong style="font-size:0.92rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(mName)} • TrxID: ${escapeHtml(d.transactionId)}</strong>
-                <div style="font-size:0.76rem;color:#64748B;">${isBn ? "প্রেরক:" : "From:"} ${escapeHtml(d.senderNumber || "")}</div>
-                <div style="font-size:0.72rem;color:#94A3B8;">${escapeHtml(formatTimestamp(d.createdAt))}</div>
-                ${done ? `<div class="apk-success-chip-bar">${CHECK_SVG}<span>${isBn ? "আপনার ডিপোজিট সফল হয়েছে" : "Deposit credited successfully"}</span></div>` : ""}
-              </div>
-              <div style="text-align:right;flex-shrink:0;">
-                <div style="color:#16A34A;font-size:1rem;font-weight:900;">৳${Number(d.amount || 0)}</div>
-                <div style="margin-top:4px;">${statusPillHtml(d.status)}</div>
-              </div>
-            </div>
-          </div>`;
-      }).join("") : `<div class="empty-state">${isBn ? "কোনো ডিপোজিট হিস্টোরি নেই।" : "No deposit history yet."}</div>`}
+      ${renderNxHistoryHeroHtml("DEPOSIT", isBn)}
+      <div class="nx-hist-list">
+        ${state.deposits.length ? state.deposits.map((d, idx) => renderNxHistoryCardHtml(d, "DEPOSIT", idx, isBn)).join("") : `<div class="empty-state">${isBn ? "কোনো ডিপোজিট হিস্টোরি নেই।" : "No deposit history yet."}</div>`}
+      </div>
     </div>
   `;
 }
@@ -3227,43 +3406,10 @@ function renderWithdrawView() {
         ${isBn ? "উত্তোলন রিকোয়েস্ট পাঠান" : "Submit Withdraw Request"}
       </button>
 
-      <div class="apk-sub-head left">${isBn ? "উত্তোলন হিস্টোরি" : "Withdraw History"}</div>
-      ${cashouts.length ? cashouts.map((wd) => {
-        const tl = formatTimelineDetails(wd.createdAt || wd.updatedAt);
-        const wLabel = wd.method === "BKASH" ? (isBn ? "বিকাশ" : "bKash") : (isBn ? "নগদ" : "Nagad");
-        const wImg = wd.method === "BKASH" ? "assets/bkash.jpg" : "assets/nagad.jpg";
-        const done = ["APPROVED", "COMPLETED", "VERIFIED"].includes(String(wd.status || "").toUpperCase());
-        return `
-          <div class="apk-tl-card">
-            <div class="apk-tl-head">
-              <div class="apk-tl-head-left">
-                <span class="apk-mini-logo-badge" style="width:42px;height:42px;"><img src="${wImg}" alt="${escapeHtml(wLabel)}" /></span>
-                <div style="min-width:0;">
-                  <strong style="font-size:0.94rem;color:#0F172A;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(wLabel)} • ${escapeHtml(wd.accountNumber)}</strong>
-                  <div style="font-size:0.76rem;color:#D97706;font-weight:700;">${escapeHtml(tl.rel)}</div>
-                </div>
-              </div>
-              <span class="apk-tl-amt-chip">৳${Number(wd.amount || 0)}</span>
-            </div>
-            <div class="apk-tl-grid-v2">
-              <div class="apk-tl-box"><span class="apk-tl-ico blue">${APK_SVG.history}</span><div style="min-width:0;"><small>${isBn ? "কখন উত্তোলন করেছেন" : "Requested"}</small><strong>${escapeHtml(tl.rel)}</strong></div></div>
-              <div class="apk-tl-box"><span class="apk-tl-ico amber">${APK_SVG.clock}</span><div style="min-width:0;"><small>${isBn ? "কোন সময়" : "Time"}</small><strong>${escapeHtml(tl.time)}</strong></div></div>
-              <div class="apk-tl-box"><span class="apk-tl-ico green">${APK_SVG.calendar}</span><div style="min-width:0;"><small>${isBn ? "কোন তারিখে" : "Date"}</small><strong>${escapeHtml(tl.date)}</strong></div></div>
-              <div class="apk-tl-box"><span class="apk-tl-ico indigo">${APK_SVG.calendar}</span><div style="min-width:0;"><small>${isBn ? "কোন দিনে" : "Day"}</small><strong>${escapeHtml(tl.day)}</strong></div></div>
-            </div>
-            ${(() => {
-              const wf = calcWithdrawFee(wd.amount || 0);
-              return `<div class="nx-wd-hist-fee">
-                <span>${isBn ? "কমিশন (১০%):" : "Fee (10%):"} <strong class="fee">-৳${wf.fee.toLocaleString("en-US")}</strong></span>
-                <span>${isBn ? "প্রাপ্য:" : "Net:"} <strong class="net">৳${wf.net.toLocaleString("en-US")}</strong></span>
-              </div>`;
-            })()}
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
-              ${done ? `<div class="apk-success-chip-bar" style="margin-top:0;">${CHECK_SVG}<span>${isBn ? "আপনার উত্তোলন পুনরায় সফল হয়েছে" : "Withdrawal completed"}</span></div>` : `<span></span>`}
-              ${statusPillHtml(wd.status)}
-            </div>
-          </div>`;
-      }).join("") : `<div class="empty-state">${isBn ? "কোনো উত্তোলন হিস্টোরি নেই।" : "No withdraw history yet."}</div>`}
+      ${renderNxHistoryHeroHtml("WITHDRAW", isBn)}
+      <div class="nx-hist-list">
+        ${cashouts.length ? cashouts.map((wd, idx) => renderNxHistoryCardHtml(wd, "WITHDRAW", idx, isBn)).join("") : `<div class="empty-state">${isBn ? "কোনো উত্তোলন হিস্টোরি নেই।" : "No withdraw history yet."}</div>`}
+      </div>
     </div>
   `;
 }
@@ -3489,17 +3635,19 @@ function renderCategoryHistoryView() {
     }).join("") : `<div class="empty-state">${isBn ? "কোনো উত্তোলন হিস্টোরি নেই।" : "No withdraw timeline yet."}</div>`;
   } else if (cat === "WITHDRAW") {
     const wds = state.withdrawals.filter((w) => !String(w.method || "").startsWith("RECHARGE_"));
-    bodyHtml = wds.length ? wds.map((wd) => `
-      <div class="tx-card">
-        <div><div class="tx-title">${escapeHtml(wd.method)} • ${escapeHtml(wd.accountNumber)}</div><div class="tx-desc">${escapeHtml(formatTimestamp(wd.createdAt))}</div></div>
-        <div class="tx-status-col"><div class="tx-amount debit">-৳${Number(wd.amount || 0)}</div>${statusPillHtml(wd.status)}</div>
-      </div>`).join("") : `<div class="empty-state">${isBn ? "কোনো উত্তোলন হিস্টোরি নেই।" : "No withdrawals yet."}</div>`;
+    bodyHtml = `
+      ${renderNxHistoryHeroHtml("WITHDRAW", isBn)}
+      <div class="nx-hist-list">
+        ${wds.length ? wds.map((wd, idx) => renderNxHistoryCardHtml(wd, "WITHDRAW", idx, isBn)).join("") : `<div class="empty-state">${isBn ? "কোনো উত্তোলন হিস্টোরি নেই।" : "No withdrawals yet."}</div>`}
+      </div>
+    `;
   } else if (cat === "DEPOSIT") {
-    bodyHtml = state.deposits.length ? state.deposits.map((dp) => `
-      <div class="tx-card">
-        <div><div class="tx-title">${escapeHtml(dp.method)} • ${escapeHtml(dp.transactionId)}</div><div class="tx-desc">${escapeHtml(dp.senderNumber || "")} • ${escapeHtml(formatTimestamp(dp.createdAt))}</div></div>
-        <div class="tx-status-col"><div class="tx-amount credit">+৳${Number(dp.amount || 0)}</div>${statusPillHtml(dp.status)}</div>
-      </div>`).join("") : `<div class="empty-state">${isBn ? "কোনো ডিপোজিট হিস্টোরি নেই।" : "No deposits yet."}</div>`;
+    bodyHtml = `
+      ${renderNxHistoryHeroHtml("DEPOSIT", isBn)}
+      <div class="nx-hist-list">
+        ${state.deposits.length ? state.deposits.map((dp, idx) => renderNxHistoryCardHtml(dp, "DEPOSIT", idx, isBn)).join("") : `<div class="empty-state">${isBn ? "কোনো ডিপোজিট হিস্টোরি নেই।" : "No deposits yet."}</div>`}
+      </div>
+    `;
   } else if (cat === "MOBILE_RECHARGE") {
     const rcs = state.withdrawals.filter((w) => String(w.method || "").startsWith("RECHARGE_"));
     bodyHtml = rcs.length ? rcs.map((rc) => `
@@ -4857,48 +5005,30 @@ function renderJobPostPage() {
   const sendSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>`;
 
   if (mode === "list") {
+    const isBn = state.lang !== "en";
     return `
       <div class="jp-page">
-        <div class="jp-list-head">
-          <div class="jp-list-title">${briefcaseSvg}<span>আমার পোস্ট করা জব (${myJobs.length})</span></div>
-          <button type="button" class="jp-new-btn" id="jp-go-new-btn">+ নতুন পোস্ট</button>
+        <div class="nx-pj-head">
+          <div class="nx-pj-head-left">
+            <span class="nx-pj-head-icon">${briefcaseSvg}</span>
+            <div class="nx-pj-head-title">MY POSTED JOBS<br/>(${myJobs.length})</div>
+          </div>
+          <button type="button" class="nx-pj-post-btn" id="jp-go-new-btn">
+            ${NX_SVG.plus}
+            <span class="ul">POST<br/>NEW</span>
+          </button>
         </div>
-        ${myJobs.length ? myJobs.map((j) => {
-          const done = Number(j.completedSpots || 0);
-          const total = Math.max(1, Number(j.totalSpots || 1));
-          const pct = Math.min(100, Math.round((done / total) * 100));
-          const pendingCount = (state.creatorSubmissions || []).filter((s) => s.jobId === j.id && s.status === "PENDING").length;
-          const thumb = safeDataImage(j.sampleImageBase64);
-          return `
-            <button type="button" class="jp-job-card" data-jp-open-detail="${escapeHtml(j.id)}">
-              <div class="jp-job-card-top">
-                ${thumb ? `<img src="${thumb}" alt="${escapeHtml(j.title)}" class="jp-job-thumb" />` : `<div class="jp-job-thumb" style="display:flex;align-items:center;justify-content:center;background:#ffeef4;color:#ec0f65;font-size:1.3rem;">${JOB_ICONS[j.category] || "💼"}</div>`}
-                <div style="min-width:0;flex:1;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-                    <span class="jp-cat-pill">${escapeHtml(JOB_CATEGORIES[j.category] || j.category)}${j.subCategory ? ` • ${escapeHtml(j.subCategory)}` : ""}</span>
-                    ${statusPillHtml(j.status || "ACTIVE")}
-                  </div>
-                  <strong style="display:block;font-size:0.98rem;color:#0f172a;line-height:1.35;">${escapeHtml(j.title)}</strong>
-                  <div class="spots-text" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;">
-                    <span>মোট খরচ: <strong>৳${Number(j.totalBudget || 0).toFixed(2)}</strong></span>
-                    ${pendingCount > 0 ? `<span class="jp-pending-badge">পেন্ডিং ${pendingCount}</span>` : ""}
-                  </div>
-                </div>
-              </div>
-              <div>
-                <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;color:#475569;margin-bottom:4px;">
-                  <span>সম্পূর্ণ হয়েছে: ${done} / ${total}</span>
-                  <span>${pct}%</span>
-                </div>
-                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-              </div>
-            </button>
-          `;
-        }).join("") : `
+        <div style="display:flex;justify-content:flex-end;margin:-6px 0 4px;">
+          <button type="button" class="nx-refresh-btn" data-nx-refresh aria-label="${isBn ? "রিফ্রেশ করুন" : "Refresh"}">
+            ${APK_SVG.refresh}
+            <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
+          </button>
+        </div>
+        ${myJobs.length ? myJobs.map((j) => renderNxPostedJobCardHtml(j, isBn)).join("") : `
           <div class="jp-empty-card">
             <div class="jp-empty-circle">${folderXSvg}</div>
             <h3>এখনো কোনো জব পোস্ট করা হয়নি</h3>
-            <p>আপনি এখনো কোনো জব পোস্ট করেননি। শুরু করতে 'নতুন পোস্ট' চাপুন!</p>
+            <p>আপনি এখনো কোনো জব পোস্ট করেননি। শুরু করতে 'POST NEW' চাপুন!</p>
           </div>
         `}
       </div>
@@ -4982,26 +5112,26 @@ function renderJobPostPage() {
             : (sub.proofImageBase64 ? [sub.proofImageBase64] : []);
           const dt = sub.createdAt?.toDate ? sub.createdAt.toDate().toLocaleString("bn-BD") : "";
           return `
-            <div class="pkg-card">
+            <div class="nx-proof-card">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
                 <div>
-                  <strong style="font-size:0.95rem;color:#0f172a;">${escapeHtml(sub.workerName || "Worker")}</strong>
+                  <strong style="font-size:0.98rem;color:#0f172a;">${escapeHtml(sub.workerName || "Worker")}</strong>
                   ${dt ? `<div class="spots-text" style="margin-top:2px;">${escapeHtml(dt)}</div>` : ""}
                 </div>
                 ${statusPillHtml(sub.status || "PENDING")}
               </div>
-              ${sub.workProof ? `<div class="spots-text" style="margin-top:8px;color:#334155;background:#f8fafc;padding:9px 11px;border-radius:10px;border:1px solid #e2e8f0;white-space:pre-line;word-break:break-word;">${escapeHtml(sub.workProof)}</div>` : ""}
+              ${sub.workProof ? `<div class="spots-text" style="color:#334155;background:#f8fafc;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;white-space:pre-line;word-break:break-word;">${escapeHtml(sub.workProof)}</div>` : ""}
               ${imgs.length ? `
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   ${imgs.map((b64) => {
                     const src = safeDataImage(b64);
-                    return src ? `<img src="${src}" alt="প্রুফ" data-zoom-img="${src}" style="width:82px;height:82px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1;cursor:pointer;" />` : "";
+                    return src ? `<img src="${src}" alt="প্রুফ" data-zoom-img="${src}" style="width:92px;height:92px;object-fit:cover;border-radius:12px;border:1px solid #cbd5e1;cursor:pointer;" />` : "";
                   }).join("")}
                 </div>` : ""}
               ${sub.status === "PENDING" ? `
-                <div class="btn-row" style="margin-top:10px;">
-                  <button type="button" class="btn-success btn-sm" data-review-sub="${escapeHtml(sub.id)}" data-review-action="APPROVED">✅ অনুমোদন</button>
-                  <button type="button" class="btn-danger btn-sm" data-review-sub="${escapeHtml(sub.id)}" data-review-action="REJECTED">❌ বাতিল</button>
+                <div class="nx-proof-action-bar">
+                  <button type="button" class="nx-proof-approve-btn" data-review-sub="${escapeHtml(sub.id)}" data-review-action="APPROVED">✅ অনুমোদন / সম্পন্ন</button>
+                  <button type="button" class="nx-proof-reject-btn" data-review-sub="${escapeHtml(sub.id)}" data-review-action="REJECTED">❌ বাতিল</button>
                 </div>` : ""}
             </div>
           `;
@@ -6116,6 +6246,86 @@ function bindAppEvents(root) {
     });
   });
 
+  // Posted Jobs Screenshot-2 Buttons (Analytics / Preview / Proofs / Post New / Refresh)
+  root.querySelectorAll("[data-nx-refresh]").forEach((btn) => {
+    btn.addEventListener("click", () => refreshUserBalance(btn));
+  });
+  root.querySelector("#jh-go-post-new-btn")?.addEventListener("click", () => {
+    resetJobPostDraft();
+    state.jobPostMode = "wizard";
+    openSubView("job_post");
+  });
+  root.querySelectorAll("[data-pj-proofs]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const jobId = btn.dataset.pjProofs;
+      state.jobDetailId = jobId;
+      state.jobDetailFilter = "ALL";
+      state.jobPostMode = "detail";
+      openSubView("job_post");
+    });
+  });
+  root.querySelectorAll("[data-pj-analytics]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const job = state.myCreatedJobs.find((j) => j.id === btn.dataset.pjAnalytics);
+      if (!job) return;
+      const subs = (state.creatorSubmissions || []).filter((s) => s.jobId === job.id);
+      const pending = subs.filter((s) => s.status === "PENDING").length;
+      const approved = subs.filter((s) => s.status === "APPROVED").length;
+      const rejected = subs.filter((s) => s.status === "REJECTED").length;
+      const total = Math.max(1, Number(job.totalSpots || 1));
+      const done = Number(job.completedSpots || 0);
+      const pct = Math.min(100, Math.round((done / total) * 100));
+      const base = Number(job.rewardPerSpot || 0) * total;
+      const fee = Number(job.systemFee || Math.round(base * 0.1));
+      const budget = Number(job.totalBudget || (base + fee));
+      openModal(`
+        <div class="modal-header"><strong>জব রিপোর্ট</strong><button type="button" class="modal-close-btn" data-close-modal>✕</button></div>
+        <h3 style="font-size:1rem;font-weight:900;color:#0f172a;margin-bottom:10px;">${escapeHtml(job.title)}</h3>
+        <div class="jp-stats-grid" style="margin-bottom:12px;">
+          <div class="jp-stat-box"><span>লিমিট</span><strong>${total}</strong></div>
+          <div class="jp-stat-box done"><span>সম্পন্ন</span><strong>${done}</strong></div>
+          <div class="jp-stat-box pend"><span>পেন্ডিং</span><strong>${pending}</strong></div>
+          <div class="jp-stat-box left"><span>বাতিল</span><strong>${rejected}</strong></div>
+        </div>
+        <div style="font-size:0.84rem;font-weight:800;color:#334155;display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span>কাজের অগ্রগতি</span><span>${pct}%</span>
+        </div>
+        <div class="progress-track" style="height:10px;margin-bottom:12px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="jp-budget-box" style="margin:0;">
+          <div class="jp-budget-row"><span>অনুমোদিত জমা</span><strong>${approved}</strong></div>
+          <div class="jp-budget-row"><span>মূল খরচ</span><strong>৳${base.toFixed(2)}</strong></div>
+          <div class="jp-budget-row"><span>সিস্টেম ফি</span><strong>৳${fee.toFixed(2)}</strong></div>
+          <div class="jp-budget-divider"></div>
+          <div class="jp-budget-row total"><span>মোট বাজেট</span><strong>৳${budget.toFixed(2)}</strong></div>
+        </div>
+      `);
+    });
+  });
+  root.querySelectorAll("[data-pj-preview]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const job = state.myCreatedJobs.find((j) => j.id === btn.dataset.pjPreview);
+      if (!job) return;
+      const thumb = safeDataImage(job.sampleImageBase64);
+      openModal(`
+        <div class="modal-header"><strong>জব প্রিভিউ</strong><button type="button" class="modal-close-btn" data-close-modal>✕</button></div>
+        <h3 style="font-size:1.05rem;font-weight:900;color:#0f172a;margin-bottom:6px;">${escapeHtml(job.title)}</h3>
+        <div class="spots-text" style="margin-bottom:10px;">পুরস্কার: <strong style="color:#ec0f65;">৳${Number(job.rewardPerSpot || 0)}</strong> • মোট স্পট: <strong>${Number(job.totalSpots || 0)}</strong></div>
+        ${thumb ? `<img src="${thumb}" alt="Preview" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px;" />` : ""}
+        <div style="font-size:0.9rem;color:#334155;line-height:1.55;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:11px;white-space:pre-line;margin-bottom:12px;">${escapeHtml(job.description || "")}</div>
+        <button type="button" class="nx-pj-proofs-btn" style="width:100%;" id="modal-open-proofs-btn">
+          ${NX_SVG.checkCircleOutline}<span>PROOFS ও অনুমোদন দেখুন</span>
+        </button>
+      `);
+      document.getElementById("modal-open-proofs-btn")?.addEventListener("click", () => {
+        closeModal();
+        state.jobDetailId = job.id;
+        state.jobDetailFilter = "ALL";
+        state.jobPostMode = "detail";
+        openSubView("job_post");
+      });
+    });
+  });
+
   // Watch Ads
   root.querySelector("#open-post-ad-btn")?.addEventListener("click", openPostAdModal);
   root.querySelectorAll("[data-open-ad]").forEach((btn) => {
@@ -6287,14 +6497,18 @@ function bindAppEvents(root) {
         updatedAt: serverTimestamp()
       });
       await batch.commit();
-      showToast(`৳${bdt} মূল ব্যালেন্সে যোগ হয়েছে!`);
+      showToast(
+        state.lang !== "en"
+          ? `কনভার্ট হয়েছে! ৳${bdt.toFixed(2)} ব্যালেন্সে যোগ হয়েছে।`
+          : `Converted! ৳${bdt.toFixed(2)} added to your balance.`
+      );
       showActionSuccessModal(
         state.lang !== "en" ? "কনভার্ট সফল" : "Convert Successful",
         state.lang !== "en" ? "কয়েন কনভার্ট হয়ে মূল ব্যালেন্সে যোগ হয়েছে।" : "Coins converted to your main wallet.",
         `+৳${bdt}`
       );
     } catch (err) {
-      showToast(err?.message || "কনভার্ট করা যায়নি।", true);
+      showToast(err?.message || (state.lang !== "en" ? "কনভার্ট করা যায়নি। পরে আবার চেষ্টা করুন।" : "Conversion failed. Please try again."), true);
     }
   });
 
@@ -7045,4 +7259,19 @@ document.addEventListener("touchend", (e) => {
   }
   _lastTouchEndMs = now;
 }, { passive: false });
+
+// ---------- Fast Button Tactile & Spin Feedback ----------
+document.addEventListener("click", (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!btn || btn.disabled) return;
+  btn.classList.add("nx-btn-clicking");
+  setTimeout(() => btn.classList.remove("nx-btn-clicking"), 130);
+  if (btn.matches("[data-refresh-balance], [data-nx-refresh], #captcha-refresh-btn, .nx-refresh-btn, .nx-pj-ico-btn.analytics, .nx-pj-post-btn")) {
+    btn.classList.remove("nx-btn-spin-once");
+    void btn.offsetWidth;
+    btn.classList.add("nx-btn-spin-once");
+    setTimeout(() => btn.classList.remove("nx-btn-spin-once"), 560);
+  }
+}, { passive: true });
+
 

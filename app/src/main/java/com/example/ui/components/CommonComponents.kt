@@ -98,6 +98,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import com.example.ui.theme.LocalBrandPalette
+import com.example.ui.theme.SkyCanvasBottom
+import com.example.ui.theme.SkyCanvasMid
+import com.example.ui.theme.SkyCanvasTop
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Forum
@@ -486,6 +492,60 @@ val SkyGradientBrush = Brush.verticalGradient(
     colors = listOf(SkyCanvasTop, SkyCanvasMid, SkyCanvasBottom)
 )
 
+fun Modifier.websiteWarmGridBackground(): Modifier = this.drawBehind {
+    // 1. Warm peach-cream-blush canvas gradient matching the website
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFFFF5E6),
+                Color(0xFFFFF0F4),
+                Color(0xFFFCE7EF)
+            )
+        )
+    )
+    // 2. Subtle grid lines (soft rose-peach tint)
+    val step = 36.dp.toPx()
+    val gridColor = Color(0x14EC0F65)
+    var x = 0f
+    while (x <= size.width) {
+        drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
+        x += step
+    }
+    var y = 0f
+    while (y <= size.height) {
+        drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+        y += step
+    }
+    // 3. Soft translucent floating pink orbs matching website screenshots
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0x45FF8AB8), Color(0x00FF8AB8)),
+            center = Offset(size.width * 0.94f, size.height * 0.14f),
+            radius = size.width * 0.36f
+        ),
+        radius = size.width * 0.36f,
+        center = Offset(size.width * 0.94f, size.height * 0.14f)
+    )
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0x38FFA8C5), Color(0x00FFA8C5)),
+            center = Offset(size.width * 0.08f, size.height * 0.32f),
+            radius = size.width * 0.32f
+        ),
+        radius = size.width * 0.32f,
+        center = Offset(size.width * 0.08f, size.height * 0.32f)
+    )
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0x30FFC266), Color(0x00FFC266)),
+            center = Offset(size.width * 0.25f, size.height * 0.85f),
+            radius = size.width * 0.42f
+        ),
+        radius = size.width * 0.42f,
+        center = Offset(size.width * 0.25f, size.height * 0.85f)
+    )
+}
+
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -519,30 +579,24 @@ fun LanguageToggleChip(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val brand = LocalBrandPalette.current
     Surface(
         onClick = onToggle,
         shape = RoundedCornerShape(50),
-        color = Color.White.copy(alpha = 0.94f),
-        border = BorderStroke(1.dp, AppBorderColor),
+        color = Color.White,
+        border = BorderStroke(1.5.dp, brand.primary),
         shadowElevation = 2.dp,
         modifier = modifier.testTag("language_toggle_button")
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp)
         ) {
-            Icon(
-                imageVector = Icons.Default.Language,
-                contentDescription = "Switch Language",
-                tint = MenuBlue,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(5.dp))
             Text(
-                text = if (currentLanguage == AppLanguage.BN) "বাংলা / EN" else "EN / বাংলা",
+                text = if (currentLanguage == AppLanguage.BN) "English" else "বাংলা",
                 style = MaterialTheme.typography.labelMedium,
-                color = TextPrimary,
-                fontWeight = FontWeight.SemiBold
+                color = brand.primary,
+                fontWeight = FontWeight.ExtraBold
             )
         }
     }
@@ -1845,6 +1899,7 @@ fun FloatingCheckInFab(
         label = "checkin_bob"
     )
 
+    val brand = LocalBrandPalette.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -1865,7 +1920,7 @@ fun FloatingCheckInFab(
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFFEC0F65), Color(0xFFEC0F65))
+                        listOf(brand.primary, brand.primaryDark)
                     )
                 )
                 .border(2.dp, Color.White, CircleShape)
@@ -1879,7 +1934,7 @@ fun FloatingCheckInFab(
         }
         Surface(
             shape = RoundedCornerShape(50),
-            color = Color(0xFFC8004E),
+            color = brand.primaryDark,
             shadowElevation = 4.dp,
             modifier = Modifier.offset(y = (-7).dp)
         ) {
@@ -1908,9 +1963,7 @@ fun <T> FloatingBottomNavBar(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val barBrush = Brush.horizontalGradient(
-        listOf(Color(0xFFEC0F65), Color(0xFFEC0F65), Color(0xFFEC0F65))
-    )
+    val brand = LocalBrandPalette.current
     val elevateCenter = items.size == 5
     Box(
         modifier = modifier
@@ -1922,11 +1975,12 @@ fun <T> FloatingBottomNavBar(
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
                 .shadow(
-                    elevation = 12.dp,
-                    ambientColor = Color(0x40166534),
-                    spotColor = Color(0x40166534)
+                    elevation = 14.dp,
+                    ambientColor = Color(0x280F172A),
+                    spotColor = Color(0x280F172A)
                 )
-                .background(barBrush)
+                .background(Color(0xFFF6F9FF))
+                .border(width = 1.dp, color = Color(0xFFE2E8F5))
                 .windowInsetsPadding(WindowInsets.navigationBars)
         ) {
             Row(
@@ -1934,7 +1988,7 @@ fun <T> FloatingBottomNavBar(
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 6.dp, vertical = 8.dp)
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
             ) {
                 items.forEachIndexed { idx, item ->
                     val isSelected = item.tab == selectedTab
@@ -1945,37 +1999,31 @@ fun <T> FloatingBottomNavBar(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { onSelect(item.tab) }
-                            .padding(top = 2.dp, bottom = 2.dp)
+                            .padding(top = 4.dp, bottom = 2.dp)
                             .testTag(item.testTag)
                     ) {
                         if (isCenterRaised) {
-                            Spacer(modifier = Modifier.height(34.dp))
+                            Spacer(modifier = Modifier.height(32.dp))
                         } else {
                             Box(
                                 contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(13.dp))
-                                    .background(
-                                        if (isSelected) Color.White.copy(alpha = 0.28f)
-                                        else Color.White.copy(alpha = 0.14f)
-                                    )
+                                modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(
                                     imageVector = item.icon,
                                     contentDescription = item.label,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(21.dp)
+                                    tint = if (isSelected) brand.primary else Color(0xFF475569),
+                                    modifier = Modifier.size(23.dp)
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = item.label,
                             fontSize = 10.sp,
                             lineHeight = 12.sp,
-                            fontWeight = if (isSelected || isCenterRaised) FontWeight.Bold else FontWeight.SemiBold,
-                            color = Color.White,
+                            fontWeight = if (isSelected || isCenterRaised) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            color = if (isSelected || isCenterRaised) brand.primary else Color(0xFF475569),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.Center
@@ -1992,26 +2040,27 @@ fun <T> FloatingBottomNavBar(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = 26.dp)
-                    .size(58.dp)
+                    .padding(bottom = 22.dp)
+                    .size(62.dp)
                     .shadow(
-                        elevation = 10.dp,
-                        shape = RoundedCornerShape(18.dp),
-                        ambientColor = Color(0x66166534),
-                        spotColor = Color(0x66166534)
+                        elevation = 12.dp,
+                        shape = CircleShape,
+                        ambientColor = brand.primaryGlow,
+                        spotColor = brand.primaryGlow
                     )
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(CircleShape)
                     .background(
-                        Brush.linearGradient(listOf(Color(0xFFEC0F65), Color(0xFFC8004E)))
+                        Brush.linearGradient(listOf(brand.primary.copy(alpha = 0.92f), brand.primary, brand.primaryDark))
                     )
-                    .border(3.5.dp, Color.White, RoundedCornerShape(18.dp))
+                    .border(3.5.dp, Color.White, CircleShape)
                     .clickable { onSelect(centerItem.tab) }
+                    .testTag(centerItem.testTag)
             ) {
                 Icon(
                     imageVector = centerItem.icon,
                     contentDescription = centerItem.label,
                     tint = Color.White,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(27.dp)
                 )
             }
         }

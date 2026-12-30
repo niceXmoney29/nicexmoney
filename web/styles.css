@@ -1241,24 +1241,122 @@ img {
   75% { transform: rotate(4deg); }
 }
 
-.toast-banner {
-  position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-  max-width: min(440px, calc(100vw - 24px));
-  padding: 12px 18px;
-  border-radius: 999px;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.9rem;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24);
-  text-align: center;
+@keyframes nxToastIn {
+  0% { opacity: 0; transform: translate(-50%, -14px) scale(0.98); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
-.toast-banner.ok { background: var(--success); }
-.toast-banner.err { background: var(--danger); }
+.toast-banner {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  width: calc(100vw - 24px);
+  max-width: 460px;
+  min-height: 70px;
+  padding: 18px 46px 18px 20px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.48;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14), 0 3px 10px rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  overflow: hidden;
+  animation: nxToastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-banner.hidden {
+  display: none !important;
+}
+
+.toast-banner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border-radius: 16px 0 0 16px;
+  background: #169853;
+}
+
+.toast-banner.ok {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.toast-banner.ok::before {
+  background: #169853;
+}
+
+.toast-banner.err {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.toast-banner.err::before {
+  background: #dc2626;
+}
+
+.nx-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.nx-toast-icon.ok {
+  color: #169853;
+}
+
+.nx-toast-icon.err {
+  color: #dc2626;
+}
+
+.nx-toast-msg {
+  flex: 1;
+  min-width: 0;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.48;
+  word-break: break-word;
+}
+
+.nx-toast-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.nx-toast-close:hover,
+.nx-toast-close:active {
+  background: #f1f5f9;
+  color: #0f172a;
+}
 
 .form-label {
   display: block;
@@ -9663,5 +9761,675 @@ body.app-mode::before {
   font-size: 1.15rem;
   font-weight: 900;
 }
+
+/* =====================================================================
+   FAST TACTILE BUTTONS + SPINNING REFRESH FEEDBACK
+   ===================================================================== */
+button,
+a,
+[role="button"],
+.nav-item,
+.jp-job-card,
+.job-card,
+.nx-hist-card,
+.nx-pj-card {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled),
+a[class*="btn"] {
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1), opacity 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.965);
+}
+
+@keyframes nxFastSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.nx-btn-spin-once svg,
+.nx-btn-spin-once .nx-spin-ico,
+.nx-refresh-btn.spinning svg,
+.apk-bal-refresh-btn.spinning svg {
+  animation: nxFastSpin 0.52s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.nx-btn-spin-once svg {
+  animation-iteration-count: 1;
+}
+
+.nx-btn-clicking {
+  transform: scale(0.95) !important;
+  opacity: 0.92;
+}
+
+.nx-inline-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: nxFastSpin 0.5s linear infinite;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.nx-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--brand-primary, #ec0f65);
+  border: 1.5px solid rgba(236, 15, 101, 0.24);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(236, 15, 101, 0.1);
+  cursor: pointer;
+}
+
+.nx-refresh-btn.spinning {
+  opacity: 0.82;
+  cursor: wait;
+}
+
+.nx-refresh-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* =====================================================================
+   SCREENSHOT 1: WITHDRAW & DEPOSIT HISTORY CARDS (EXACT PARITY)
+   ===================================================================== */
+.nx-hist-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 18px 12px 14px;
+  gap: 6px;
+}
+
+.nx-hist-hero-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff0f6;
+  color: var(--brand-primary, #ec0f65);
+  border: 1.5px solid rgba(236, 15, 101, 0.16);
+  box-shadow: 0 8px 18px rgba(236, 15, 101, 0.12);
+}
+
+.nx-hist-hero-title {
+  margin: 4px 0 0;
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 1.24rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #0f172a;
+  text-transform: uppercase;
+}
+
+.nx-hist-hero-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.nx-hist-hero-actions {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nx-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nx-hist-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 15px 15px 14px 18px;
+  border: 1px solid #eef2f7;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.055);
+  overflow: hidden;
+  contain: content;
+}
+
+.nx-hist-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: #f59e0b;
+}
+
+.nx-hist-card.status-pending::before {
+  background: #f59e0b;
+}
+
+.nx-hist-card.status-approved::before {
+  background: #10b981;
+}
+
+.nx-hist-card.status-rejected::before {
+  background: #ef4444;
+}
+
+.nx-hist-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.nx-hist-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.nx-hist-icon-box.blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.nx-hist-icon-box.pink {
+  background: #fff0f6;
+  color: var(--brand-primary, #ec0f65);
+}
+
+.nx-hist-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.nx-hist-method {
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.nx-hist-lbl {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+.nx-hist-num-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: "Plus Jakarta Sans", monospace;
+  font-size: 0.79rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nx-hist-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.nx-hist-date svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.nx-hist-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.nx-hist-amt {
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 1.04rem;
+  font-weight: 900;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.nx-hist-amt.debit {
+  color: var(--brand-primary, #ec0f65);
+}
+
+.nx-hist-amt.credit {
+  color: #10b981;
+}
+
+.nx-hist-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nx-hist-status-pill.pending {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.nx-hist-status-pill.approved {
+  background: #d1fae5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.nx-hist-status-pill.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.nx-hist-fee-note {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.nx-hist-fee-note .fee {
+  color: #dc2626;
+}
+
+.nx-hist-fee-note .net {
+  color: #059669;
+}
+
+/* =====================================================================
+   SCREENSHOT 2: MY POSTED JOBS & PROOF REVIEW CARDS (EXACT PARITY)
+   ===================================================================== */
+.nx-pj-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 2px 14px;
+  border-bottom: 1px solid #edf2f7;
+  margin-bottom: 14px;
+}
+
+.nx-pj-head-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.nx-pj-head-icon {
+  color: var(--brand-primary, #ec0f65);
+  display: inline-flex;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.nx-pj-head-title {
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 1.06rem;
+  font-weight: 900;
+  color: #1e293b;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.nx-pj-post-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 18px;
+  border-radius: 15px;
+  background: var(--brand-primary, #ec0f65);
+  color: #ffffff;
+  border: none;
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px rgba(236, 15, 101, 0.28);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nx-pj-post-btn span.ul {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-align: left;
+}
+
+.nx-pj-card {
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #eef2f7;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.055);
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  contain: content;
+}
+
+.nx-pj-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.38;
+  word-break: break-word;
+}
+
+.nx-pj-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nx-pj-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #10b981;
+  flex-shrink: 0;
+}
+
+.nx-pj-dot.pending {
+  background: #f59e0b;
+}
+
+.nx-pj-dot.rejected {
+  background: #ef4444;
+}
+
+.nx-pj-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nx-pj-status-pill.approved {
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.nx-pj-status-pill.pending {
+  color: #b45309;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.nx-pj-status-pill.rejected {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.nx-pj-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.nx-pj-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nx-pj-ico-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nx-pj-ico-btn.analytics {
+  background: #eef4ff;
+  color: #3b82f6;
+  border: 1px solid #dbeafe;
+}
+
+.nx-pj-ico-btn.view {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.nx-pj-ico-btn.del {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  margin-left: auto;
+}
+
+.nx-pj-proofs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #10b981;
+  color: #ffffff;
+  border: none;
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+  cursor: pointer;
+}
+
+.nx-pj-proofs-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.nx-pj-stats-box {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  background: #f8fbff;
+  border: 1.5px dashed #dbe4f0;
+  border-radius: 14px;
+  padding: 13px 10px;
+  text-align: center;
+}
+
+.nx-pj-stat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nx-pj-stat-col span {
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.nx-pj-stat-col strong {
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.nx-pj-stat-col strong.budget {
+  color: var(--brand-primary, #ec0f65);
+}
+
+.nx-pj-stat-col strong.pending {
+  color: #d97706;
+}
+
+.nx-pj-stat-col strong.done {
+  color: #059669;
+}
+
+/* Proof Review Action Footer Buttons */
+.nx-proof-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nx-proof-action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.nx-proof-approve-btn,
+.nx-proof-reject-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: none;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.nx-proof-approve-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.25);
+}
+
+.nx-proof-reject-btn {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 6px 14px rgba(239, 68, 68, 0.22);
+}
+
+@media (max-width: 360px) {
+  .nx-pj-stats-box {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+}
+
 
 

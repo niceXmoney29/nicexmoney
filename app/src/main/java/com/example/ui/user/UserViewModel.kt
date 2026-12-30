@@ -16,6 +16,7 @@ import com.example.data.model.MicroJobSubmission
 import com.example.data.model.NoticeItem
 import com.example.data.model.PaymentMethod
 import com.example.data.model.ReferralRecord
+import com.example.data.model.ScratchPlay
 import com.example.data.model.SponsoredAd
 import com.example.data.model.TaskSubmission
 import com.example.data.model.TransactionEntry
@@ -208,6 +209,13 @@ class UserViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val gmailSubmissions: StateFlow<List<GmailSubmission>> = repository.observeUserGmailSubmissions(currentUserId)
+        .catch { error ->
+            unwrapFirestoreError(error)
+            emit(emptyList())
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(30_000L), emptyList())
+
+    val scratchPlays: StateFlow<List<ScratchPlay>> = repository.observeScratchPlays()
         .catch { error ->
             unwrapFirestoreError(error)
             emit(emptyList())
@@ -459,6 +467,18 @@ class UserViewModel(
     ) {
         viewModelScope.launch {
             onDone(repository.submitGmailAccount(user, email, password, rewardAmount))
+        }
+    }
+
+    fun buyScratchCards(qty: Int, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch {
+            onDone(repository.buyScratchCards(qty))
+        }
+    }
+
+    fun claimScratchCardPrize(userName: String, prizeAmount: Long, onDone: (Result<Long>) -> Unit) {
+        viewModelScope.launch {
+            onDone(repository.claimScratchCardPrize(userName, prizeAmount))
         }
     }
 

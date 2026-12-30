@@ -36,10 +36,13 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Mail
@@ -106,6 +109,7 @@ import com.example.ui.theme.CrimsonContainer
 import com.example.ui.theme.CrimsonError
 import com.example.ui.theme.DeepBlueContainer
 import com.example.ui.theme.EmeraldSuccess
+import com.example.ui.theme.LocalBrandPalette
 import com.example.ui.theme.MenuBlue
 import com.example.ui.theme.MenuGreen
 import com.example.ui.theme.MenuOrange
@@ -117,6 +121,7 @@ import com.example.ui.theme.PastelMintCard
 import com.example.ui.theme.PastelPinkCard
 import com.example.ui.theme.RoyalPurple
 import com.example.ui.theme.SkyCanvasMid
+import com.example.ui.theme.SoftIceBlueCard
 import com.example.ui.theme.TelegramBlue
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
@@ -157,6 +162,9 @@ fun UserDashboardScreen(
     onGoMobileRecharge: () -> Unit = {},
     onGoMyJobs: () -> Unit = {},
     onGoGmailSell: () -> Unit = {},
+    onGoScratchCard: () -> Unit = {},
+    onGoMyTeam: () -> Unit = {},
+    onGoDailyMonthly: () -> Unit = {},
     onOpenHistoryCategory: (HistoryCategory) -> Unit = {},
     todayCaptchaDate: String = "",
     referralCommissionPercent: Long = DefaultCatalog.defaultConfig.referralCommissionPercent,
@@ -171,6 +179,7 @@ fun UserDashboardScreen(
     pendingJobApprovalsCount: Int = 0
 ) {
     val strings = LocalStrings.current
+    val brand = LocalBrandPalette.current
     val context = LocalContext.current
     val isBn = strings.language == AppLanguage.BN
     val topFeedback = LocalTopFeedback.current
@@ -685,9 +694,157 @@ fun UserDashboardScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = Color(0xFFEC0F65),
+                            tint = brand.primary,
                             modifier = Modifier.size(22.dp)
                         )
+                    }
+                }
+            }
+
+            // Website-Matched Gift Scratch Card Hero Entry
+            item {
+                Surface(
+                    onClick = onGoScratchCard,
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.Transparent,
+                    shadowElevation = 7.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 1040.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Brush.linearGradient(listOf(brand.primary, brand.primaryDark)))
+                        .testTag("dash_scratch_card_gift")
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(Color.White.copy(alpha = 0.22f))
+                            ) {
+                                Icon(Icons.Default.AutoAwesome, null, tint = Color.White, modifier = Modifier.size(25.dp))
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isBn) "গিফট স্ক্র্যাচ কার্ড" else "Gift Scratch Card",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Black
+                                )
+                                Text(
+                                    text = if (isBn) "কার্ড কিনে ঘষে জিতুন ৳৫০ পর্যন্ত!" else "Buy & scratch cards to win up to ৳50!",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White.copy(alpha = 0.9f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color.White
+                        ) {
+                            Text(
+                                text = if (isBn) "খেলুন" else "Play",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = brand.primary,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Website-Matched Team System & Daily/Monthly Top Referrer Dual Row
+            item {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 1040.dp)
+                ) {
+                    Surface(
+                        onClick = onGoMyTeam,
+                        shape = RoundedCornerShape(18.dp),
+                        color = SoftIceBlueCard,
+                        border = BorderStroke(1.dp, Color(0xFFDCE6F7)),
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.weight(1f).testTag("dash_my_team_card")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 13.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFEDE9FE))
+                            ) {
+                                Icon(Icons.Default.Groups, null, tint = Color(0xFF7C3AED), modifier = Modifier.size(21.dp))
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isBn) "টিম সিস্টেম" else "Team System",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = TextPrimary,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "TEAM 1–4 • 5%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFF7C3AED),
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+
+                    Surface(
+                        onClick = onGoDailyMonthly,
+                        shape = RoundedCornerShape(18.dp),
+                        color = SoftIceBlueCard,
+                        border = BorderStroke(1.dp, Color(0xFFDCE6F7)),
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.weight(1f).testTag("dash_daily_monthly_card")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 13.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(brand.primarySoft)
+                            ) {
+                                Icon(Icons.Default.EmojiEvents, null, tint = brand.primary, modifier = Modifier.size(21.dp))
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isBn) "সেরা রেফারার" else "Top Referrer",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = TextPrimary,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = if (isBn) "মাসিক ৳500 বোনাস" else "Win ৳500/mo",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = brand.primary,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
                 }
             }

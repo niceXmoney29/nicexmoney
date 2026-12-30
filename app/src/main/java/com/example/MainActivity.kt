@@ -105,6 +105,9 @@ import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 
+import com.example.ui.components.websiteWarmGridBackground
+import com.example.ui.theme.LocalBrandPalette
+
 class MainActivity : ComponentActivity() {
     private var incomingReferralCode by mutableStateOf<String?>(null)
 
@@ -114,7 +117,13 @@ class MainActivity : ComponentActivity() {
         incomingReferralCode = resolveAndPersistReferralCode(intent)
 
         setContent {
-            TamimEarningTheme {
+            val context = LocalContext.current
+            val livePrimaryHex by remember(context) {
+                val db = FirebaseFirestore.getInstance(context.getString(R.string.firestore_database_id))
+                TamimRepository(db).observePublicThemeColor()
+            }.collectAsStateWithLifecycle(initialValue = "#EC0F65")
+
+            TamimEarningTheme(primaryHex = livePrimaryHex) {
                 TamimAppRoot(
                     initialRefCode = incomingReferralCode,
                     onConsumeReferralCode = { clearPersistedReferralCode() }
@@ -202,7 +211,7 @@ private fun TamimAppRoot(
         LocalStrings provides localizedStrings,
         LocalTopFeedback provides showTopFeedback
     ) {
-        Box(modifier = Modifier.fillMaxSize().background(SkyGradientBrush)) {
+        Box(modifier = Modifier.fillMaxSize().websiteWarmGridBackground()) {
             val user = currentUser
             if (user == null) {
                 AuthScreen(
@@ -376,7 +385,8 @@ private fun AuthenticatedShell(
                     BackHandler { currentAdminTab = AdminTab.OVERVIEW }
                 }
 
-                BoxWithConstraints(modifier = Modifier.fillMaxSize().background(SkyGradientBrush)) {
+                val adminBrand = LocalBrandPalette.current
+                BoxWithConstraints(modifier = Modifier.fillMaxSize().websiteWarmGridBackground()) {
                     val useRail = maxWidth >= 600.dp
                     val adminNavItems = remember(strings) {
                         listOf(
@@ -394,7 +404,7 @@ private fun AuthenticatedShell(
                         topBar = {
                             TopAppBar(
                                 colors = TopAppBarDefaults.topAppBarColors(
-                                    containerColor = SkyCanvasTop.copy(alpha = 0.85f),
+                                    containerColor = adminBrand.primary,
                                     titleContentColor = Color.White
                                 ),
                                 title = {

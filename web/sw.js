@@ -1,5 +1,5 @@
-const CACHE_NAME = "nice-x-money-v1";
-const STATIC_ASSETS = ["/", "/index.html", "/styles.css", "/firebase-config.js", "/manifest.json", "/assets/logo.png", "/assets/icon-512.png"];
+const CACHE_NAME = "nice-x-money-v3";
+const STATIC_ASSETS = ["/", "/index.html", "/styles.css", "/firebase-config.js", "/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

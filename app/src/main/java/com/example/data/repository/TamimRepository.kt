@@ -15,6 +15,7 @@ import com.example.data.model.MicroJobSubmission
 import com.example.data.model.NoticeItem
 import com.example.data.model.PaymentMethod
 import com.example.data.model.ReferralRecord
+import com.example.data.model.ScratchPlay
 import com.example.data.model.SponsoredAd
 import com.example.data.model.TaskSubmission
 import com.example.data.model.TransactionEntry
@@ -110,6 +111,18 @@ class TamimRepository(
             .catch { error ->
                 if (error is CancellationException) throw error
                 emit(DefaultCatalog.defaultConfig)
+            }
+            .flowOn(Dispatchers.Default)
+
+    fun observePublicThemeColor(): Flow<String> =
+        db.collection("web_public").document("live")
+            .snapshots()
+            .map { snap ->
+                snap.getString("themePrimaryColor")?.trim().takeUnless { it.isNullOrBlank() } ?: "#EC0F65"
+            }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                emit("#EC0F65")
             }
             .flowOn(Dispatchers.Default)
 
@@ -1921,6 +1934,16 @@ class TamimRepository(
                 "enablePackages" to config.enablePackages,
                 "enableGmailSell" to config.enableGmailSell,
                 "enableSpin" to config.enableSpin,
+                "enableTeam" to config.enableTeam,
+                "enableDailyMonthly" to config.enableDailyMonthly,
+                "enableJobPost" to config.enableJobPost,
+                "enableRecharge" to config.enableRecharge,
+                "enableWithdraw" to config.enableWithdraw,
+                "enableDeposit" to config.enableDeposit,
+                "enableRefer" to config.enableRefer,
+                "enableDailyGift" to config.enableDailyGift,
+                "gmailDailyLimit" to config.gmailDailyLimit.coerceIn(1L, 100000L),
+                "themePrimaryColor" to (config.themePrimaryColor.trim().takeIf { Regex("^#[0-9a-fA-F]{6}$").matches(it) } ?: "#EC0F65"),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             val configMap = webPublicMap + mapOf(
@@ -3090,4 +3113,137 @@ class TamimRepository(
             Result.failure(e)
         }
     }
+
+    fun observeScratchPlays(limitCount: Int = 50): Flow<List<ScratchPlay>> =
+        db.collection("scratch_plays")
+            .snapshots()
+            .map { snap ->
+                snap.toObjects(ScratchPlay::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                    .sortedByDescending { it.createdAt?.toDate()?.time ?: 0L }
+                    .take(limitCount)
+            }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                handleFirestoreError(error, OperationType.LIST, "scratch_plays")
+                emit(emptyList())
+            }
+            .flowOn(Dispatchers.Default)
+
+    suspend fun buyScratchCards(qty: Int): Result<Unit> {
+        val safeQty = qty.coerceIn(1, 50)
+        val cost = safeQty * 10L
+        val path = "transactions/scbuy"
+        return try {
+            val uid = requireUserId()
+            val txId = "scbuy_${System.currentTimeMillis()}_${(1000..9999).random()}"
+            val userRef = db.collection("users").document(uid)
+            val txRef = db.collection("transactions").document(txId)
+            db.runTransaction { tx ->
+                val userSnap = tx.get(userRef)
+                require(userSnap.exists()) { "User profile not found" }
+                val curBal = userSnap.getLong("balance") ?: 0L
+                val prevCards = userSnap.getLong("scratchCredits") ?: 0L
+                require(curBal >= cost) { "পর্যাপ্ত ব্যালেন্স নেই! আগে ডিপোজিট করুন।" }
+                tx.update(
+                    userRef,
+                    mapOf(
+                        "balance" to (curBal - cost),
+                        "scratchCredits" to (prevCards + safeQty),
+                        "lastScratchBuyId" to txId,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+                tx.set(
+                    txRef,
+                    mapOf(
+                        "userId" to uid,
+                        "type" to "WITHDRAW",
+                        "amount" to cost,
+                        "amountPoisha" to 0L,
+                        "title" to "স্ক্র্যাচ কার্ড ক্রয় (${safeQty}টি)",
+                        "description" to "প্রতি কার্ড ৳10",
+                        "method" to "SCRATCH_BUY",
+                        "referenceId" to uid,
+                        "status" to "COMPLETED",
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+            }.await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun claimScratchCardPrize(userName: String, rawPrizeAmount: Long): Result<Long> {
+        val validPrizes = setOf(1L, 2L, 5L, 8L, 10L, 15L, 20L, 25L, 50L)
+        val prize = if (rawPrizeAmount in validPrizes) rawPrizeAmount else 5L
+        val path = "scratch_plays"
+        return try {
+            val uid = requireUserId()
+            val playId = "scplay_${System.currentTimeMillis()}_${(1000..9999).random()}"
+            val cleanName = userName.trim().ifBlank { "User" }.take(80)
+            val userRef = db.collection("users").document(uid)
+            val playRef = db.collection("scratch_plays").document(playId)
+            val txRef = db.collection("transactions").document("scwin_$playId")
+            db.runTransaction { tx ->
+                val userSnap = tx.get(userRef)
+                require(userSnap.exists()) { "User profile not found" }
+                val prevCards = userSnap.getLong("scratchCredits") ?: 0L
+                val prevBal = userSnap.getLong("balance") ?: 0L
+                val prevInc = userSnap.getLong("totalIncome") ?: 0L
+                val prevDone = userSnap.getLong("totalScratchDone") ?: 0L
+                require(prevCards >= 1L) { "কোনো অব্যবহৃত স্ক্র্যাচ কার্ড নেই!" }
+                tx.set(
+                    playRef,
+                    mapOf(
+                        "userId" to uid,
+                        "userName" to cleanName,
+                        "prizeAmount" to prize,
+                        "cardCost" to 10L,
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+                tx.update(
+                    userRef,
+                    mapOf(
+                        "balance" to (prevBal + prize),
+                        "totalIncome" to (prevInc + prize),
+                        "scratchCredits" to (prevCards - 1L),
+                        "totalScratchDone" to (prevDone + 1L),
+                        "lastScratchPlayId" to playId,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+                tx.set(
+                    txRef,
+                    mapOf(
+                        "userId" to uid,
+                        "type" to "EARNING",
+                        "amount" to prize,
+                        "amountPoisha" to 0L,
+                        "title" to "স্ক্র্যাচ কার্ড উইন (+৳$prize)",
+                        "description" to "গিফট স্ক্র্যাচ কার্ড থেকে সরাসরি আয়",
+                        "method" to "SCRATCH_WIN",
+                        "referenceId" to playId,
+                        "status" to "COMPLETED",
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+            }.await()
+            Result.success(prize)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, path)
+            Result.failure(e)
+        }
+    }
 }
+

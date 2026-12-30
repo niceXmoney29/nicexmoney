@@ -59,6 +59,16 @@ data class AppConfig(
     val enablePackages: Boolean = true,
     val enableGmailSell: Boolean = true,
     val enableSpin: Boolean = true,
+    val enableTeam: Boolean = true,
+    val enableDailyMonthly: Boolean = true,
+    val enableJobPost: Boolean = true,
+    val enableRecharge: Boolean = true,
+    val enableWithdraw: Boolean = true,
+    val enableDeposit: Boolean = true,
+    val enableRefer: Boolean = true,
+    val enableDailyGift: Boolean = true,
+    val gmailDailyLimit: Long = 1000L,
+    val themePrimaryColor: String = "#EC0F65",
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
 
@@ -138,6 +148,10 @@ data class UserProfile(
     val lastJobPostId: String? = null,
     val lastJobEarnId: String? = null,
     val lastAdPostId: String? = null,
+    val scratchCredits: Long = 0L,
+    val totalScratchDone: Long = 0L,
+    val lastScratchBuyId: String? = null,
+    val lastScratchPlayId: String? = null,
     val pinHash: String? = null,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
@@ -437,6 +451,18 @@ data class GmailSubmission(
     val rewardAmount: Long = 15L,
     val status: String = "PENDING",
     val adminNote: String? = null,
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class ScratchPlay(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val userName: String = "",
+    val prizeAmount: Long = 0L,
+    val cardCost: Long = 10L,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 )

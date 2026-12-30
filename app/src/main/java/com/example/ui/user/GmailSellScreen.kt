@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mail
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -73,8 +75,11 @@ import com.example.ui.components.StatusBadge
 import com.example.ui.components.copyToClipboard
 import com.example.ui.components.formatBdt
 import com.example.ui.components.formatTimestamp
+import com.example.ui.components.openExternalUrl
+import com.example.ui.theme.LocalBrandPalette
 import com.example.ui.theme.MenuBlue
 import com.example.ui.theme.MonoFontFamily
+import com.example.ui.theme.SoftIceBlueCard
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -148,14 +153,16 @@ fun GmailSellScreen(
     var isSubmitting by remember { mutableStateOf(false) }
     var showHistoryDialog by remember { mutableStateOf(false) }
 
-    val primaryPink = Color(0xFFEC0F65)
-    val deepPink = Color(0xFFC8004E)
-    val softBlushBg = Color(0xFFFFF0F5)
+    val brand = LocalBrandPalette.current
+    val primaryPink = brand.primary
+    val deepPink = brand.primaryDark
+    val softBlushBg = brand.primarySoft
     val orangeBg = Color(0xFFFFF4E6)
     val orangeBorder = Color(0xFFFFB74D)
     val orangeText = Color(0xFFC2410C)
 
     val rateAmount = appConfig.gmailReward.coerceAtLeast(0L)
+    val dailyLimit = appConfig.gmailDailyLimit.coerceAtLeast(1L)
     val reportTime = appConfig.gmailReportTime.ifBlank { "20-24 ঘন্টা" }
     val instructionText = appConfig.gmailInstruction.ifBlank {
         "জিমেইল জমা দেওয়ার পর অবশ্যই আপনার মোবাইল থেকে জিমেইল অ্যাকাউন্টটি লগআউট করে দিন। লগআউট না করলে অ্যাকাউন্টটি রিজেক্ট হতে পারে।"
@@ -230,14 +237,18 @@ fun GmailSellScreen(
                 }
             }
 
-            // Hero Heading Card
+            // Website-Matched Gmail Sell Tutorial Card (with Play button opening youtubeUrl)
             item {
                 Surface(
+                    onClick = {
+                        val url = appConfig.youtubeUrl.trim().ifBlank { "https://www.youtube.com/" }
+                        openExternalUrl(context, url)
+                    },
                     shape = RoundedCornerShape(20.dp),
                     color = Color.White,
-                    border = BorderStroke(1.dp, Color(0xFFF8BBD0)),
+                    border = BorderStroke(1.dp, Color(0xFFE2E8F5)),
                     shadowElevation = 4.dp,
-                    modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp)
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp).testTag("gmail_tutorial_card")
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -246,35 +257,139 @@ fun GmailSellScreen(
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(48.dp)
+                                .size(50.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(Brush.linearGradient(listOf(primaryPink, deepPink)))
+                                .background(Color(0xFFFFECEF))
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Mail,
-                                contentDescription = "Gmail Sell",
-                                tint = Color.White,
-                                modifier = Modifier.size(26.dp)
+                            Text(
+                                text = "M",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = Color(0xFFEA4335),
+                                fontWeight = FontWeight.Black
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isBn) "আনলিমিটেড জিমেইল সেল" else "Unlimited Gmail Sell",
-                                style = MaterialTheme.typography.titleMedium,
+                                text = if (isBn) "জিমেইল সেল টিউটোরিয়াল" else "Gmail Sell Tutorial",
+                                style = MaterialTheme.typography.titleSmall,
                                 color = TextPrimary,
                                 fontWeight = FontWeight.ExtraBold
                             )
                             Text(
-                                text = if (isBn) {
-                                    "পেন্ডিং: $pendingCount টি • অ্যাপ্রুভড: $approvedCount টি"
-                                } else {
-                                    "Pending: $pendingCount • Approved: $approvedCount"
-                                },
+                                text = if (isBn) "কীভাবে সঠিকভাবে জিমেইল জমা দেবেন দেখুন" else "Watch how to submit Gmail properly",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
                         }
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(primaryPink)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = "Watch tutorial",
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Website-Matched Vibrant Magenta Hero Card (রেট, লিমিট, জমা)
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 600.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(Brush.linearGradient(listOf(primaryPink, deepPink)))
+                        .padding(18.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = if (isBn) "আনলিমিটেড জিমেইল সেল" else "Unlimited Gmail Sell",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White,
+                            fontWeight = FontWeight.Black
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (isBn) {
+                                "পেন্ডিং: $pendingCount টি • অ্যাপ্রুভড: $approvedCount টি"
+                            } else {
+                                "Pending: $pendingCount • Approved: $approvedCount"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.9f)
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            listOf(
+                                Triple(if (isBn) "রেট" else "Rate", "৳$rateAmount", Modifier.weight(1f)),
+                                Triple(if (isBn) "লিমিট" else "Limit", dailyLimit.toString(), Modifier.weight(1f)),
+                                Triple(if (isBn) "জমা" else "Sent", submissions.size.toString(), Modifier.weight(1f))
+                            ).forEach { (lbl, valTxt, mod) ->
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color.White.copy(alpha = 0.18f),
+                                    modifier = mod
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp)
+                                    ) {
+                                        Text(
+                                            text = valTxt,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Black
+                                        )
+                                        Text(
+                                            text = lbl,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White.copy(alpha = 0.9f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Soft #EFF4FF "⚡ দ্রুত জমা দিন" Header Strip
+            item {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = SoftIceBlueCard,
+                    border = BorderStroke(1.dp, Color(0xFFD5E1F5)),
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Bolt,
+                            contentDescription = null,
+                            tint = primaryPink,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = if (isBn) "দ্রুত জমা দিন" else "Quick Submit",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = TextPrimary,
+                            fontWeight = FontWeight.ExtraBold
+                        )
                     }
                 }
             }

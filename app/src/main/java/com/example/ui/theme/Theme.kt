@@ -5,32 +5,37 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-private val OnlineEarningLightColorScheme = lightColorScheme(
-    primary = NavActiveCrimson,
+val LocalBrandPalette = staticCompositionLocalOf { BrandPalette() }
+
+private fun buildLightColorScheme(brand: BrandPalette) = lightColorScheme(
+    primary = brand.primary,
     onPrimary = Color.White,
-    primaryContainer = DeepPurpleContainer,
-    onPrimaryContainer = VioletGlow,
+    primaryContainer = brand.primarySoft,
+    onPrimaryContainer = brand.primaryDark,
     secondary = RoyalPurple,
     onSecondary = Color.White,
-    secondaryContainer = CrimsonContainer,
-    onSecondaryContainer = CrimsonError,
-    tertiary = RoyalPurple,
+    secondaryContainer = brand.primarySoft,
+    onSecondaryContainer = brand.primaryDark,
+    tertiary = EmeraldSuccess,
     onTertiary = Color.White,
     background = SkyCanvasMid,
     onBackground = TextPrimary,
     surface = MidnightSurface,
     onSurface = TextPrimary,
-    surfaceVariant = CardSurfaceElevated,
+    surfaceVariant = SoftIceBlueCard,
     onSurfaceVariant = TextSecondary,
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = CardSurface,
-    surfaceContainer = CardSurfaceElevated,
-    surfaceContainerHigh = Color(0xFFFDE4EE),
+    surfaceContainer = SoftIceBlueCard,
+    surfaceContainerHigh = brand.primarySoft,
     outline = BorderStroke,
-    outlineVariant = BorderStroke.copy(alpha = 0.65f),
+    outlineVariant = BorderStroke.copy(alpha = 0.7f),
     error = CrimsonError,
     onError = Color.White,
     errorContainer = CrimsonContainer,
@@ -46,12 +51,17 @@ val AppShapes = Shapes(
 
 @Composable
 fun TamimEarningTheme(
+    primaryHex: String? = "#EC0F65",
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = OnlineEarningLightColorScheme,
-        typography = AppTypography,
-        shapes = AppShapes,
-        content = content
-    )
+    val brandPalette = remember(primaryHex) { parseBrandPalette(primaryHex) }
+    val colorScheme = remember(brandPalette) { buildLightColorScheme(brandPalette) }
+    CompositionLocalProvider(LocalBrandPalette provides brandPalette) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = AppTypography,
+            shapes = AppShapes,
+            content = content
+        )
+    }
 }

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Inventory2
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.WorkOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -89,11 +91,14 @@ import com.example.ui.components.OnlineStatusPill
 import com.example.ui.components.SkyGradientBrush
 import com.example.ui.components.formatBdt
 import com.example.ui.components.formatTimestamp
+import com.example.ui.components.websiteWarmGridBackground
 import com.example.ui.theme.EmeraldSuccess
+import com.example.ui.theme.LocalBrandPalette
 import com.example.ui.theme.MenuBlue
 import com.example.ui.theme.MenuPurple
 import com.example.ui.theme.MenuTeal
 import com.example.ui.theme.SkyCanvasTop
+import com.example.ui.theme.SoftHeaderBlue
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -111,6 +116,9 @@ enum class UserTab {
     MOBILE_RECHARGE,
     MY_JOBS,
     GMAIL_SELL,
+    SCRATCH_CARD,
+    MY_TEAM,
+    DAILY_MONTHLY,
     CATEGORY_HISTORY
 }
 
@@ -181,6 +189,9 @@ fun UserAppShell(
     val myJobSubmissions by viewModel.myJobSubmissions.collectAsStateWithLifecycle()
     val myPostedJobSubmissions by viewModel.myPostedJobSubmissions.collectAsStateWithLifecycle()
     val gmailSubmissions by viewModel.gmailSubmissions.collectAsStateWithLifecycle()
+    val scratchPlays by viewModel.scratchPlays.collectAsStateWithLifecycle()
+    val brand = LocalBrandPalette.current
+    val isBn = strings.language == AppLanguage.BN
 
     val notifyReadOnly: () -> Unit = remember(strings.adminInspectReadOnlyMsg) {
         { topFeedback(strings.adminInspectReadOnlyMsg, false) }
@@ -397,16 +408,39 @@ fun UserAppShell(
             }
         }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(SkyGradientBrush)) {
+    val handleBuyScratchCards: (Int, (Result<Unit>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { qty, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.buyScratchCards(qty, onDone)
+                }
+            }
+        }
+    val handleClaimScratchCard: (String, Long, (Result<Long>) -> Unit) -> Unit =
+        remember(isReadOnlyInspect, viewModel, notifyReadOnly, readOnlyException) {
+            { userName, prize, onDone ->
+                if (isReadOnlyInspect) {
+                    notifyReadOnly()
+                    onDone(Result.failure(readOnlyException))
+                } else {
+                    viewModel.claimScratchCardPrize(userName, prize, onDone)
+                }
+            }
+        }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().websiteWarmGridBackground()) {
         val useRail = maxWidth >= 600.dp
 
-        val userNavItems = remember(strings) {
+        val userNavItems = remember(strings, isBn) {
             listOf(
-                FloatingNavItem(UserTab.DASHBOARD, strings.navDashboard, Icons.Default.GridView, "nav_dashboard"),
-                FloatingNavItem(UserTab.MY_PRODUCTS, strings.navMyProducts, Icons.Default.ShoppingBag, "nav_my_products"),
-                FloatingNavItem(UserTab.PRODUCTS, strings.navPackages, Icons.Default.Inventory2, "nav_packages"),
-                FloatingNavItem(UserTab.TEAM, strings.navReferrals, Icons.Default.CardGiftcard, "nav_referrals"),
-                FloatingNavItem(UserTab.PROFILE, strings.navProfile, Icons.Default.AccountBox, "nav_profile")
+                FloatingNavItem(UserTab.DASHBOARD, if (isBn) "হোম" else "Home", Icons.Default.GridView, "nav_dashboard"),
+                FloatingNavItem(UserTab.MY_JOBS, if (isBn) "মাইক্রো জব" else "Micro Job", Icons.Default.WorkOutline, "nav_my_jobs"),
+                FloatingNavItem(UserTab.SCRATCH_CARD, if (isBn) "বোনাস" else "Bonus", Icons.Default.AutoAwesome, "nav_scratch_bonus"),
+                FloatingNavItem(UserTab.TEAM, if (isBn) "রেফার" else "Refer", Icons.Default.CardGiftcard, "nav_referrals"),
+                FloatingNavItem(UserTab.PROFILE, if (isBn) "প্রোফাইল" else "Profile", Icons.Default.AccountBox, "nav_profile")
             )
         }
 
@@ -417,22 +451,45 @@ fun UserAppShell(
                 topBar = {
                     TopAppBar(
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color(0xFFEC0F65),
-                            titleContentColor = Color.White
+                            containerColor = SoftHeaderBlue,
+                            titleContentColor = TextPrimary
                         ),
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 AppBrandLogoBadge(sizeDp = 36)
-                                Spacer(modifier = Modifier.width(10.dp))
+                                Spacer(modifier = Modifier.width(9.dp))
                                 Column {
-                                    Text(
-                                        text = if (isReadOnlyInspect) "${strings.adminInspectBannerBadge} • ${profile.name}" else strings.appName,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        if (isReadOnlyInspect) {
+                                            Text(
+                                                text = "${strings.adminInspectBannerBadge} • ${profile.name}",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = TextPrimary,
+                                                fontWeight = FontWeight.Black,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        } else {
+                                            Text(
+                                                text = "nice ",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = TextPrimary,
+                                                fontWeight = FontWeight.Black
+                                            )
+                                            Text(
+                                                text = "X ",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = brand.primary,
+                                                fontWeight = FontWeight.Black
+                                            )
+                                            Text(
+                                                text = "money",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = TextPrimary,
+                                                fontWeight = FontWeight.Black
+                                            )
+                                        }
+                                    }
                                     OnlineStatusPill(isOnline = isOnline)
                                 }
                             }
@@ -649,8 +706,36 @@ fun UserAppShell(
                             val goWatchAds: () -> Unit = remember { { currentUserTab = UserTab.WATCH_ADS } }
                             val goCaptcha: () -> Unit = remember { { currentUserTab = UserTab.CAPTCHA } }
                             val goRecharge: () -> Unit = remember { { currentUserTab = UserTab.MOBILE_RECHARGE } }
-                            val goMyJobs: () -> Unit = remember { { currentUserTab = UserTab.MY_JOBS } }
-                            val goGmailSell: () -> Unit = remember { { currentUserTab = UserTab.GMAIL_SELL } }
+                            val goMyJobs: () -> Unit = remember(appConfig.enableMyJobs, isAdmin) {
+                                {
+                                    if (!appConfig.enableMyJobs && !isAdmin) topFeedback(if (isBn) "এই ফিচারটি সাময়িকভাবে বন্ধ আছে" else "Temporarily paused", false)
+                                    else currentUserTab = UserTab.MY_JOBS
+                                }
+                            }
+                            val goGmailSell: () -> Unit = remember(appConfig.enableGmailSell, isAdmin) {
+                                {
+                                    if (!appConfig.enableGmailSell && !isAdmin) topFeedback(if (isBn) "জিমেইল সেল সাময়িকভাবে বন্ধ আছে" else "Gmail Sell paused", false)
+                                    else currentUserTab = UserTab.GMAIL_SELL
+                                }
+                            }
+                            val goScratchCard: () -> Unit = remember(appConfig.enableDailyGift, isAdmin) {
+                                {
+                                    if (!appConfig.enableDailyGift && !isAdmin) topFeedback(if (isBn) "গিফট কার্ড সাময়িকভাবে বন্ধ আছে" else "Gift cards paused", false)
+                                    else currentUserTab = UserTab.SCRATCH_CARD
+                                }
+                            }
+                            val goMyTeam: () -> Unit = remember(appConfig.enableTeam, isAdmin) {
+                                {
+                                    if (!appConfig.enableTeam && !isAdmin) topFeedback(if (isBn) "টিম সিস্টেম সাময়িকভাবে বন্ধ আছে" else "Team paused", false)
+                                    else currentUserTab = UserTab.MY_TEAM
+                                }
+                            }
+                            val goDailyMonthly: () -> Unit = remember(appConfig.enableDailyMonthly, isAdmin) {
+                                {
+                                    if (!appConfig.enableDailyMonthly && !isAdmin) topFeedback(if (isBn) "লিডারবোর্ড সাময়িকভাবে বন্ধ আছে" else "Leaderboard paused", false)
+                                    else currentUserTab = UserTab.DAILY_MONTHLY
+                                }
+                            }
                             val openHelpline: () -> Unit = remember { { showHelplineDialog = true } }
                             val openTelegram: () -> Unit = remember { { showTelegramPopup = true } }
                             val todayCaptcha = remember(profile.captchaLastDate, profile.adWatchLastDate) { viewModel.todayCaptchaDate() }
@@ -678,6 +763,9 @@ fun UserAppShell(
                                             onGoMobileRecharge = goRecharge,
                                             onGoMyJobs = goMyJobs,
                                             onGoGmailSell = goGmailSell,
+                                            onGoScratchCard = goScratchCard,
+                                            onGoMyTeam = goMyTeam,
+                                            onGoDailyMonthly = goDailyMonthly,
                                             onOpenHistoryCategory = openHistoryCategory,
                                             todayCaptchaDate = todayCaptcha,
                                             referralCommissionPercent = appConfig.referralCommissionPercent,
@@ -799,6 +887,25 @@ fun UserAppShell(
                                             onBack = goDashboard,
                                             onSubmitGmail = handleSubmitGmail
                                         )
+                                        UserTab.SCRATCH_CARD -> ScratchCardScreen(
+                                            profile = profile,
+                                            scratchPlays = scratchPlays,
+                                            onBack = goDashboard,
+                                            onGoDeposit = openDeposit,
+                                            onBuyCards = handleBuyScratchCards,
+                                            onClaimCard = handleClaimScratchCard
+                                        )
+                                        UserTab.MY_TEAM -> MyTeamSystemScreen(
+                                            profile = profile,
+                                            referrals = referrals,
+                                            depositCommissionPercent = appConfig.referralCommissionPercent,
+                                            onBack = goDashboard,
+                                            onGoReferralShare = goTeam
+                                        )
+                                        UserTab.DAILY_MONTHLY -> DailyMonthlyLeaderboardScreen(
+                                            profile = profile,
+                                            onBack = goDashboard
+                                        )
                                         UserTab.CATEGORY_HISTORY -> CategoryHistoryScreen(
                                             initialCategory = selectedHistoryCategory,
                                             selectionTick = historyNavTick,
@@ -819,7 +926,8 @@ fun UserAppShell(
             if (!useRail) {
                 val activeHighlightTab = when (currentUserTab) {
                     UserTab.WALLET, UserTab.CATEGORY_HISTORY -> UserTab.PROFILE
-                    UserTab.TRANSACTIONS, UserTab.WATCH_ADS, UserTab.CAPTCHA, UserTab.MOBILE_RECHARGE, UserTab.MY_JOBS, UserTab.GMAIL_SELL -> UserTab.DASHBOARD
+                    UserTab.MY_TEAM, UserTab.DAILY_MONTHLY -> UserTab.TEAM
+                    UserTab.TRANSACTIONS, UserTab.WATCH_ADS, UserTab.CAPTCHA, UserTab.MOBILE_RECHARGE, UserTab.GMAIL_SELL, UserTab.MY_PRODUCTS, UserTab.PRODUCTS -> UserTab.DASHBOARD
                     else -> currentUserTab
                 }
                 FloatingBottomNavBar(
