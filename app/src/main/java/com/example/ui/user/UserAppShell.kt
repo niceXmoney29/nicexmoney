@@ -804,7 +804,8 @@ fun UserAppShell(
                                             profile = profile,
                                             referrals = referrals,
                                             commissionPercent = appConfig.referralCommissionPercent,
-                                            referNoticeMessage = appConfig.referNoticeMessage
+                                            referNoticeMessage = appConfig.referNoticeMessage,
+                                            referralBaseUrl = appConfig.referralBaseUrl
                                         )
                                         UserTab.PROFILE -> ProfileSecurityScreen(
                                             profile = profile,

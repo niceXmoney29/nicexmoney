@@ -16,7 +16,14 @@ class ExampleUnitTest {
     fun referralUrl_matchesOriginalAppDirectEntryLinks() {
         val expectedUrl = "https://nicexmoney.netlify.app/"
         assertEquals(expectedUrl, DefaultCatalog.PUBLIC_APP_URL)
-        assertEquals(expectedUrl, DefaultCatalog.buildReferralInviteUrl("tm1234"))
+        assertEquals(
+            "https://nicexmoney.nicex.workers.dev/?ref=TM1234",
+            DefaultCatalog.buildReferralInviteUrl("tm1234")
+        )
+        assertEquals(
+            "https://custom.example.com/?ref=TM1234",
+            DefaultCatalog.buildReferralInviteUrl("tm1234", "https://custom.example.com/")
+        )
         assertEquals(
             "nicexmoney://invite?ref=TM1234",
             DefaultCatalog.buildDirectAppInviteLink("tm1234")

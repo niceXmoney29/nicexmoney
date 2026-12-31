@@ -34,6 +34,8 @@ data class AppConfig(
     val minWithdraw: Long = 100L,
     val referralCommissionPercent: Long = 5L,
     val appDownloadUrl: String = "https://nicexmoney.netlify.app/",
+    val referralBaseUrl: String = "https://nicexmoney.nicex.workers.dev",
+    val websiteUrl: String = "https://nicexmoney.netlify.app/",
     val webHeroBadge: String = "🎁 নতুন অ্যাকাউন্টে ৳১০ ওয়েলকাম বোনাস",
     val webHeroTitle: String = "আপনার ইনকামের যাত্রা!",
     val webHeroSubtitle: String = "মাইক্রো জব, সরাসরি টাকায় অ্যাড দেখা, ক্যাপচা টাইপিং, মোবাইল রিচার্জ, রেফার এবং আরও অনেক সুযোগ — সবকিছু এক জায়গায়।",

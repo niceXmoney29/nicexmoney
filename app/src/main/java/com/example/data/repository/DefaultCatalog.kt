@@ -10,6 +10,7 @@ object DefaultCatalog {
     const val OFFICIAL_PAYMENT_NUMBER = "01324321220"
     const val OFFICIAL_HELPLINE_NUMBER = "01954421577"
     const val PUBLIC_APP_URL = "https://nicexmoney.netlify.app/"
+    const val DEFAULT_REFERRAL_BASE_URL = "https://nicexmoney.nicex.workers.dev"
     const val DEEP_LINK_INVITE_BASE = "nicexmoney://invite"
     const val OFFICIAL_TELEGRAM_URL = "https://t.me/shopxmoneyn"
     const val ADMIN_EMAIL = "samimco520@gmail.com"
@@ -22,8 +23,18 @@ object DefaultCatalog {
     const val MOBILE_RECHARGE_MIN = 20L
     const val MOBILE_RECHARGE_MAX = 500L
 
-    fun buildReferralInviteUrl(referralCode: String): String {
-        return PUBLIC_APP_URL
+    fun buildReferralInviteUrl(
+        referralCode: String,
+        baseUrl: String = DEFAULT_REFERRAL_BASE_URL
+    ): String {
+        val trimmed = baseUrl.trim().trimEnd('/')
+        val cleanBase = if (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) {
+            trimmed
+        } else {
+            DEFAULT_REFERRAL_BASE_URL
+        }
+        val cleanCode = referralCode.trim().uppercase().filter { it.isLetterOrDigit() }
+        return if (cleanCode.isEmpty()) cleanBase else "$cleanBase/?ref=$cleanCode"
     }
 
     fun buildDirectAppInviteLink(referralCode: String): String {
@@ -39,7 +50,9 @@ object DefaultCatalog {
         maxDeposit = 100000L,
         minWithdraw = 100L,
         referralCommissionPercent = 5L,
-        appDownloadUrl = PUBLIC_APP_URL
+        appDownloadUrl = PUBLIC_APP_URL,
+        referralBaseUrl = DEFAULT_REFERRAL_BASE_URL,
+        websiteUrl = PUBLIC_APP_URL
     )
 
     val defaultNotice = NoticeItem(

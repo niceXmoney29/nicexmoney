@@ -68,6 +68,7 @@ import com.example.data.model.NoticeItem
 import com.example.data.model.ReferralRecord
 import com.example.data.model.SponsoredAd
 import com.example.data.model.UserProfile
+import com.example.data.repository.DefaultCatalog
 import com.example.i18n.AppLanguage
 import com.example.i18n.LocalStrings
 import com.example.ui.components.GlassCard
@@ -814,6 +815,9 @@ fun AdminSettingsAndNoticesScreen(
     var whatsappUrl by remember(appConfig.whatsappUrl) { mutableStateOf(appConfig.whatsappUrl) }
     var youtubeUrl by remember(appConfig.youtubeUrl) { mutableStateOf(appConfig.youtubeUrl) }
     var helplineNumber by remember(appConfig.helplineNumber) { mutableStateOf(appConfig.helplineNumber) }
+    var referralBaseUrl by remember(appConfig.referralBaseUrl) { mutableStateOf(appConfig.referralBaseUrl) }
+    var websiteUrl by remember(appConfig.websiteUrl) { mutableStateOf(appConfig.websiteUrl) }
+    var appDownloadUrl by remember(appConfig.appDownloadUrl) { mutableStateOf(appConfig.appDownloadUrl) }
     var maintenanceMode by remember(appConfig.maintenanceMode) { mutableStateOf(appConfig.maintenanceMode) }
     var maintenanceMessage by remember(appConfig.maintenanceMessage) { mutableStateOf(appConfig.maintenanceMessage) }
     var enableMyJobs by remember(appConfig.enableMyJobs) { mutableStateOf(appConfig.enableMyJobs) }
@@ -934,6 +938,9 @@ fun AdminSettingsAndNoticesScreen(
                                     whatsappUrl = whatsappUrl,
                                     youtubeUrl = youtubeUrl,
                                     helplineNumber = helplineNumber,
+                                    referralBaseUrl = referralBaseUrl.trim().trimEnd('/'),
+                                    websiteUrl = websiteUrl.trim(),
+                                    appDownloadUrl = appDownloadUrl.trim(),
                                     maintenanceMode = maintenanceMode,
                                     maintenanceMessage = maintenanceMessage,
                                     enableMyJobs = enableMyJobs,
@@ -1001,6 +1008,44 @@ fun AdminSettingsAndNoticesScreen(
                     OutlinedTextField(value = whatsappUrl, onValueChange = { whatsappUrl = it }, label = { Text("হোয়াটসঅ্যাপ লিংক") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(value = youtubeUrl, onValueChange = { youtubeUrl = it }, label = { Text("ইউটিউব লিংক") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("🔗 রেফারেল, ওয়েবসাইট ও APK লিংক কন্ট্রোল", style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = referralBaseUrl,
+                        onValueChange = { referralBaseUrl = it },
+                        label = { Text("রেফারেল লিংক (বেস URL — শেষে /?ref=কোড অটো বসবে)") },
+                        placeholder = { Text("https://nicexmoney.nicex.workers.dev") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("admin_referral_base_url_input")
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    val refPreview = DefaultCatalog.buildReferralInviteUrl("TAMIM12345", referralBaseUrl)
+                    Text(
+                        text = "প্রিভিউ: $refPreview",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF047857),
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = websiteUrl,
+                        onValueChange = { websiteUrl = it },
+                        label = { Text("ওয়েবসাইট লিংক (Website URL)") },
+                        placeholder = { Text("https://nicexmoney.nicex.workers.dev") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("admin_website_url_input")
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = appDownloadUrl,
+                        onValueChange = { appDownloadUrl = it },
+                        label = { Text("Android অ্যাপ ডাউনলোড লিংক (APK URL)") },
+                        placeholder = { Text("https://github.com/.../app-debug.apk") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("admin_apk_download_url_input")
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(value = popupTitle, onValueChange = { popupTitle = it }, label = { Text("টেলিগ্রাম পপআপ শিরোনাম") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
@@ -1131,6 +1176,9 @@ fun AdminSettingsAndNoticesScreen(
                                     whatsappUrl = whatsappUrl,
                                     youtubeUrl = youtubeUrl,
                                     helplineNumber = helplineNumber,
+                                    referralBaseUrl = referralBaseUrl.trim().trimEnd('/'),
+                                    websiteUrl = websiteUrl.trim(),
+                                    appDownloadUrl = appDownloadUrl.trim(),
                                     maintenanceMode = maintenanceMode,
                                     maintenanceMessage = maintenanceMessage,
                                     enableMyJobs = enableMyJobs,

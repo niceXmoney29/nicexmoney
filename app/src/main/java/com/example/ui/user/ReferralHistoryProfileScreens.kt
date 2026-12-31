@@ -137,14 +137,15 @@ fun ReferralScreen(
     profile: UserProfile,
     referrals: List<ReferralRecord>,
     commissionPercent: Long = DefaultCatalog.defaultConfig.referralCommissionPercent,
-    referNoticeMessage: String = ""
+    referNoticeMessage: String = "",
+    referralBaseUrl: String = DefaultCatalog.DEFAULT_REFERRAL_BASE_URL
 ) {
     val strings = LocalStrings.current
     val context = LocalContext.current
     val topFeedback = LocalTopFeedback.current
     val haptic = LocalHapticFeedback.current
-    val uniqueReferralLink = remember(profile.referralCode) {
-        DefaultCatalog.buildReferralInviteUrl(profile.referralCode)
+    val uniqueReferralLink = remember(profile.referralCode, referralBaseUrl) {
+        DefaultCatalog.buildReferralInviteUrl(profile.referralCode, referralBaseUrl)
     }
     val shareMessage = "${strings.appName} — ${strings.welcomeBonusBadge}\n" +
         "${strings.yourReferralCode}: ${profile.referralCode}\n" +
@@ -429,7 +430,7 @@ fun ReferralScreen(
                                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                                 color = TextPrimary,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier

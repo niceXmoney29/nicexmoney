@@ -1453,6 +1453,8 @@ class TamimRepository(
                         "minWithdraw" to c.minWithdraw,
                         "referralCommissionPercent" to c.referralCommissionPercent,
                         "appDownloadUrl" to c.appDownloadUrl,
+                        "referralBaseUrl" to c.referralBaseUrl,
+                        "websiteUrl" to c.websiteUrl,
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
                 )
@@ -1907,6 +1909,18 @@ class TamimRepository(
         return try {
             requireUserId()
             val apkUrl = config.appDownloadUrl.trim().ifBlank { DefaultCatalog.PUBLIC_APP_URL }.take(500)
+            val rawRefUrl = config.referralBaseUrl.trim().trimEnd('/').take(300)
+            val cleanRefUrl = if (rawRefUrl.isEmpty() || rawRefUrl.startsWith("https://", ignoreCase = true) || rawRefUrl.startsWith("http://", ignoreCase = true)) {
+                rawRefUrl
+            } else {
+                ""
+            }
+            val rawSiteUrl = config.websiteUrl.trim().take(300)
+            val cleanSiteUrl = if (rawSiteUrl.isEmpty() || rawSiteUrl.startsWith("https://", ignoreCase = true) || rawSiteUrl.startsWith("http://", ignoreCase = true)) {
+                rawSiteUrl
+            } else {
+                ""
+            }
             val webPublicMap = mapOf(
                 "webHeroBadge" to config.webHeroBadge.trim().take(160),
                 "webHeroTitle" to config.webHeroTitle.trim().take(160),
@@ -1926,6 +1940,8 @@ class TamimRepository(
                 "youtubeUrl" to config.youtubeUrl.trim().take(300),
                 "helplineNumber" to config.helplineNumber.trim().take(30),
                 "appDownloadUrl" to apkUrl,
+                "referralBaseUrl" to cleanRefUrl,
+                "websiteUrl" to cleanSiteUrl,
                 "maintenanceMode" to config.maintenanceMode,
                 "maintenanceMessage" to config.maintenanceMessage.trim().take(400),
                 "enableMyJobs" to config.enableMyJobs,
