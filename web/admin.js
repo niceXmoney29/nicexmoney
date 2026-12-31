@@ -24,23 +24,6 @@ const AD_REWARDS = [
   { label: "৳2.00", coins: 2000 }
 ];
 
-function formatChatTimeLocal(ts) {
-  try {
-    const d = ts?.toDate ? ts.toDate() : (ts instanceof Date ? ts : null);
-    if (!d || Number.isNaN(d.getTime())) return "";
-    const now = new Date();
-    const sameDay = d.getFullYear() === now.getFullYear() &&
-      d.getMonth() === now.getMonth() &&
-      d.getDate() === now.getDate();
-    if (sameDay) {
-      return d.toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
-    }
-    return d.toLocaleDateString("bn-BD", { day: "2-digit", month: "2-digit" });
-  } catch {
-    return "";
-  }
-}
-
 export function renderAdminView(state, helpers) {
   const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt } = helpers;
   const tab = state.adminTab || "updates";
@@ -52,12 +35,9 @@ export function renderAdminView(state, helpers) {
   const pendingJobs = (state.adminJobs || []).filter((j) => j.status === "PENDING");
   const pendingGmail = (state.adminGmailSubmissions || []).filter((g) => g.status === "PENDING");
   const activeAds = (state.sponsoredAds || []).filter((a) => a.active !== false);
-  const supportChats = state.adminSupportChats || [];
-  const unreadChats = supportChats.filter((c) => Number(c.unreadForAdmin || 0) > 0).length;
 
   const tabs = [
     { id: "updates", label: "🌐 ওয়েবসাইট আপডেট" },
-    { id: "chat", label: `💬 চ্যাট (${unreadChats})` },
     { id: "overview", label: "📊 ওভারভিউ" },
     { id: "gmail", label: `📧 জিমেইল (${pendingGmail.length})` },
     { id: "finance", label: `💰 লেনদেন (${pendingDeposits.length + pendingWithdraws.length})` },
@@ -127,7 +107,7 @@ export function renderAdminView(state, helpers) {
         <label class="form-label">পপআপ বাটনের লেখা</label>
         <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(String(wp.popupButtonText || ac.popupButtonText || "আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন").replace(/[\u{2708}\u{FE0F}]/gu, "").trim())}" />
         <label class="form-label">টেলিগ্রাম লিংক</label>
-        <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/shopxmoneyn")}" />
+        <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/nicexmoney")}" />
         <label class="form-label">হোয়াটসঅ্যাপ লিংক (ঐচ্ছিক)</label>
         <input type="url" id="adm-wa-url" class="plain-input" placeholder="https://wa.me/8801..." value="${escapeHtml(wp.whatsappUrl || ac.whatsappUrl || "")}" />
         <label class="form-label">ইউটিউব লিংক</label>
@@ -252,9 +232,6 @@ export function renderAdminView(state, helpers) {
             <input type="number" id="adm-max-dep" class="plain-input" value="${Number(ac.maxDeposit || 100000)}" />
           </div>
         </div>
-        <label class="form-label">Android অ্যাপ ডাউনলোড লিংক (APK Download URL)</label>
-        <input type="url" id="adm-apk-url" class="plain-input" placeholder="https://github.com/.../app-debug.apk" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
-        <small style="display:block;color:#64748b;font-size:0.75rem;margin:4px 0 10px;"><code>APK_DOWNLOAD/app-debug.apk</code> ফাইলটি GitHub Releases বা Google Drive-এ আপলোড করে সরাসরি ডাউনলোড লিংকটি এখানে সেভ করুন।</small>
 
         <div class="admin-section-divider" style="margin:14px 0 8px;border-top:1px dashed #cbd5e1;padding-top:12px;">
           <h4 style="font-size:0.96rem;font-weight:800;color:#0f172a;margin:0 0 8px;">🔗 রেফারেল ও ওয়েবসাইট লিংক কন্ট্রোল</h4>
@@ -539,155 +516,6 @@ export function renderAdminView(state, helpers) {
         </div>
       `).join("") || `<div class="empty-state">কোনো ইউজার পাওয়া যায়নি।</div>`}
     `;
-  } else if (tab === "chat") {
-    const activeUid = state.adminActiveChatUid;
-    if (activeUid) {
-      const thread = supportChats.find((c) => (c.userId || c.id) === activeUid) || null;
-      const usr = (state.adminUsers || []).find((u) => u.id === activeUid) || null;
-      const peerName = thread?.userName || usr?.name || "ইউজার";
-      const peerSub = thread?.userPhone || usr?.phone || thread?.userEmail || usr?.email || activeUid.slice(0, 12);
-      const initial = String(peerName || "U").trim().charAt(0).toUpperCase() || "U";
-      const msgs = state.adminActiveChatMessages || [];
-      body = `
-        <div class="nx-chat-fullscreen" id="adm-chat-fullscreen">
-          <div class="nx-chat-shell">
-            <header class="nx-chat-header">
-              <button type="button" class="nx-chat-back-btn" id="adm-chat-back-btn" aria-label="ফিরে যান">←</button>
-              <div class="nx-chat-avatar" aria-hidden="true">
-                ${escapeHtml(initial)}
-                <span class="nx-chat-online-dot"></span>
-              </div>
-              <div class="nx-chat-peer">
-                <div class="nx-chat-peer-name">${escapeHtml(peerName)}</div>
-                <div class="nx-chat-peer-sub">${escapeHtml(peerSub)} • অনলাইন</div>
-              </div>
-              ${thread ? `<button type="button" class="nx-chat-action-btn" id="adm-chat-delete-btn" data-uid="${escapeHtml(activeUid)}" aria-label="চ্যাট ডিলিট" title="চ্যাট ডিলিট করুন">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-              </button>` : ""}
-            </header>
-            <div class="nx-chat-messages" id="adm-chat-messages">
-              ${msgs.length === 0 ? `
-                <div class="nx-chat-empty">
-                  <div class="nx-chat-empty-ico">💬</div>
-                  <h4>${escapeHtml(peerName)}-এর সাথে চ্যাট</h4>
-                  <p>এখনো কোনো মেসেজ নেই। নিচে লিখে সরাসরি রিপ্লাই বা মেসেজ পাঠান।</p>
-                </div>
-              ` : msgs.map((m) => {
-                const isMine = m.senderRole === "ADMIN";
-                const t = formatChatTimeLocal(m.createdAt);
-                return `
-                  <div class="nx-chat-row ${isMine ? "mine" : "theirs"}">
-                    <div class="nx-chat-bubble">
-                      ${!isMine ? `<div class="nx-chat-sender-tag">${escapeHtml(m.senderName || peerName)}</div>` : ""}
-                      <div>${escapeHtml(m.text || "")}</div>
-                      ${t ? `<div class="nx-chat-time">${escapeHtml(t)}</div>` : ""}
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-            <div class="nx-chat-composer">
-              <textarea id="adm-chat-input" class="nx-chat-input" rows="1" maxlength="1000" placeholder="রিপ্লাই লিখুন..."></textarea>
-              <button type="button" id="adm-chat-send-btn" class="nx-chat-send-btn" data-uid="${escapeHtml(activeUid)}" aria-label="পাঠান">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    } else {
-      const q = (state.adminChatSearch || "").trim().toLowerCase();
-      const sortedThreads = [...supportChats].sort((a, b) => {
-        const ta = a.lastMessageAt?.toMillis ? a.lastMessageAt.toMillis() : 0;
-        const tb = b.lastMessageAt?.toMillis ? b.lastMessageAt.toMillis() : 0;
-        return tb - ta;
-      });
-      const threadUidSet = new Set(sortedThreads.map((c) => c.userId || c.id));
-      const otherUsers = (state.adminUsers || []).filter((u) => u.id && !threadUidSet.has(u.id) && u.id !== state.user?.uid);
-
-      const renderThreadRow = (c) => {
-        const uid = c.userId || c.id;
-        const name = c.userName || "ইউজার";
-        const initial = String(name).trim().charAt(0).toUpperCase() || "U";
-        const unread = Number(c.unreadForAdmin || 0);
-        const rawPreview = c.lastMessage || "চ্যাট শুরু করুন";
-        const preview = c.lastSenderRole === "ADMIN" ? `আপনি: ${rawPreview}` : rawPreview;
-        const timeStr = formatChatTimeLocal(c.lastMessageAt);
-        const searchBlob = `${name} ${c.userEmail || ""} ${c.userPhone || ""} ${uid} ${rawPreview}`.toLowerCase();
-        const hidden = q && !searchBlob.includes(q) ? ` style="display:none;"` : "";
-        return `
-          <button type="button" class="nx-imo-row ${unread > 0 ? "has-unread" : ""}" data-adm-open-chat="${escapeHtml(uid)}" data-search="${escapeHtml(searchBlob)}"${hidden}>
-            <span class="nx-imo-avatar" aria-hidden="true">
-              ${escapeHtml(initial)}
-              <span class="nx-chat-online-dot"></span>
-            </span>
-            <span class="nx-imo-body">
-              <span class="nx-imo-top">
-                <span class="nx-imo-name">${escapeHtml(name)}</span>
-                <span class="nx-imo-time">${escapeHtml(timeStr)}</span>
-              </span>
-              <span class="nx-imo-bottom">
-                <span class="nx-imo-preview">${escapeHtml(preview)}</span>
-                ${unread > 0 ? `<span class="nx-imo-badge">${unread > 99 ? "99+" : unread}</span>` : ""}
-              </span>
-            </span>
-          </button>
-        `;
-      };
-
-      const renderOtherUserRow = (u) => {
-        const uid = u.id;
-        const name = u.name || "ইউজার";
-        const initial = String(name).trim().charAt(0).toUpperCase() || "U";
-        const contact = u.phone || u.email || uid.slice(0, 12);
-        const searchBlob = `${name} ${u.email || ""} ${u.phone || ""} ${uid}`.toLowerCase();
-        const hidden = q && !searchBlob.includes(q) ? ` style="display:none;"` : "";
-        return `
-          <button type="button" class="nx-imo-row" data-adm-open-chat="${escapeHtml(uid)}" data-search="${escapeHtml(searchBlob)}"${hidden}>
-            <span class="nx-imo-avatar" aria-hidden="true" style="background:linear-gradient(135deg,#64748b 0%,#334155 100%);">
-              ${escapeHtml(initial)}
-              <span class="nx-chat-online-dot" style="background:${u.status === "SUSPENDED" ? "#ef4444" : "#22c55e"};"></span>
-            </span>
-            <span class="nx-imo-body">
-              <span class="nx-imo-top">
-                <span class="nx-imo-name">${escapeHtml(name)}</span>
-                <span class="nx-imo-time" style="color:#94a3b8;">নতুন</span>
-              </span>
-              <span class="nx-imo-bottom">
-                <span class="nx-imo-preview">${escapeHtml(contact)}</span>
-              </span>
-            </span>
-          </button>
-        `;
-      };
-
-      body = `
-        <div class="section-card" style="padding:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <div>
-              <h3 style="font-size:1.05rem;font-weight:800;margin:0;">💬 imo-স্টাইল লাইভ চ্যাট ইনবক্স</h3>
-              <div class="field-hint" style="margin:2px 0 0;">যেকোনো ইউজারের আইডিতে ট্যাপ করলে ফুল-স্ক্রিন চ্যাট খুলবে ও সাথে সাথে রিপ্লাই দিতে পারবেন।</div>
-            </div>
-            ${unreadChats > 0 ? `<span class="nx-imo-badge" style="height:26px;padding:0 10px;">${unreadChats} নতুন</span>` : ""}
-          </div>
-          <input type="text" id="adm-chat-search" class="plain-input" style="margin:0 0 10px;" placeholder="🔍 ইউজারের নাম, ফোন বা ইমেইল খুঁজুন..." value="${escapeHtml(state.adminChatSearch || "")}" />
-          ${sortedThreads.length > 0 ? `
-            <div class="field-hint" style="font-weight:800;color:#ec0f65;margin:2px 0 6px;">সাম্প্রতিক মেসেজ (${sortedThreads.length})</div>
-            <div class="nx-imo-list" id="adm-chat-list">
-              ${sortedThreads.map(renderThreadRow).join("")}
-            </div>
-          ` : `
-            <div class="empty-state" style="padding:18px 12px;">এখনো কোনো ইউজার মেসেজ করেনি। নিচের তালিকা থেকে যেকোনো ইউজারকে মেসেজ পাঠাতে পারেন।</div>
-          `}
-          ${otherUsers.length > 0 ? `
-            <div class="field-hint" style="font-weight:800;color:#475569;margin:14px 0 6px;">সব ইউজার আইডি (${otherUsers.length})</div>
-            <div class="nx-imo-list" id="adm-chat-users-list">
-              ${otherUsers.map(renderOtherUserRow).join("")}
-            </div>
-          ` : ""}
-        </div>
-      `;
-    }
   }
 
   return `
@@ -756,8 +584,6 @@ export function bindAdminEvents(root, ctx) {
     const gmailDailyLimit = Math.min(100000, Math.max(1, parseInt(root.querySelector("#adm-gmail-limit")?.value || "1000", 10)));
     const rawColor = (root.querySelector("#adm-theme-hex")?.value || root.querySelector("#adm-theme-color")?.value || "#ec0f65").trim();
     const themePrimaryColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : "#ec0f65";
-    const apkRaw = root.querySelector("#adm-apk-url").value.trim();
-    const apkUrl = safeUrl(apkRaw) || "https://nicexmoney.netlify.app/";
     const refBaseRaw = (root.querySelector("#adm-ref-url")?.value || "").trim().replace(/\/+$/, "");
     if (refBaseRaw && !/^https?:\/\/.+/i.test(refBaseRaw)) {
       return showToast("সঠিক রেফারেল লিংক লিখুন (https:// দিয়ে শুরু করুন)।", true);
@@ -795,11 +621,10 @@ export function bindAdminEvents(root, ctx) {
       popupTitle: root.querySelector("#adm-popup-title").value.trim().slice(0, 120),
       popupMessage: root.querySelector("#adm-popup-msg").value.trim().slice(0, 500),
       popupButtonText: root.querySelector("#adm-popup-btn").value.trim().slice(0, 100),
-      telegramUrl: safeUrl(root.querySelector("#adm-tg-url").value.trim()) || "https://t.me/shopxmoneyn",
+      telegramUrl: safeUrl(root.querySelector("#adm-tg-url").value.trim()) || "https://t.me/nicexmoney",
       whatsappUrl: waSafe,
       youtubeUrl: ytSafe || "https://www.youtube.com/",
       helplineNumber: root.querySelector("#adm-helpline").value.trim().slice(0, 30) || "01954421577",
-      appDownloadUrl: apkUrl,
       referralBaseUrl,
       websiteUrl,
       maintenanceMode: root.querySelector("#adm-maint-mode").checked,
@@ -1417,105 +1242,6 @@ export function bindAdminEvents(root, ctx) {
             showToast(`৳${add} যোগ করা হয়েছে!`);
           } catch (err) { showToast(err?.message || "ব্যর্থ।", true); }
         });
-      });
-    });
-  });
-
-  // --- imo-style Live Support Chat Events ---
-  const admChatSearch = root.querySelector("#adm-chat-search");
-  if (admChatSearch) {
-    admChatSearch.addEventListener("input", () => {
-      state.adminChatSearch = admChatSearch.value || "";
-      const needle = state.adminChatSearch.trim().toLowerCase();
-      root.querySelectorAll(".nx-imo-row[data-adm-open-chat]").forEach((row) => {
-        const hay = row.dataset.search || "";
-        row.style.display = (!needle || hay.includes(needle)) ? "" : "none";
-      });
-    });
-  }
-
-  root.querySelectorAll("[data-adm-open-chat]").forEach((row) => {
-    row.addEventListener("click", () => {
-      const uid = row.dataset.admOpenChat;
-      if (uid && typeof ctx.openAdminChat === "function") ctx.openAdminChat(uid);
-    });
-  });
-
-  root.querySelector("#adm-chat-back-btn")?.addEventListener("click", () => {
-    if (typeof ctx.closeAdminChat === "function") ctx.closeAdminChat();
-  });
-
-  const admChatMessages = root.querySelector("#adm-chat-messages");
-  if (admChatMessages) {
-    requestAnimationFrame(() => {
-      admChatMessages.scrollTop = admChatMessages.scrollHeight;
-    });
-  }
-
-  const admChatInput = root.querySelector("#adm-chat-input");
-  const admChatSend = root.querySelector("#adm-chat-send-btn");
-  const triggerAdminSend = async () => {
-    const uid = admChatSend?.dataset.uid;
-    const text = String(admChatInput?.value || "").trim();
-    if (!uid || !text) return;
-    if (admChatSend) admChatSend.disabled = true;
-    try {
-      await ctx.sendAdminChatMessage(uid, text);
-      if (admChatInput) {
-        admChatInput.value = "";
-        admChatInput.style.height = "auto";
-        admChatInput.focus();
-      }
-    } catch (err) {
-      showToast(err?.message || "মেসেজ পাঠানো যায়নি।", true);
-    } finally {
-      if (admChatSend) admChatSend.disabled = false;
-    }
-  };
-  if (admChatInput) {
-    admChatInput.addEventListener("input", () => {
-      admChatInput.style.height = "auto";
-      admChatInput.style.height = `${Math.min(admChatInput.scrollHeight, 112)}px`;
-    });
-    admChatInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        triggerAdminSend();
-      }
-    });
-  }
-  admChatSend?.addEventListener("click", triggerAdminSend);
-
-  root.querySelector("#adm-chat-delete-btn")?.addEventListener("click", () => {
-    const uid = root.querySelector("#adm-chat-delete-btn")?.dataset.uid;
-    if (!uid) return;
-    openModal(`
-      <div class="modal-header"><strong>চ্যাট ডিলিট নিশ্চিত করুন</strong><button type="button" class="modal-close-btn" data-close-modal>✕</button></div>
-      <p style="font-size:0.88rem;color:#475569;margin-bottom:14px;">এই ইউজারের সাথে সব চ্যাট মেসেজ স্থায়ীভাবে মুছে ফেলা হবে। চালিয়ে যাবেন?</p>
-      <div class="btn-row">
-        <button type="button" class="btn-outline" data-close-modal>বাতিল</button>
-        <button type="button" class="btn-danger" id="adm-chat-del-confirm">হ্যাঁ, ডিলিট করুন</button>
-      </div>
-    `, (m) => {
-      const btn = m.querySelector("#adm-chat-del-confirm");
-      btn?.addEventListener("click", async () => {
-        btn.disabled = true;
-        try {
-          const msgSnap = await getDocs(collection(db, "support_chats", uid, "messages"));
-          const docs = msgSnap.docs;
-          for (let i = 0; i < docs.length; i += 400) {
-            const b = writeBatch(db);
-            docs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
-            await b.commit();
-          }
-          await deleteDoc(doc(db, "support_chats", uid));
-          closeModal();
-          showToast("চ্যাট সফলভাবে ডিলিট হয়েছে!");
-          if (typeof ctx.closeAdminChat === "function") ctx.closeAdminChat();
-        } catch (err) {
-          showToast(err?.message || "চ্যাট ডিলিট করা যায়নি।", true);
-          btn.disabled = false;
-        }
       });
     });
   });

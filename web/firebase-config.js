@@ -10,7 +10,7 @@ window.NICE_X_MONEY_CONFIG = {
   databaseId: "ai-studio-android-tamimear-da7cd380-bc21-4416-bbab-9bdc3a847758",
   publicUrl: "https://nicexmoney.netlify.app/",
   inviteUrl: "https://nicexmoney.nicex.workers.dev",
-  telegramUrl: "https://t.me/shopxmoneyn",
+  telegramUrl: "https://t.me/nicexmoney",
   helplineNumber: "01954421577",
   welcomeBonus: 10
 };

@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230n";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231b";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +56,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261230n", { updateViaCache: "none" })
+    .register("sw.js?v=20261231b", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -183,7 +183,6 @@ const state = {
     maxDeposit: 100000,
     minWithdraw: 100,
     referralCommissionPercent: 5,
-    appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
     referralBaseUrl: cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev",
     websiteUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
     referNoticeMessage: "",
@@ -272,16 +271,7 @@ const state = {
   adminJobs: [],
   adminTransactions: [],
   adminGmailSubmissions: [],
-  adminSupportChats: [],
-  adminActiveChatUid: null,
-  adminActiveChatMessages: [],
-  adminChatMsgUnsub: null,
-  adminChatSearch: "",
   adminUnsubscribers: [],
-  supportThread: null,
-  supportMessages: [],
-  supportUnreadCount: 0,
-  supportMsgUnsub: null,
   webPublic: {},
   unsubscribers: [],
   telegramShown: false,
@@ -999,19 +989,12 @@ function clearAdminSubscriptions() {
     try { fn(); } catch {}
   });
   state.adminUnsubscribers = [];
-  if (state.adminChatMsgUnsub) {
-    try { state.adminChatMsgUnsub(); } catch {}
-    state.adminChatMsgUnsub = null;
-  }
   state.adminUsers = [];
   state.adminDeposits = [];
   state.adminWithdrawals = [];
   state.adminJobs = [];
   state.adminTransactions = [];
   state.adminGmailSubmissions = [];
-  state.adminSupportChats = [];
-  state.adminActiveChatUid = null;
-  state.adminActiveChatMessages = [];
 }
 
 function resetUserScopedState() {
@@ -1028,10 +1011,6 @@ function resetUserScopedState() {
   state.userMessages = [];
   state.gmailSubmissions = [];
   state.adClaims = [];
-  state.supportThread = null;
-  state.supportMessages = [];
-  state.supportUnreadCount = 0;
-  updateSupportFabBadge();
   state.selectedJobForReview = null;
   state.jobDetailId = null;
   state.jobDetailFilter = "ALL";
@@ -1045,7 +1024,6 @@ function clearSubscriptions() {
     try { fn(); } catch {}
   });
   state.unsubscribers = [];
-  clearUserSupportMessages();
   clearAdminSubscriptions();
   stopAdTimer();
 }
@@ -1109,7 +1087,7 @@ function applyWebPublicUi() {
     }
   }
 
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const waUrl = safeUrl(wp.whatsappUrl || `https://wa.me/88${String(wp.helplineNumber || "01954421577").replace(/\D/g, "")}`);
   const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
   const ftg = document.getElementById("footer-tg-link");
@@ -1177,10 +1155,6 @@ function subscribeAdminData() {
     state.adminGmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     if (state.subView === "admin") scheduleRender();
   }, () => {}));
-  add(onSnapshot(query(collection(db, "support_chats"), orderBy("lastMessageAt", "desc"), limit(150)), (snap) => {
-    state.adminSupportChats = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (state.subView === "admin") scheduleRender();
-  }, () => {}));
 }
 
 async function detectAndBindAdmin(user) {
@@ -1225,25 +1199,6 @@ function subscribeUserData(uid) {
       state.appConfig = { ...state.appConfig, ...snap.data() };
       scheduleRender();
     }
-  }, () => {}));
-
-  add(onSnapshot(doc(db, "support_chats", uid), (snap) => {
-    if (snap.exists()) {
-      const data = { id: snap.id, ...snap.data() };
-      state.supportThread = data;
-      const unread = Number(data.unreadForUser || 0);
-      state.supportUnreadCount = unread;
-      if (state.subView === "support_chat" && unread > 0) {
-        updateDoc(doc(db, "support_chats", uid), {
-          unreadForUser: 0,
-          updatedAt: serverTimestamp()
-        }).catch(() => {});
-      }
-    } else {
-      state.supportThread = null;
-      state.supportUnreadCount = 0;
-    }
-    updateSupportFabBadge();
   }, () => {}));
 
   add(onSnapshot(query(collection(db, "transactions"), where("userId", "==", uid), limit(150)), (snap) => {
@@ -1378,7 +1333,7 @@ function openApkNoticeModal(forceShow = false) {
   state.telegramShown = true;
   const isBn = state.lang !== "en";
   const wp = { ...state.appConfig, ...state.webPublic };
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const rawPhone = String(wp.helplineNumber || cfg.helplineNumber || "01954421577").replace(/\D/g, "");
   const waUrl = wp.whatsappUrl
     ? safeUrl(wp.whatsappUrl)
@@ -1441,7 +1396,7 @@ function showTelegramPopupOnce() {
 function showHelplineModal() {
   const isBn = state.lang !== "en";
   const wp = { ...state.appConfig, ...state.webPublic };
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const imoNum = wp.helplineNumber || cfg.helplineNumber || "01954421577";
   const supportEmail = "samimco520@gmail.com";
   modalRoot.innerHTML = `
@@ -1675,321 +1630,6 @@ function showAboutModal() {
   `);
 }
 
-function getApkDownloadUrl() {
-  const raw = String(state.webPublic?.appDownloadUrl || state.appConfig?.appDownloadUrl || cfg.publicUrl || "").trim();
-  return /^https?:\/\/.+/i.test(raw) ? raw : "";
-}
-
-function openApkDownload() {
-  const url = getApkDownloadUrl();
-  if (!url) {
-    showToast(state.lang !== "en" ? "অ্যাডমিন প্যানেল থেকে APK ডাউনলোড লিংক সেট করুন।" : "Please set the APK download link in Admin Panel.", true);
-    return;
-  }
-  window.open(url, "_blank", "noopener,noreferrer");
-}
-
-// ---------- Live Support Chat (imo-style full-screen) ----------
-function updateSupportFabBadge() {
-  const badge = document.getElementById("fab-helpline-badge");
-  if (!badge) return;
-  const count = Number(state.supportUnreadCount || 0);
-  if (count > 0) {
-    badge.textContent = count > 9 ? "9+" : String(count);
-    badge.classList.remove("hidden");
-  } else {
-    badge.textContent = "0";
-    badge.classList.add("hidden");
-  }
-}
-
-function formatChatTime(ts) {
-  try {
-    const d = ts?.toDate ? ts.toDate() : (ts instanceof Date ? ts : null);
-    if (!d || Number.isNaN(d.getTime())) return "";
-    const now = new Date();
-    const sameDay = d.getFullYear() === now.getFullYear() &&
-      d.getMonth() === now.getMonth() &&
-      d.getDate() === now.getDate();
-    if (sameDay) {
-      return d.toLocaleTimeString(state.lang === "en" ? "en-US" : "bn-BD", { hour: "2-digit", minute: "2-digit" });
-    }
-    return d.toLocaleDateString(state.lang === "en" ? "en-US" : "bn-BD", { day: "2-digit", month: "2-digit" });
-  } catch {
-    return "";
-  }
-}
-
-function clearUserSupportMessages() {
-  if (state.supportMsgUnsub) {
-    try { state.supportMsgUnsub(); } catch {}
-    state.supportMsgUnsub = null;
-  }
-  state.supportMessages = [];
-}
-
-function subscribeUserSupportMessages(uid) {
-  if (state.supportMsgUnsub) return;
-  const q = query(
-    collection(db, "support_chats", uid, "messages"),
-    orderBy("createdAt", "asc"),
-    limit(150)
-  );
-  state.supportMsgUnsub = onSnapshot(q, (snap) => {
-    state.supportMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (state.subView === "support_chat") scheduleRender();
-  }, (err) => {
-    console.warn("Support chat listener:", err?.code || err?.message);
-  });
-  if (state.supportThread && Number(state.supportThread.unreadForUser || 0) > 0) {
-    updateDoc(doc(db, "support_chats", uid), {
-      unreadForUser: 0,
-      updatedAt: serverTimestamp()
-    }).catch(() => {});
-  }
-}
-
-async function sendUserSupportMessage(rawText) {
-  const uid = state.user?.uid;
-  const text = String(rawText || "").trim().slice(0, 1000);
-  if (!uid || !text) return;
-  const userName = String(state.profile?.name || state.user?.displayName || "User").trim().slice(0, 80) || "User";
-  const userEmail = String(state.profile?.email || state.user?.email || "").trim().slice(0, 120);
-  const userPhone = String(state.profile?.phone || "").trim().slice(0, 20);
-  const threadRef = doc(db, "support_chats", uid);
-  let threadExists = Boolean(state.supportThread);
-  if (!threadExists) {
-    try {
-      const snap = await getDoc(threadRef);
-      threadExists = snap.exists();
-    } catch {}
-  }
-  const msgRef = doc(db, "support_chats", uid, "messages", makeId("msg"));
-  const batch = writeBatch(db);
-  if (threadExists) {
-    batch.update(threadRef, {
-      userName,
-      userEmail,
-      userPhone,
-      lastMessage: text.slice(0, 500),
-      lastSenderRole: "USER",
-      unreadForAdmin: increment(1),
-      unreadForUser: 0,
-      lastMessageAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  } else {
-    batch.set(threadRef, {
-      userId: uid,
-      userName,
-      userEmail,
-      userPhone,
-      lastMessage: text.slice(0, 500),
-      lastSenderRole: "USER",
-      unreadForAdmin: 1,
-      unreadForUser: 0,
-      lastMessageAt: serverTimestamp(),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  }
-  batch.set(msgRef, {
-    senderUid: uid,
-    senderRole: "USER",
-    senderName: userName,
-    text,
-    createdAt: serverTimestamp()
-  });
-  await batch.commit();
-}
-
-function openAdminChat(uid) {
-  if (!state.isAdmin || !uid) return;
-  if (state.adminChatMsgUnsub) {
-    try { state.adminChatMsgUnsub(); } catch {}
-    state.adminChatMsgUnsub = null;
-  }
-  state.adminActiveChatUid = uid;
-  state.adminActiveChatMessages = [];
-  const q = query(
-    collection(db, "support_chats", uid, "messages"),
-    orderBy("createdAt", "asc"),
-    limit(150)
-  );
-  state.adminChatMsgUnsub = onSnapshot(q, (snap) => {
-    if (state.adminActiveChatUid !== uid) return;
-    state.adminActiveChatMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (state.subView === "admin" && state.adminTab === "chat") scheduleRender();
-  }, (err) => {
-    console.warn("Admin chat listener:", err?.code || err?.message);
-  });
-  const thread = (state.adminSupportChats || []).find((c) => (c.userId || c.id) === uid);
-  if (thread && Number(thread.unreadForAdmin || 0) > 0) {
-    updateDoc(doc(db, "support_chats", uid), {
-      unreadForAdmin: 0,
-      updatedAt: serverTimestamp()
-    }).catch(() => {});
-  }
-  renderApp();
-}
-
-function closeAdminChat() {
-  if (state.adminChatMsgUnsub) {
-    try { state.adminChatMsgUnsub(); } catch {}
-    state.adminChatMsgUnsub = null;
-  }
-  state.adminActiveChatUid = null;
-  state.adminActiveChatMessages = [];
-  renderApp();
-}
-
-async function sendAdminChatMessage(uid, rawText) {
-  const adminUid = state.user?.uid;
-  const text = String(rawText || "").trim().slice(0, 1000);
-  if (!state.isAdmin || !adminUid || !uid || !text) return;
-  const adminName = String(state.profile?.name || "Admin Support").trim().slice(0, 80) || "Admin Support";
-  const targetUser = (state.adminUsers || []).find((u) => u.id === uid) || null;
-  const threadRef = doc(db, "support_chats", uid);
-  let threadExists = (state.adminSupportChats || []).some((c) => (c.userId || c.id) === uid);
-  if (!threadExists) {
-    try {
-      const snap = await getDoc(threadRef);
-      threadExists = snap.exists();
-    } catch {}
-  }
-  const msgRef = doc(db, "support_chats", uid, "messages", makeId("msg"));
-  const batch = writeBatch(db);
-  if (threadExists) {
-    batch.update(threadRef, {
-      lastMessage: text.slice(0, 500),
-      lastSenderRole: "ADMIN",
-      unreadForUser: increment(1),
-      unreadForAdmin: 0,
-      lastMessageAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  } else {
-    batch.set(threadRef, {
-      userId: uid,
-      userName: String(targetUser?.name || "User").trim().slice(0, 80) || "User",
-      userEmail: String(targetUser?.email || "").trim().slice(0, 120),
-      userPhone: String(targetUser?.phone || "").trim().slice(0, 20),
-      lastMessage: text.slice(0, 500),
-      lastSenderRole: "ADMIN",
-      unreadForUser: 1,
-      unreadForAdmin: 0,
-      lastMessageAt: serverTimestamp(),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  }
-  batch.set(msgRef, {
-    senderUid: adminUid,
-    senderRole: "ADMIN",
-    senderName: adminName,
-    text,
-    createdAt: serverTimestamp()
-  });
-  await batch.commit();
-}
-
-function renderSupportChatView() {
-  const isBn = state.lang !== "en";
-  const msgs = state.supportMessages || [];
-  return `
-    <div class="nx-chat-fullscreen" id="support-chat-fullscreen">
-      <div class="nx-chat-shell">
-        <header class="nx-chat-header">
-          <button type="button" class="nx-chat-back-btn" id="chat-back-btn" aria-label="${isBn ? "ফিরে যান" : "Back"}">←</button>
-          <div class="nx-chat-avatar" aria-hidden="true">
-            <img src="assets/logo.png" alt="nice X money" />
-            <span class="nx-chat-online-dot"></span>
-          </div>
-          <div class="nx-chat-peer">
-            <div class="nx-chat-peer-name">${isBn ? "nice X money হেল্পলাইন" : "nice X money Support"}</div>
-            <div class="nx-chat-peer-sub">${isBn ? "লাইভ অ্যাডমিন সাপোর্ট • অনলাইন" : "Live Admin Support • Online"}</div>
-          </div>
-          <button type="button" class="nx-chat-action-btn" id="chat-phone-btn" aria-label="${isBn ? "অন্যান্য যোগাযোগ" : "More contact options"}" title="${isBn ? "imo / টেলিগ্রাম / ফোন" : "imo / Telegram / Phone"}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          </button>
-        </header>
-        <div class="nx-chat-messages" id="support-chat-messages">
-          ${msgs.length === 0 ? `
-            <div class="nx-chat-empty">
-              <div class="nx-chat-empty-ico">💬</div>
-              <h4>${isBn ? "সরাসরি অ্যাডমিনের সাথে কথা বলুন" : "Chat directly with Admin"}</h4>
-              <p>${isBn ? "ডিপোজিট, উত্তোলন, রেফার বা যেকোনো সমস্যার কথা নিচে লিখুন — অ্যাডমিন দ্রুত রিপ্লাই দিবেন।" : "Write your question about deposits, withdrawals, referrals, or anything else below."}</p>
-            </div>
-          ` : msgs.map((m) => {
-            const isMine = m.senderRole === "USER";
-            const t = formatChatTime(m.createdAt);
-            return `
-              <div class="nx-chat-row ${isMine ? "mine" : "theirs"}">
-                <div class="nx-chat-bubble">
-                  ${!isMine ? `<div class="nx-chat-sender-tag">${escapeHtml(m.senderName || "Admin Support")}</div>` : ""}
-                  <div>${escapeHtml(m.text || "")}</div>
-                  ${t ? `<div class="nx-chat-time">${escapeHtml(t)}</div>` : ""}
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-        <div class="nx-chat-composer">
-          <textarea id="support-chat-input" class="nx-chat-input" rows="1" maxlength="1000" placeholder="${isBn ? "মেসেজ লিখুন..." : "Type a message..."}"></textarea>
-          <button type="button" id="support-chat-send-btn" class="nx-chat-send-btn" aria-label="${isBn ? "পাঠান" : "Send"}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function bindSupportChatEvents(root) {
-  root.querySelector("#chat-back-btn")?.addEventListener("click", () => goTab(state.activeTab || "home"));
-  root.querySelector("#chat-phone-btn")?.addEventListener("click", showHelplineModal);
-
-  const msgBox = root.querySelector("#support-chat-messages");
-  if (msgBox) {
-    requestAnimationFrame(() => {
-      msgBox.scrollTop = msgBox.scrollHeight;
-    });
-  }
-
-  const input = root.querySelector("#support-chat-input");
-  const sendBtn = root.querySelector("#support-chat-send-btn");
-  const triggerSend = async () => {
-    const text = String(input?.value || "").trim();
-    if (!text) return;
-    if (sendBtn) sendBtn.disabled = true;
-    try {
-      await sendUserSupportMessage(text);
-      if (input) {
-        input.value = "";
-        input.style.height = "auto";
-        input.focus();
-      }
-    } catch (err) {
-      showToast(err?.message || (state.lang !== "en" ? "মেসেজ পাঠানো যায়নি।" : "Failed to send message."), true);
-    } finally {
-      if (sendBtn) sendBtn.disabled = false;
-    }
-  };
-  if (input) {
-    input.addEventListener("input", () => {
-      input.style.height = "auto";
-      input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
-    });
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        triggerSend();
-      }
-    });
-  }
-  sendBtn?.addEventListener("click", triggerSend);
-}
-
 // ---------- Navigation Helpers ----------
 function goTab(tab) {
   if (tab === "bonus") {
@@ -2000,7 +1640,6 @@ function goTab(tab) {
     cancelAdWatchEarly(state.adTimer.duration || 30);
   }
   if (state.adminUnsubscribers.length) clearAdminSubscriptions();
-  if (state.supportMsgUnsub) clearUserSupportMessages();
   state.activeTab = tab;
   state.subView = null;
   state.selectedJob = null;
@@ -2023,8 +1662,6 @@ function openSubView(name) {
   }
   if (name === "admin" && state.isAdmin) subscribeAdminData();
   else if (name !== "admin" && state.adminUnsubscribers.length) clearAdminSubscriptions();
-  if (name === "support_chat" && state.user?.uid) subscribeUserSupportMessages(state.user.uid);
-  else if (name !== "support_chat" && state.supportMsgUnsub) clearUserSupportMessages();
   state.subView = name;
   if (name === "captcha" && !state.captchaCode) generateCaptcha();
   const highlight = ["deposit", "withdraw", "category_history"].includes(name) ? "profile" : "home";
@@ -2052,41 +1689,9 @@ function renderApp() {
 
   let html = "";
   if (state.subView === "admin" && state.isAdmin) {
-    const prevAdmInput = container.querySelector("#adm-chat-input");
-    const prevAdmVal = prevAdmInput ? prevAdmInput.value : "";
-    const prevAdmFocused = prevAdmInput && document.activeElement === prevAdmInput;
     html = renderAdminView(state, { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt });
     container.innerHTML = html;
-    bindAdminEvents(container, {
-      db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal,
-      openAdminChat, closeAdminChat, sendAdminChatMessage
-    });
-    if (prevAdmVal) {
-      const nextAdmInput = container.querySelector("#adm-chat-input");
-      if (nextAdmInput) {
-        nextAdmInput.value = prevAdmVal;
-        nextAdmInput.style.height = "auto";
-        nextAdmInput.style.height = `${Math.min(nextAdmInput.scrollHeight, 112)}px`;
-        if (prevAdmFocused) nextAdmInput.focus();
-      }
-    }
-    return;
-  }
-  if (state.subView === "support_chat") {
-    const prevInput = container.querySelector("#support-chat-input");
-    const prevVal = prevInput ? prevInput.value : "";
-    const prevFocused = prevInput && document.activeElement === prevInput;
-    container.innerHTML = renderSupportChatView();
-    bindSupportChatEvents(container);
-    if (prevVal) {
-      const nextInput = container.querySelector("#support-chat-input");
-      if (nextInput) {
-        nextInput.value = prevVal;
-        nextInput.style.height = "auto";
-        nextInput.style.height = `${Math.min(nextInput.scrollHeight, 112)}px`;
-        if (prevFocused) nextInput.focus();
-      }
-    }
+    bindAdminEvents(container, { db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal });
     return;
   }
   const wp = { ...state.appConfig, ...state.webPublic };
@@ -2469,7 +2074,7 @@ function renderHomeView() {
   const bal = formatWalletBdt(p.balance, p.balancePoisha || 0, true);
   const depBal = `৳${Number(p.totalDeposit || 0).toFixed(2)}`;
   const wp = { ...state.appConfig, ...state.webPublic };
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const latestNotice = state.notices[0];
   const recent = state.transactions.slice(0, 6);
   const banners = getActiveBanners(tgUrl);
@@ -3457,7 +3062,7 @@ function checkAdWatchReturn() {
 function startAdTimer(ad) {
   resetAdTimerState();
   const duration = Math.max(5, Number(ad.durationSeconds || 30));
-  const url = safeUrl(ad.actionUrl) || "https://t.me/shopxmoneyn";
+  const url = safeUrl(ad.actionUrl) || "https://t.me/nicexmoney";
   state.adTimer.adId = ad.id;
   state.adTimer.duration = duration;
   state.adTimer.opened = true;
@@ -5089,7 +4694,7 @@ function renderGmailSellView() {
 function renderSocialOfflineView() {
   const isBn = state.lang !== "en";
   const wp = { ...state.appConfig, ...state.webPublic };
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
   return `
     <div class="nx-offline-screen">
@@ -5366,7 +4971,6 @@ function renderProfileView() {
     { attr: `data-open-hist="DEPOSIT"`, label: isBn ? "ডিপোজিট হিস্টোরি" : "Deposit Log", svg: APK_SVG.arrowDown },
     { attr: `data-open-hist="MOBILE_RECHARGE"`, label: isBn ? "রিচার্জ হিস্টোরি" : "Recharge Log", svg: APK_SVG.receipt },
     { attr: `data-open-hist="WORK"`, label: isBn ? "কাজের হিস্টোরি" : "Work History", svg: APK_SVG.workHist },
-    { attr: `id="prof-download-apk-btn"`, label: isBn ? "অ্যাপ ডাউনলোড" : "Download APK", svg: APK_SVG.download },
     { attr: `id="prof-about-btn"`, label: isBn ? "আমাদের সম্পর্কে" : "About Us", svg: APK_SVG.info },
     { attr: `id="prof-telegram-popup-btn"`, label: isBn ? "টেলিগ্রাম" : "Telegram", svg: APK_SVG.telegram },
     { attr: `id="prof-help-btn"`, label: isBn ? "হেল্প লাইন" : "Helpline", svg: APK_SVG.headset },
@@ -7359,10 +6963,9 @@ function bindAppEvents(root) {
   });
   root.querySelector("#prof-edit-btn")?.addEventListener("click", openEditProfileModal);
   root.querySelector("#prof-bank-setup-btn")?.addEventListener("click", showBankSetupModal);
-  root.querySelector("#prof-download-apk-btn")?.addEventListener("click", openApkDownload);
   root.querySelector("#prof-about-btn")?.addEventListener("click", showAboutModal);
   root.querySelector("#prof-telegram-popup-btn")?.addEventListener("click", () => openApkNoticeModal(true));
-  root.querySelector("#prof-help-btn")?.addEventListener("click", () => openSubView("support_chat"));
+  root.querySelector("#prof-help-btn")?.addEventListener("click", showHelplineModal);
   root.querySelector("#prof-logout-btn")?.addEventListener("click", () => signOut(auth));
 }
 
@@ -7658,13 +7261,9 @@ function initLandingUi() {
     closeAppDrawer();
     showInboxModal();
   });
-  document.getElementById("drawer-download-apk-btn")?.addEventListener("click", () => {
-    closeAppDrawer();
-    openApkDownload();
-  });
   document.getElementById("drawer-helpline-btn")?.addEventListener("click", () => {
     closeAppDrawer();
-    openSubView("support_chat");
+    showHelplineModal();
   });
   document.getElementById("drawer-admin-btn")?.addEventListener("click", () => {
     closeAppDrawer();
@@ -7681,11 +7280,10 @@ function initLandingUi() {
   document.getElementById("top-admin-btn")?.addEventListener("click", () => {
     if (state.isAdmin) openSubView("admin");
   });
-  document.getElementById("top-helpline-btn")?.addEventListener("click", () => openSubView("support_chat"));
+  document.getElementById("top-helpline-btn")?.addEventListener("click", showHelplineModal);
   document.getElementById("top-inbox-btn")?.addEventListener("click", showInboxModal);
   document.getElementById("top-lang-btn")?.addEventListener("click", toggleLanguage);
   document.getElementById("fab-checkin-btn")?.addEventListener("click", showCheckInModal);
-  document.getElementById("fab-helpline-btn")?.addEventListener("click", () => openSubView("support_chat"));
   document.querySelectorAll(".bottom-nav .nav-item").forEach((btn) => {
     btn.addEventListener("click", () => goTab(btn.dataset.tab));
   });

@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261230n" />
+  <link rel="stylesheet" href="styles.css?v=20261231b" />
 
   <script type="application/ld+json">
   {
@@ -78,7 +78,7 @@
       <p id="maintenance-message-text" style="color:#475569;font-size:0.96rem;line-height:1.6;margin-bottom:16px;">
         আমরা নতুন ফিচার যোগ করছি। কিছুক্ষণ পর আবার চেষ্টা করুন।
       </p>
-      <a id="maintenance-telegram-link" href="https://t.me/shopxmoneyn" target="_blank" rel="noopener" class="btn-blue" style="width:100%;">
+      <a id="maintenance-telegram-link" href="https://t.me/nicexmoney" target="_blank" rel="noopener noreferrer" class="btn-blue" style="width:100%;">
         ✈️ টেলিগ্রামে আপডেট দেখুন
       </a>
     </div>
@@ -128,7 +128,7 @@
       <button type="button" class="drawer-link" id="drawer-go-login">🔐 লগইন করুন</button>
       <button type="button" class="drawer-link" id="drawer-go-register">📝 রেজিস্ট্রেশন করুন</button>
       <a href="#features" class="drawer-link" data-drawer-close>⚡ আমাদের সুবিধাসমূহ</a>
-      <a href="https://t.me/shopxmoneyn" target="_blank" rel="noopener" class="drawer-link">✈️ অফিসিয়াল টেলিগ্রাম</a>
+      <a href="https://t.me/nicexmoney" target="_blank" rel="noopener noreferrer" class="drawer-link">✈️ অফিসিয়াল টেলিগ্রাম</a>
       <a href="#support" class="drawer-link" data-drawer-close>🎧 হেল্প লাইন (imo)</a>
       <button type="button" class="drawer-link drawer-cta" id="drawer-start-now">এখনই শুরু করুন (৳১০ বোনাস)</button>
     </aside>
@@ -356,7 +356,7 @@
           বাংলাদেশের সেরা মাইক্রো-টাস্ক ও প্রোডাক্ট রিসেলিং প্ল্যাটফর্ম। ঘরে বসেই স্মার্টফোন দিয়ে আয় করার বিশ্বস্ত মাধ্যম।
         </p>
         <div class="nx-auth-socials">
-          <a id="footer-tg-link" href="https://t.me/shopxmoneyn" target="_blank" rel="noopener" class="nx-auth-soc-ico" aria-label="Telegram">
+          <a id="footer-tg-link" href="https://t.me/nicexmoney" target="_blank" rel="noopener noreferrer" class="nx-auth-soc-ico" aria-label="Telegram">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.48 1.02-.74 3.98-1.73 6.64-2.88 7.97-3.44 3.8-1.58 4.59-1.85 5.1-1.86.11 0 .37.03.54.17.14.12.18.28.2.45-.01.06.01.24 0 .37z"/></svg>
           </a>
           <a id="footer-wa-link" href="https://wa.me/8801954421577" target="_blank" rel="noopener" class="nx-auth-soc-ico" aria-label="WhatsApp">
@@ -500,13 +500,9 @@
           <span style="flex:1;text-align:left;">ইনবক্স মেসেজ</span>
           <span id="drawer-inbox-badge" class="nx-badge-pill">0</span>
         </button>
-        <button type="button" id="drawer-download-apk-btn" class="nx-drawer-pill-btn">
-          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
-          <span>অ্যাপ ডাউনলোড (APK)</span>
-        </button>
         <button type="button" id="drawer-helpline-btn" class="nx-drawer-pill-btn">
-          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-          <span>লাইভ চ্যাট (হেল্পলাইন)</span>
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9z"/></svg></span>
+          <span>হেল্প লাইন (imo)</span>
         </button>
         <button type="button" id="drawer-admin-btn" class="nx-drawer-pill-btn nx-drawer-admin hidden">
           <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
@@ -530,11 +526,10 @@
 
     <main id="app-content" class="app-container nx-main"></main>
 
-    <!-- Exact Screenshot Floating Magenta Helpline Live Chat FAB -->
-    <button type="button" id="fab-helpline-btn" class="nx-helpline-fab" aria-label="লাইভ চ্যাট / হেল্পলাইন">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span id="fab-helpline-badge" class="nx-fab-badge hidden">0</span>
-    </button>
+    <!-- Floating Telegram Support FAB (opens https://t.me/nicexmoney directly) -->
+    <a id="fab-helpline-btn" href="https://t.me/nicexmoney" target="_blank" rel="noopener noreferrer" class="nx-helpline-fab" aria-label="টেলিগ্রাম সাপোর্ট">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </a>
 
     <!-- Exact Screenshot White Rounded Bottom Navigation Bar (5 Tabs + Center Glowing Sparkle বোনাস) -->
     <div class="nx-bottom-nav-wrap">
@@ -576,8 +571,8 @@
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
-  <script src="firebase-config.js?v=20261230n"></script>
-  <script type="module" src="app.js?v=20261230n"></script>
+  <script src="firebase-config.js?v=20261231b"></script>
+  <script type="module" src="app.js?v=20261231b"></script>
 </body>
 </html>
 
@@ -5889,6 +5884,7 @@ body.app-mode::before {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  text-decoration: none;
   box-shadow: 0 8px 22px rgba(209, 0, 83, 0.45);
 }
 
@@ -11068,366 +11064,6 @@ button:not(:disabled):active {
   transform: scale(0.96);
 }
 
-/* ===== LIVE SUPPORT CHAT (FULL-SCREEN IMO-STYLE) ===== */
-.nx-fab-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #ef4444;
-  color: #ffffff;
-  border: 2px solid #ffffff;
-  font-size: 0.68rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
-}
-.nx-fab-badge.hidden {
-  display: none !important;
-}
-
-.nx-chat-fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  background: #e2e8f0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.nx-chat-shell {
-  width: 100%;
-  max-width: 640px;
-  height: 100%;
-  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 0 36px rgba(15, 23, 42, 0.14);
-}
-.nx-chat-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
-  background: linear-gradient(135deg, #ec0f65 0%, #c80b56 100%);
-  color: #ffffff;
-  box-shadow: 0 3px 12px rgba(236, 15, 101, 0.25);
-  flex-shrink: 0;
-}
-.nx-chat-back-btn,
-.nx-chat-action-btn {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-.nx-chat-back-btn:active,
-.nx-chat-action-btn:active {
-  transform: scale(0.94);
-  background: rgba(255, 255, 255, 0.3);
-}
-.nx-chat-avatar {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.24);
-  border: 2px solid rgba(255, 255, 255, 0.72);
-  color: #ffffff;
-  font-weight: 900;
-  font-size: 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-.nx-chat-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-.nx-chat-online-dot {
-  position: absolute;
-  bottom: -1px;
-  right: -1px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #22c55e;
-  border: 2px solid #ffffff;
-}
-.nx-chat-peer {
-  flex: 1;
-  min-width: 0;
-}
-.nx-chat-peer-name {
-  font-size: 0.98rem;
-  font-weight: 800;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.nx-chat-peer-sub {
-  font-size: 0.74rem;
-  font-weight: 600;
-  opacity: 0.92;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.nx-chat-messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px 12px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  -webkit-overflow-scrolling: touch;
-}
-.nx-chat-empty {
-  margin: auto;
-  text-align: center;
-  padding: 26px 20px;
-  max-width: 300px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-}
-.nx-chat-empty-ico {
-  font-size: 2.3rem;
-  margin-bottom: 8px;
-}
-.nx-chat-empty h4 {
-  margin: 0 0 6px;
-  font-size: 1rem;
-  font-weight: 800;
-  color: #0f172a;
-}
-.nx-chat-empty p {
-  margin: 0;
-  font-size: 0.84rem;
-  color: #64748b;
-  line-height: 1.5;
-}
-.nx-chat-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  max-width: 100%;
-}
-.nx-chat-row.mine {
-  justify-content: flex-end;
-}
-.nx-chat-row.theirs {
-  justify-content: flex-start;
-}
-.nx-chat-bubble {
-  max-width: 78%;
-  padding: 9px 13px 7px;
-  border-radius: 18px;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  word-break: break-word;
-  white-space: pre-wrap;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
-}
-.nx-chat-row.mine .nx-chat-bubble {
-  background: linear-gradient(135deg, #ec0f65 0%, #d40c5a 100%);
-  color: #ffffff;
-  border-bottom-right-radius: 5px;
-}
-.nx-chat-row.theirs .nx-chat-bubble {
-  background: #ffffff;
-  color: #0f172a;
-  border: 1px solid #e2e8f0;
-  border-bottom-left-radius: 5px;
-}
-.nx-chat-sender-tag {
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #ec0f65;
-  margin-bottom: 2px;
-}
-.nx-chat-time {
-  font-size: 0.66rem;
-  font-weight: 600;
-  margin-top: 3px;
-  text-align: right;
-  opacity: 0.78;
-}
-.nx-chat-composer {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 9px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-  background: #ffffff;
-  border-top: 1px solid #e2e8f0;
-  flex-shrink: 0;
-}
-.nx-chat-input {
-  flex: 1;
-  min-height: 44px;
-  max-height: 112px;
-  padding: 10px 15px;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 22px;
-  font-family: inherit;
-  font-size: 0.94rem;
-  color: #0f172a;
-  background: #f8fafc;
-  resize: none;
-  outline: none;
-  line-height: 1.38;
-}
-.nx-chat-input:focus {
-  border-color: #ec0f65;
-  background: #ffffff;
-}
-.nx-chat-send-btn {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  border: none;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ec0f65 0%, #c80b56 100%);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(236, 15, 101, 0.3);
-}
-.nx-chat-send-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.nx-chat-send-btn:active {
-  transform: scale(0.93);
-}
-
-/* imo-style Admin Chat List */
-.nx-imo-list {
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  overflow: hidden;
-}
-.nx-imo-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 14px;
-  border: none;
-  border-bottom: 1px solid #f1f5f9;
-  background: #ffffff;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.14s ease;
-}
-.nx-imo-row:last-child {
-  border-bottom: none;
-}
-.nx-imo-row:hover,
-.nx-imo-row:active {
-  background: #fff1f6;
-}
-.nx-imo-row.has-unread {
-  background: #fff7fa;
-}
-.nx-imo-avatar {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ec0f65 0%, #7c3aed 100%);
-  color: #ffffff;
-  font-size: 1.15rem;
-  font-weight: 900;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-.nx-imo-body {
-  flex: 1;
-  min-width: 0;
-}
-.nx-imo-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 3px;
-}
-.nx-imo-name {
-  font-size: 0.96rem;
-  font-weight: 800;
-  color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.nx-imo-time {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #64748b;
-  flex-shrink: 0;
-}
-.nx-imo-row.has-unread .nx-imo-time {
-  color: #ec0f65;
-}
-.nx-imo-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.nx-imo-preview {
-  font-size: 0.84rem;
-  color: #64748b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 500;
-}
-.nx-imo-row.has-unread .nx-imo-preview {
-  color: #0f172a;
-  font-weight: 700;
-}
-.nx-imo-badge {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #ec0f65;
-  color: #ffffff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
 
 
 
@@ -11447,7 +11083,7 @@ window.NICE_X_MONEY_CONFIG = {
   databaseId: "ai-studio-android-tamimear-da7cd380-bc21-4416-bbab-9bdc3a847758",
   publicUrl: "https://nicexmoney.netlify.app/",
   inviteUrl: "https://nicexmoney.nicex.workers.dev",
-  telegramUrl: "https://t.me/shopxmoneyn",
+  telegramUrl: "https://t.me/nicexmoney",
   helplineNumber: "01954421577",
   welcomeBonus: 10
 };
@@ -11480,23 +11116,6 @@ const AD_REWARDS = [
   { label: "৳2.00", coins: 2000 }
 ];
 
-function formatChatTimeLocal(ts) {
-  try {
-    const d = ts?.toDate ? ts.toDate() : (ts instanceof Date ? ts : null);
-    if (!d || Number.isNaN(d.getTime())) return "";
-    const now = new Date();
-    const sameDay = d.getFullYear() === now.getFullYear() &&
-      d.getMonth() === now.getMonth() &&
-      d.getDate() === now.getDate();
-    if (sameDay) {
-      return d.toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
-    }
-    return d.toLocaleDateString("bn-BD", { day: "2-digit", month: "2-digit" });
-  } catch {
-    return "";
-  }
-}
-
 export function renderAdminView(state, helpers) {
   const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt } = helpers;
   const tab = state.adminTab || "updates";
@@ -11508,12 +11127,9 @@ export function renderAdminView(state, helpers) {
   const pendingJobs = (state.adminJobs || []).filter((j) => j.status === "PENDING");
   const pendingGmail = (state.adminGmailSubmissions || []).filter((g) => g.status === "PENDING");
   const activeAds = (state.sponsoredAds || []).filter((a) => a.active !== false);
-  const supportChats = state.adminSupportChats || [];
-  const unreadChats = supportChats.filter((c) => Number(c.unreadForAdmin || 0) > 0).length;
 
   const tabs = [
     { id: "updates", label: "🌐 ওয়েবসাইট আপডেট" },
-    { id: "chat", label: `💬 চ্যাট (${unreadChats})` },
     { id: "overview", label: "📊 ওভারভিউ" },
     { id: "gmail", label: `📧 জিমেইল (${pendingGmail.length})` },
     { id: "finance", label: `💰 লেনদেন (${pendingDeposits.length + pendingWithdraws.length})` },
@@ -11583,7 +11199,7 @@ export function renderAdminView(state, helpers) {
         <label class="form-label">পপআপ বাটনের লেখা</label>
         <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(String(wp.popupButtonText || ac.popupButtonText || "আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন").replace(/[\u{2708}\u{FE0F}]/gu, "").trim())}" />
         <label class="form-label">টেলিগ্রাম লিংক</label>
-        <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/shopxmoneyn")}" />
+        <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/nicexmoney")}" />
         <label class="form-label">হোয়াটসঅ্যাপ লিংক (ঐচ্ছিক)</label>
         <input type="url" id="adm-wa-url" class="plain-input" placeholder="https://wa.me/8801..." value="${escapeHtml(wp.whatsappUrl || ac.whatsappUrl || "")}" />
         <label class="form-label">ইউটিউব লিংক</label>
@@ -11708,9 +11324,6 @@ export function renderAdminView(state, helpers) {
             <input type="number" id="adm-max-dep" class="plain-input" value="${Number(ac.maxDeposit || 100000)}" />
           </div>
         </div>
-        <label class="form-label">Android অ্যাপ ডাউনলোড লিংক (APK Download URL)</label>
-        <input type="url" id="adm-apk-url" class="plain-input" placeholder="https://github.com/.../app-debug.apk" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
-        <small style="display:block;color:#64748b;font-size:0.75rem;margin:4px 0 10px;"><code>APK_DOWNLOAD/app-debug.apk</code> ফাইলটি GitHub Releases বা Google Drive-এ আপলোড করে সরাসরি ডাউনলোড লিংকটি এখানে সেভ করুন।</small>
 
         <div class="admin-section-divider" style="margin:14px 0 8px;border-top:1px dashed #cbd5e1;padding-top:12px;">
           <h4 style="font-size:0.96rem;font-weight:800;color:#0f172a;margin:0 0 8px;">🔗 রেফারেল ও ওয়েবসাইট লিংক কন্ট্রোল</h4>
@@ -11995,155 +11608,6 @@ export function renderAdminView(state, helpers) {
         </div>
       `).join("") || `<div class="empty-state">কোনো ইউজার পাওয়া যায়নি।</div>`}
     `;
-  } else if (tab === "chat") {
-    const activeUid = state.adminActiveChatUid;
-    if (activeUid) {
-      const thread = supportChats.find((c) => (c.userId || c.id) === activeUid) || null;
-      const usr = (state.adminUsers || []).find((u) => u.id === activeUid) || null;
-      const peerName = thread?.userName || usr?.name || "ইউজার";
-      const peerSub = thread?.userPhone || usr?.phone || thread?.userEmail || usr?.email || activeUid.slice(0, 12);
-      const initial = String(peerName || "U").trim().charAt(0).toUpperCase() || "U";
-      const msgs = state.adminActiveChatMessages || [];
-      body = `
-        <div class="nx-chat-fullscreen" id="adm-chat-fullscreen">
-          <div class="nx-chat-shell">
-            <header class="nx-chat-header">
-              <button type="button" class="nx-chat-back-btn" id="adm-chat-back-btn" aria-label="ফিরে যান">←</button>
-              <div class="nx-chat-avatar" aria-hidden="true">
-                ${escapeHtml(initial)}
-                <span class="nx-chat-online-dot"></span>
-              </div>
-              <div class="nx-chat-peer">
-                <div class="nx-chat-peer-name">${escapeHtml(peerName)}</div>
-                <div class="nx-chat-peer-sub">${escapeHtml(peerSub)} • অনলাইন</div>
-              </div>
-              ${thread ? `<button type="button" class="nx-chat-action-btn" id="adm-chat-delete-btn" data-uid="${escapeHtml(activeUid)}" aria-label="চ্যাট ডিলিট" title="চ্যাট ডিলিট করুন">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-              </button>` : ""}
-            </header>
-            <div class="nx-chat-messages" id="adm-chat-messages">
-              ${msgs.length === 0 ? `
-                <div class="nx-chat-empty">
-                  <div class="nx-chat-empty-ico">💬</div>
-                  <h4>${escapeHtml(peerName)}-এর সাথে চ্যাট</h4>
-                  <p>এখনো কোনো মেসেজ নেই। নিচে লিখে সরাসরি রিপ্লাই বা মেসেজ পাঠান।</p>
-                </div>
-              ` : msgs.map((m) => {
-                const isMine = m.senderRole === "ADMIN";
-                const t = formatChatTimeLocal(m.createdAt);
-                return `
-                  <div class="nx-chat-row ${isMine ? "mine" : "theirs"}">
-                    <div class="nx-chat-bubble">
-                      ${!isMine ? `<div class="nx-chat-sender-tag">${escapeHtml(m.senderName || peerName)}</div>` : ""}
-                      <div>${escapeHtml(m.text || "")}</div>
-                      ${t ? `<div class="nx-chat-time">${escapeHtml(t)}</div>` : ""}
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-            <div class="nx-chat-composer">
-              <textarea id="adm-chat-input" class="nx-chat-input" rows="1" maxlength="1000" placeholder="রিপ্লাই লিখুন..."></textarea>
-              <button type="button" id="adm-chat-send-btn" class="nx-chat-send-btn" data-uid="${escapeHtml(activeUid)}" aria-label="পাঠান">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    } else {
-      const q = (state.adminChatSearch || "").trim().toLowerCase();
-      const sortedThreads = [...supportChats].sort((a, b) => {
-        const ta = a.lastMessageAt?.toMillis ? a.lastMessageAt.toMillis() : 0;
-        const tb = b.lastMessageAt?.toMillis ? b.lastMessageAt.toMillis() : 0;
-        return tb - ta;
-      });
-      const threadUidSet = new Set(sortedThreads.map((c) => c.userId || c.id));
-      const otherUsers = (state.adminUsers || []).filter((u) => u.id && !threadUidSet.has(u.id) && u.id !== state.user?.uid);
-
-      const renderThreadRow = (c) => {
-        const uid = c.userId || c.id;
-        const name = c.userName || "ইউজার";
-        const initial = String(name).trim().charAt(0).toUpperCase() || "U";
-        const unread = Number(c.unreadForAdmin || 0);
-        const rawPreview = c.lastMessage || "চ্যাট শুরু করুন";
-        const preview = c.lastSenderRole === "ADMIN" ? `আপনি: ${rawPreview}` : rawPreview;
-        const timeStr = formatChatTimeLocal(c.lastMessageAt);
-        const searchBlob = `${name} ${c.userEmail || ""} ${c.userPhone || ""} ${uid} ${rawPreview}`.toLowerCase();
-        const hidden = q && !searchBlob.includes(q) ? ` style="display:none;"` : "";
-        return `
-          <button type="button" class="nx-imo-row ${unread > 0 ? "has-unread" : ""}" data-adm-open-chat="${escapeHtml(uid)}" data-search="${escapeHtml(searchBlob)}"${hidden}>
-            <span class="nx-imo-avatar" aria-hidden="true">
-              ${escapeHtml(initial)}
-              <span class="nx-chat-online-dot"></span>
-            </span>
-            <span class="nx-imo-body">
-              <span class="nx-imo-top">
-                <span class="nx-imo-name">${escapeHtml(name)}</span>
-                <span class="nx-imo-time">${escapeHtml(timeStr)}</span>
-              </span>
-              <span class="nx-imo-bottom">
-                <span class="nx-imo-preview">${escapeHtml(preview)}</span>
-                ${unread > 0 ? `<span class="nx-imo-badge">${unread > 99 ? "99+" : unread}</span>` : ""}
-              </span>
-            </span>
-          </button>
-        `;
-      };
-
-      const renderOtherUserRow = (u) => {
-        const uid = u.id;
-        const name = u.name || "ইউজার";
-        const initial = String(name).trim().charAt(0).toUpperCase() || "U";
-        const contact = u.phone || u.email || uid.slice(0, 12);
-        const searchBlob = `${name} ${u.email || ""} ${u.phone || ""} ${uid}`.toLowerCase();
-        const hidden = q && !searchBlob.includes(q) ? ` style="display:none;"` : "";
-        return `
-          <button type="button" class="nx-imo-row" data-adm-open-chat="${escapeHtml(uid)}" data-search="${escapeHtml(searchBlob)}"${hidden}>
-            <span class="nx-imo-avatar" aria-hidden="true" style="background:linear-gradient(135deg,#64748b 0%,#334155 100%);">
-              ${escapeHtml(initial)}
-              <span class="nx-chat-online-dot" style="background:${u.status === "SUSPENDED" ? "#ef4444" : "#22c55e"};"></span>
-            </span>
-            <span class="nx-imo-body">
-              <span class="nx-imo-top">
-                <span class="nx-imo-name">${escapeHtml(name)}</span>
-                <span class="nx-imo-time" style="color:#94a3b8;">নতুন</span>
-              </span>
-              <span class="nx-imo-bottom">
-                <span class="nx-imo-preview">${escapeHtml(contact)}</span>
-              </span>
-            </span>
-          </button>
-        `;
-      };
-
-      body = `
-        <div class="section-card" style="padding:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <div>
-              <h3 style="font-size:1.05rem;font-weight:800;margin:0;">💬 imo-স্টাইল লাইভ চ্যাট ইনবক্স</h3>
-              <div class="field-hint" style="margin:2px 0 0;">যেকোনো ইউজারের আইডিতে ট্যাপ করলে ফুল-স্ক্রিন চ্যাট খুলবে ও সাথে সাথে রিপ্লাই দিতে পারবেন।</div>
-            </div>
-            ${unreadChats > 0 ? `<span class="nx-imo-badge" style="height:26px;padding:0 10px;">${unreadChats} নতুন</span>` : ""}
-          </div>
-          <input type="text" id="adm-chat-search" class="plain-input" style="margin:0 0 10px;" placeholder="🔍 ইউজারের নাম, ফোন বা ইমেইল খুঁজুন..." value="${escapeHtml(state.adminChatSearch || "")}" />
-          ${sortedThreads.length > 0 ? `
-            <div class="field-hint" style="font-weight:800;color:#ec0f65;margin:2px 0 6px;">সাম্প্রতিক মেসেজ (${sortedThreads.length})</div>
-            <div class="nx-imo-list" id="adm-chat-list">
-              ${sortedThreads.map(renderThreadRow).join("")}
-            </div>
-          ` : `
-            <div class="empty-state" style="padding:18px 12px;">এখনো কোনো ইউজার মেসেজ করেনি। নিচের তালিকা থেকে যেকোনো ইউজারকে মেসেজ পাঠাতে পারেন।</div>
-          `}
-          ${otherUsers.length > 0 ? `
-            <div class="field-hint" style="font-weight:800;color:#475569;margin:14px 0 6px;">সব ইউজার আইডি (${otherUsers.length})</div>
-            <div class="nx-imo-list" id="adm-chat-users-list">
-              ${otherUsers.map(renderOtherUserRow).join("")}
-            </div>
-          ` : ""}
-        </div>
-      `;
-    }
   }
 
   return `
@@ -12212,8 +11676,6 @@ export function bindAdminEvents(root, ctx) {
     const gmailDailyLimit = Math.min(100000, Math.max(1, parseInt(root.querySelector("#adm-gmail-limit")?.value || "1000", 10)));
     const rawColor = (root.querySelector("#adm-theme-hex")?.value || root.querySelector("#adm-theme-color")?.value || "#ec0f65").trim();
     const themePrimaryColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : "#ec0f65";
-    const apkRaw = root.querySelector("#adm-apk-url").value.trim();
-    const apkUrl = safeUrl(apkRaw) || "https://nicexmoney.netlify.app/";
     const refBaseRaw = (root.querySelector("#adm-ref-url")?.value || "").trim().replace(/\/+$/, "");
     if (refBaseRaw && !/^https?:\/\/.+/i.test(refBaseRaw)) {
       return showToast("সঠিক রেফারেল লিংক লিখুন (https:// দিয়ে শুরু করুন)।", true);
@@ -12251,11 +11713,10 @@ export function bindAdminEvents(root, ctx) {
       popupTitle: root.querySelector("#adm-popup-title").value.trim().slice(0, 120),
       popupMessage: root.querySelector("#adm-popup-msg").value.trim().slice(0, 500),
       popupButtonText: root.querySelector("#adm-popup-btn").value.trim().slice(0, 100),
-      telegramUrl: safeUrl(root.querySelector("#adm-tg-url").value.trim()) || "https://t.me/shopxmoneyn",
+      telegramUrl: safeUrl(root.querySelector("#adm-tg-url").value.trim()) || "https://t.me/nicexmoney",
       whatsappUrl: waSafe,
       youtubeUrl: ytSafe || "https://www.youtube.com/",
       helplineNumber: root.querySelector("#adm-helpline").value.trim().slice(0, 30) || "01954421577",
-      appDownloadUrl: apkUrl,
       referralBaseUrl,
       websiteUrl,
       maintenanceMode: root.querySelector("#adm-maint-mode").checked,
@@ -12876,105 +12337,6 @@ export function bindAdminEvents(root, ctx) {
       });
     });
   });
-
-  // --- imo-style Live Support Chat Events ---
-  const admChatSearch = root.querySelector("#adm-chat-search");
-  if (admChatSearch) {
-    admChatSearch.addEventListener("input", () => {
-      state.adminChatSearch = admChatSearch.value || "";
-      const needle = state.adminChatSearch.trim().toLowerCase();
-      root.querySelectorAll(".nx-imo-row[data-adm-open-chat]").forEach((row) => {
-        const hay = row.dataset.search || "";
-        row.style.display = (!needle || hay.includes(needle)) ? "" : "none";
-      });
-    });
-  }
-
-  root.querySelectorAll("[data-adm-open-chat]").forEach((row) => {
-    row.addEventListener("click", () => {
-      const uid = row.dataset.admOpenChat;
-      if (uid && typeof ctx.openAdminChat === "function") ctx.openAdminChat(uid);
-    });
-  });
-
-  root.querySelector("#adm-chat-back-btn")?.addEventListener("click", () => {
-    if (typeof ctx.closeAdminChat === "function") ctx.closeAdminChat();
-  });
-
-  const admChatMessages = root.querySelector("#adm-chat-messages");
-  if (admChatMessages) {
-    requestAnimationFrame(() => {
-      admChatMessages.scrollTop = admChatMessages.scrollHeight;
-    });
-  }
-
-  const admChatInput = root.querySelector("#adm-chat-input");
-  const admChatSend = root.querySelector("#adm-chat-send-btn");
-  const triggerAdminSend = async () => {
-    const uid = admChatSend?.dataset.uid;
-    const text = String(admChatInput?.value || "").trim();
-    if (!uid || !text) return;
-    if (admChatSend) admChatSend.disabled = true;
-    try {
-      await ctx.sendAdminChatMessage(uid, text);
-      if (admChatInput) {
-        admChatInput.value = "";
-        admChatInput.style.height = "auto";
-        admChatInput.focus();
-      }
-    } catch (err) {
-      showToast(err?.message || "মেসেজ পাঠানো যায়নি।", true);
-    } finally {
-      if (admChatSend) admChatSend.disabled = false;
-    }
-  };
-  if (admChatInput) {
-    admChatInput.addEventListener("input", () => {
-      admChatInput.style.height = "auto";
-      admChatInput.style.height = `${Math.min(admChatInput.scrollHeight, 112)}px`;
-    });
-    admChatInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        triggerAdminSend();
-      }
-    });
-  }
-  admChatSend?.addEventListener("click", triggerAdminSend);
-
-  root.querySelector("#adm-chat-delete-btn")?.addEventListener("click", () => {
-    const uid = root.querySelector("#adm-chat-delete-btn")?.dataset.uid;
-    if (!uid) return;
-    openModal(`
-      <div class="modal-header"><strong>চ্যাট ডিলিট নিশ্চিত করুন</strong><button type="button" class="modal-close-btn" data-close-modal>✕</button></div>
-      <p style="font-size:0.88rem;color:#475569;margin-bottom:14px;">এই ইউজারের সাথে সব চ্যাট মেসেজ স্থায়ীভাবে মুছে ফেলা হবে। চালিয়ে যাবেন?</p>
-      <div class="btn-row">
-        <button type="button" class="btn-outline" data-close-modal>বাতিল</button>
-        <button type="button" class="btn-danger" id="adm-chat-del-confirm">হ্যাঁ, ডিলিট করুন</button>
-      </div>
-    `, (m) => {
-      const btn = m.querySelector("#adm-chat-del-confirm");
-      btn?.addEventListener("click", async () => {
-        btn.disabled = true;
-        try {
-          const msgSnap = await getDocs(collection(db, "support_chats", uid, "messages"));
-          const docs = msgSnap.docs;
-          for (let i = 0; i < docs.length; i += 400) {
-            const b = writeBatch(db);
-            docs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
-            await b.commit();
-          }
-          await deleteDoc(doc(db, "support_chats", uid));
-          closeModal();
-          showToast("চ্যাট সফলভাবে ডিলিট হয়েছে!");
-          if (typeof ctx.closeAdminChat === "function") ctx.closeAdminChat();
-        } catch (err) {
-          showToast(err?.message || "চ্যাট ডিলিট করা যায়নি।", true);
-          btn.disabled = false;
-        }
-      });
-    });
-  });
 }
 
 
@@ -13011,7 +12373,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230n";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231b";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -13037,7 +12399,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261230n", { updateViaCache: "none" })
+    .register("sw.js?v=20261231b", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -13164,7 +12526,6 @@ const state = {
     maxDeposit: 100000,
     minWithdraw: 100,
     referralCommissionPercent: 5,
-    appDownloadUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
     referralBaseUrl: cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev",
     websiteUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
     referNoticeMessage: "",
@@ -13253,16 +12614,7 @@ const state = {
   adminJobs: [],
   adminTransactions: [],
   adminGmailSubmissions: [],
-  adminSupportChats: [],
-  adminActiveChatUid: null,
-  adminActiveChatMessages: [],
-  adminChatMsgUnsub: null,
-  adminChatSearch: "",
   adminUnsubscribers: [],
-  supportThread: null,
-  supportMessages: [],
-  supportUnreadCount: 0,
-  supportMsgUnsub: null,
   webPublic: {},
   unsubscribers: [],
   telegramShown: false,
@@ -13980,19 +13332,12 @@ function clearAdminSubscriptions() {
     try { fn(); } catch {}
   });
   state.adminUnsubscribers = [];
-  if (state.adminChatMsgUnsub) {
-    try { state.adminChatMsgUnsub(); } catch {}
-    state.adminChatMsgUnsub = null;
-  }
   state.adminUsers = [];
   state.adminDeposits = [];
   state.adminWithdrawals = [];
   state.adminJobs = [];
   state.adminTransactions = [];
   state.adminGmailSubmissions = [];
-  state.adminSupportChats = [];
-  state.adminActiveChatUid = null;
-  state.adminActiveChatMessages = [];
 }
 
 function resetUserScopedState() {
@@ -14009,10 +13354,6 @@ function resetUserScopedState() {
   state.userMessages = [];
   state.gmailSubmissions = [];
   state.adClaims = [];
-  state.supportThread = null;
-  state.supportMessages = [];
-  state.supportUnreadCount = 0;
-  updateSupportFabBadge();
   state.selectedJobForReview = null;
   state.jobDetailId = null;
   state.jobDetailFilter = "ALL";
@@ -14026,7 +13367,6 @@ function clearSubscriptions() {
     try { fn(); } catch {}
   });
   state.unsubscribers = [];
-  clearUserSupportMessages();
   clearAdminSubscriptions();
   stopAdTimer();
 }
@@ -14090,7 +13430,7 @@ function applyWebPublicUi() {
     }
   }
 
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const waUrl = safeUrl(wp.whatsappUrl || `https://wa.me/88${String(wp.helplineNumber || "01954421577").replace(/\D/g, "")}`);
   const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
   const ftg = document.getElementById("footer-tg-link");
@@ -14158,10 +13498,6 @@ function subscribeAdminData() {
     state.adminGmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     if (state.subView === "admin") scheduleRender();
   }, () => {}));
-  add(onSnapshot(query(collection(db, "support_chats"), orderBy("lastMessageAt", "desc"), limit(150)), (snap) => {
-    state.adminSupportChats = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (state.subView === "admin") scheduleRender();
-  }, () => {}));
 }
 
 async function detectAndBindAdmin(user) {
@@ -14206,25 +13542,6 @@ function subscribeUserData(uid) {
       state.appConfig = { ...state.appConfig, ...snap.data() };
       scheduleRender();
     }
-  }, () => {}));
-
-  add(onSnapshot(doc(db, "support_chats", uid), (snap) => {
-    if (snap.exists()) {
-      const data = { id: snap.id, ...snap.data() };
-      state.supportThread = data;
-      const unread = Number(data.unreadForUser || 0);
-      state.supportUnreadCount = unread;
-      if (state.subView === "support_chat" && unread > 0) {
-        updateDoc(doc(db, "support_chats", uid), {
-          unreadForUser: 0,
-          updatedAt: serverTimestamp()
-        }).catch(() => {});
-      }
-    } else {
-      state.supportThread = null;
-      state.supportUnreadCount = 0;
-    }
-    updateSupportFabBadge();
   }, () => {}));
 
   add(onSnapshot(query(collection(db, "transactions"), where("userId", "==", uid), limit(150)), (snap) => {
@@ -14359,7 +13676,7 @@ function openApkNoticeModal(forceShow = false) {
   state.telegramShown = true;
   const isBn = state.lang !== "en";
   const wp = { ...state.appConfig, ...state.webPublic };
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const rawPhone = String(wp.helplineNumber || cfg.helplineNumber || "01954421577").replace(/\D/g, "");
   const waUrl = wp.whatsappUrl
     ? safeUrl(wp.whatsappUrl)
@@ -14422,7 +13739,7 @@ function showTelegramPopupOnce() {
 function showHelplineModal() {
   const isBn = state.lang !== "en";
   const wp = { ...state.appConfig, ...state.webPublic };
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const imoNum = wp.helplineNumber || cfg.helplineNumber || "01954421577";
   const supportEmail = "samimco520@gmail.com";
   modalRoot.innerHTML = `
@@ -14656,321 +13973,6 @@ function showAboutModal() {
   `);
 }
 
-function getApkDownloadUrl() {
-  const raw = String(state.webPublic?.appDownloadUrl || state.appConfig?.appDownloadUrl || cfg.publicUrl || "").trim();
-  return /^https?:\/\/.+/i.test(raw) ? raw : "";
-}
-
-function openApkDownload() {
-  const url = getApkDownloadUrl();
-  if (!url) {
-    showToast(state.lang !== "en" ? "অ্যাডমিন প্যানেল থেকে APK ডাউনলোড লিংক সেট করুন।" : "Please set the APK download link in Admin Panel.", true);
-    return;
-  }
-  window.open(url, "_blank", "noopener,noreferrer");
-}
-
-// ---------- Live Support Chat (imo-style full-screen) ----------
-function updateSupportFabBadge() {
-  const badge = document.getElementById("fab-helpline-badge");
-  if (!badge) return;
-  const count = Number(state.supportUnreadCount || 0);
-  if (count > 0) {
-    badge.textContent = count > 9 ? "9+" : String(count);
-    badge.classList.remove("hidden");
-  } else {
-    badge.textContent = "0";
-    badge.classList.add("hidden");
-  }
-}
-
-function formatChatTime(ts) {
-  try {
-    const d = ts?.toDate ? ts.toDate() : (ts instanceof Date ? ts : null);
-    if (!d || Number.isNaN(d.getTime())) return "";
-    const now = new Date();
-    const sameDay = d.getFullYear() === now.getFullYear() &&
-      d.getMonth() === now.getMonth() &&
-      d.getDate() === now.getDate();
-    if (sameDay) {
-      return d.toLocaleTimeString(state.lang === "en" ? "en-US" : "bn-BD", { hour: "2-digit", minute: "2-digit" });
-    }
-    return d.toLocaleDateString(state.lang === "en" ? "en-US" : "bn-BD", { day: "2-digit", month: "2-digit" });
-  } catch {
-    return "";
-  }
-}
-
-function clearUserSupportMessages() {
-  if (state.supportMsgUnsub) {
-    try { state.supportMsgUnsub(); } catch {}
-    state.supportMsgUnsub = null;
-  }
-  state.supportMessages = [];
-}
-
-function subscribeUserSupportMessages(uid) {
-  if (state.supportMsgUnsub) return;
-  const q = query(
-    collection(db, "support_chats", uid, "messages"),
-    orderBy("createdAt", "asc"),
-    limit(150)
-  );
-  state.supportMsgUnsub = onSnapshot(q, (snap) => {
-    state.supportMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (state.subView === "support_chat") scheduleRender();
-  }, (err) => {
-    console.warn("Support chat listener:", err?.code || err?.message);
-  });
-  if (state.supportThread && Number(state.supportThread.unreadForUser || 0) > 0) {
-    updateDoc(doc(db, "support_chats", uid), {
-      unreadForUser: 0,
-      updatedAt: serverTimestamp()
-    }).catch(() => {});
-  }
-}
-
-async function sendUserSupportMessage(rawText) {
-  const uid = state.user?.uid;
-  const text = String(rawText || "").trim().slice(0, 1000);
-  if (!uid || !text) return;
-  const userName = String(state.profile?.name || state.user?.displayName || "User").trim().slice(0, 80) || "User";
-  const userEmail = String(state.profile?.email || state.user?.email || "").trim().slice(0, 120);
-  const userPhone = String(state.profile?.phone || "").trim().slice(0, 20);
-  const threadRef = doc(db, "support_chats", uid);
-  let threadExists = Boolean(state.supportThread);
-  if (!threadExists) {
-    try {
-      const snap = await getDoc(threadRef);
-      threadExists = snap.exists();
-    } catch {}
-  }
-  const msgRef = doc(db, "support_chats", uid, "messages", makeId("msg"));
-  const batch = writeBatch(db);
-  if (threadExists) {
-    batch.update(threadRef, {
-      userName,
-      userEmail,
-      userPhone,
-      lastMessage: text.slice(0, 500),
-      lastSenderRole: "USER",
-      unreadForAdmin: increment(1),
-      unreadForUser: 0,
-      lastMessageAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  } else {
-    batch.set(threadRef, {
-      userId: uid,
-      userName,
-      userEmail,
-      userPhone,
-      lastMessage: text.slice(0, 500),
-      lastSenderRole: "USER",
-      unreadForAdmin: 1,
-      unreadForUser: 0,
-      lastMessageAt: serverTimestamp(),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  }
-  batch.set(msgRef, {
-    senderUid: uid,
-    senderRole: "USER",
-    senderName: userName,
-    text,
-    createdAt: serverTimestamp()
-  });
-  await batch.commit();
-}
-
-function openAdminChat(uid) {
-  if (!state.isAdmin || !uid) return;
-  if (state.adminChatMsgUnsub) {
-    try { state.adminChatMsgUnsub(); } catch {}
-    state.adminChatMsgUnsub = null;
-  }
-  state.adminActiveChatUid = uid;
-  state.adminActiveChatMessages = [];
-  const q = query(
-    collection(db, "support_chats", uid, "messages"),
-    orderBy("createdAt", "asc"),
-    limit(150)
-  );
-  state.adminChatMsgUnsub = onSnapshot(q, (snap) => {
-    if (state.adminActiveChatUid !== uid) return;
-    state.adminActiveChatMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (state.subView === "admin" && state.adminTab === "chat") scheduleRender();
-  }, (err) => {
-    console.warn("Admin chat listener:", err?.code || err?.message);
-  });
-  const thread = (state.adminSupportChats || []).find((c) => (c.userId || c.id) === uid);
-  if (thread && Number(thread.unreadForAdmin || 0) > 0) {
-    updateDoc(doc(db, "support_chats", uid), {
-      unreadForAdmin: 0,
-      updatedAt: serverTimestamp()
-    }).catch(() => {});
-  }
-  renderApp();
-}
-
-function closeAdminChat() {
-  if (state.adminChatMsgUnsub) {
-    try { state.adminChatMsgUnsub(); } catch {}
-    state.adminChatMsgUnsub = null;
-  }
-  state.adminActiveChatUid = null;
-  state.adminActiveChatMessages = [];
-  renderApp();
-}
-
-async function sendAdminChatMessage(uid, rawText) {
-  const adminUid = state.user?.uid;
-  const text = String(rawText || "").trim().slice(0, 1000);
-  if (!state.isAdmin || !adminUid || !uid || !text) return;
-  const adminName = String(state.profile?.name || "Admin Support").trim().slice(0, 80) || "Admin Support";
-  const targetUser = (state.adminUsers || []).find((u) => u.id === uid) || null;
-  const threadRef = doc(db, "support_chats", uid);
-  let threadExists = (state.adminSupportChats || []).some((c) => (c.userId || c.id) === uid);
-  if (!threadExists) {
-    try {
-      const snap = await getDoc(threadRef);
-      threadExists = snap.exists();
-    } catch {}
-  }
-  const msgRef = doc(db, "support_chats", uid, "messages", makeId("msg"));
-  const batch = writeBatch(db);
-  if (threadExists) {
-    batch.update(threadRef, {
-      lastMessage: text.slice(0, 500),
-      lastSenderRole: "ADMIN",
-      unreadForUser: increment(1),
-      unreadForAdmin: 0,
-      lastMessageAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  } else {
-    batch.set(threadRef, {
-      userId: uid,
-      userName: String(targetUser?.name || "User").trim().slice(0, 80) || "User",
-      userEmail: String(targetUser?.email || "").trim().slice(0, 120),
-      userPhone: String(targetUser?.phone || "").trim().slice(0, 20),
-      lastMessage: text.slice(0, 500),
-      lastSenderRole: "ADMIN",
-      unreadForUser: 1,
-      unreadForAdmin: 0,
-      lastMessageAt: serverTimestamp(),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  }
-  batch.set(msgRef, {
-    senderUid: adminUid,
-    senderRole: "ADMIN",
-    senderName: adminName,
-    text,
-    createdAt: serverTimestamp()
-  });
-  await batch.commit();
-}
-
-function renderSupportChatView() {
-  const isBn = state.lang !== "en";
-  const msgs = state.supportMessages || [];
-  return `
-    <div class="nx-chat-fullscreen" id="support-chat-fullscreen">
-      <div class="nx-chat-shell">
-        <header class="nx-chat-header">
-          <button type="button" class="nx-chat-back-btn" id="chat-back-btn" aria-label="${isBn ? "ফিরে যান" : "Back"}">←</button>
-          <div class="nx-chat-avatar" aria-hidden="true">
-            <img src="assets/logo.png" alt="nice X money" />
-            <span class="nx-chat-online-dot"></span>
-          </div>
-          <div class="nx-chat-peer">
-            <div class="nx-chat-peer-name">${isBn ? "nice X money হেল্পলাইন" : "nice X money Support"}</div>
-            <div class="nx-chat-peer-sub">${isBn ? "লাইভ অ্যাডমিন সাপোর্ট • অনলাইন" : "Live Admin Support • Online"}</div>
-          </div>
-          <button type="button" class="nx-chat-action-btn" id="chat-phone-btn" aria-label="${isBn ? "অন্যান্য যোগাযোগ" : "More contact options"}" title="${isBn ? "imo / টেলিগ্রাম / ফোন" : "imo / Telegram / Phone"}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          </button>
-        </header>
-        <div class="nx-chat-messages" id="support-chat-messages">
-          ${msgs.length === 0 ? `
-            <div class="nx-chat-empty">
-              <div class="nx-chat-empty-ico">💬</div>
-              <h4>${isBn ? "সরাসরি অ্যাডমিনের সাথে কথা বলুন" : "Chat directly with Admin"}</h4>
-              <p>${isBn ? "ডিপোজিট, উত্তোলন, রেফার বা যেকোনো সমস্যার কথা নিচে লিখুন — অ্যাডমিন দ্রুত রিপ্লাই দিবেন।" : "Write your question about deposits, withdrawals, referrals, or anything else below."}</p>
-            </div>
-          ` : msgs.map((m) => {
-            const isMine = m.senderRole === "USER";
-            const t = formatChatTime(m.createdAt);
-            return `
-              <div class="nx-chat-row ${isMine ? "mine" : "theirs"}">
-                <div class="nx-chat-bubble">
-                  ${!isMine ? `<div class="nx-chat-sender-tag">${escapeHtml(m.senderName || "Admin Support")}</div>` : ""}
-                  <div>${escapeHtml(m.text || "")}</div>
-                  ${t ? `<div class="nx-chat-time">${escapeHtml(t)}</div>` : ""}
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-        <div class="nx-chat-composer">
-          <textarea id="support-chat-input" class="nx-chat-input" rows="1" maxlength="1000" placeholder="${isBn ? "মেসেজ লিখুন..." : "Type a message..."}"></textarea>
-          <button type="button" id="support-chat-send-btn" class="nx-chat-send-btn" aria-label="${isBn ? "পাঠান" : "Send"}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function bindSupportChatEvents(root) {
-  root.querySelector("#chat-back-btn")?.addEventListener("click", () => goTab(state.activeTab || "home"));
-  root.querySelector("#chat-phone-btn")?.addEventListener("click", showHelplineModal);
-
-  const msgBox = root.querySelector("#support-chat-messages");
-  if (msgBox) {
-    requestAnimationFrame(() => {
-      msgBox.scrollTop = msgBox.scrollHeight;
-    });
-  }
-
-  const input = root.querySelector("#support-chat-input");
-  const sendBtn = root.querySelector("#support-chat-send-btn");
-  const triggerSend = async () => {
-    const text = String(input?.value || "").trim();
-    if (!text) return;
-    if (sendBtn) sendBtn.disabled = true;
-    try {
-      await sendUserSupportMessage(text);
-      if (input) {
-        input.value = "";
-        input.style.height = "auto";
-        input.focus();
-      }
-    } catch (err) {
-      showToast(err?.message || (state.lang !== "en" ? "মেসেজ পাঠানো যায়নি।" : "Failed to send message."), true);
-    } finally {
-      if (sendBtn) sendBtn.disabled = false;
-    }
-  };
-  if (input) {
-    input.addEventListener("input", () => {
-      input.style.height = "auto";
-      input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
-    });
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        triggerSend();
-      }
-    });
-  }
-  sendBtn?.addEventListener("click", triggerSend);
-}
-
 // ---------- Navigation Helpers ----------
 function goTab(tab) {
   if (tab === "bonus") {
@@ -14981,7 +13983,6 @@ function goTab(tab) {
     cancelAdWatchEarly(state.adTimer.duration || 30);
   }
   if (state.adminUnsubscribers.length) clearAdminSubscriptions();
-  if (state.supportMsgUnsub) clearUserSupportMessages();
   state.activeTab = tab;
   state.subView = null;
   state.selectedJob = null;
@@ -15004,8 +14005,6 @@ function openSubView(name) {
   }
   if (name === "admin" && state.isAdmin) subscribeAdminData();
   else if (name !== "admin" && state.adminUnsubscribers.length) clearAdminSubscriptions();
-  if (name === "support_chat" && state.user?.uid) subscribeUserSupportMessages(state.user.uid);
-  else if (name !== "support_chat" && state.supportMsgUnsub) clearUserSupportMessages();
   state.subView = name;
   if (name === "captcha" && !state.captchaCode) generateCaptcha();
   const highlight = ["deposit", "withdraw", "category_history"].includes(name) ? "profile" : "home";
@@ -15033,41 +14032,9 @@ function renderApp() {
 
   let html = "";
   if (state.subView === "admin" && state.isAdmin) {
-    const prevAdmInput = container.querySelector("#adm-chat-input");
-    const prevAdmVal = prevAdmInput ? prevAdmInput.value : "";
-    const prevAdmFocused = prevAdmInput && document.activeElement === prevAdmInput;
     html = renderAdminView(state, { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt });
     container.innerHTML = html;
-    bindAdminEvents(container, {
-      db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal,
-      openAdminChat, closeAdminChat, sendAdminChatMessage
-    });
-    if (prevAdmVal) {
-      const nextAdmInput = container.querySelector("#adm-chat-input");
-      if (nextAdmInput) {
-        nextAdmInput.value = prevAdmVal;
-        nextAdmInput.style.height = "auto";
-        nextAdmInput.style.height = `${Math.min(nextAdmInput.scrollHeight, 112)}px`;
-        if (prevAdmFocused) nextAdmInput.focus();
-      }
-    }
-    return;
-  }
-  if (state.subView === "support_chat") {
-    const prevInput = container.querySelector("#support-chat-input");
-    const prevVal = prevInput ? prevInput.value : "";
-    const prevFocused = prevInput && document.activeElement === prevInput;
-    container.innerHTML = renderSupportChatView();
-    bindSupportChatEvents(container);
-    if (prevVal) {
-      const nextInput = container.querySelector("#support-chat-input");
-      if (nextInput) {
-        nextInput.value = prevVal;
-        nextInput.style.height = "auto";
-        nextInput.style.height = `${Math.min(nextInput.scrollHeight, 112)}px`;
-        if (prevFocused) nextInput.focus();
-      }
-    }
+    bindAdminEvents(container, { db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal });
     return;
   }
   const wp = { ...state.appConfig, ...state.webPublic };
@@ -15450,7 +14417,7 @@ function renderHomeView() {
   const bal = formatWalletBdt(p.balance, p.balancePoisha || 0, true);
   const depBal = `৳${Number(p.totalDeposit || 0).toFixed(2)}`;
   const wp = { ...state.appConfig, ...state.webPublic };
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const latestNotice = state.notices[0];
   const recent = state.transactions.slice(0, 6);
   const banners = getActiveBanners(tgUrl);
@@ -16438,7 +15405,7 @@ function checkAdWatchReturn() {
 function startAdTimer(ad) {
   resetAdTimerState();
   const duration = Math.max(5, Number(ad.durationSeconds || 30));
-  const url = safeUrl(ad.actionUrl) || "https://t.me/shopxmoneyn";
+  const url = safeUrl(ad.actionUrl) || "https://t.me/nicexmoney";
   state.adTimer.adId = ad.id;
   state.adTimer.duration = duration;
   state.adTimer.opened = true;
@@ -18070,7 +17037,7 @@ function renderGmailSellView() {
 function renderSocialOfflineView() {
   const isBn = state.lang !== "en";
   const wp = { ...state.appConfig, ...state.webPublic };
-  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/shopxmoneyn");
+  const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
   return `
     <div class="nx-offline-screen">
@@ -18347,7 +17314,6 @@ function renderProfileView() {
     { attr: `data-open-hist="DEPOSIT"`, label: isBn ? "ডিপোজিট হিস্টোরি" : "Deposit Log", svg: APK_SVG.arrowDown },
     { attr: `data-open-hist="MOBILE_RECHARGE"`, label: isBn ? "রিচার্জ হিস্টোরি" : "Recharge Log", svg: APK_SVG.receipt },
     { attr: `data-open-hist="WORK"`, label: isBn ? "কাজের হিস্টোরি" : "Work History", svg: APK_SVG.workHist },
-    { attr: `id="prof-download-apk-btn"`, label: isBn ? "অ্যাপ ডাউনলোড" : "Download APK", svg: APK_SVG.download },
     { attr: `id="prof-about-btn"`, label: isBn ? "আমাদের সম্পর্কে" : "About Us", svg: APK_SVG.info },
     { attr: `id="prof-telegram-popup-btn"`, label: isBn ? "টেলিগ্রাম" : "Telegram", svg: APK_SVG.telegram },
     { attr: `id="prof-help-btn"`, label: isBn ? "হেল্প লাইন" : "Helpline", svg: APK_SVG.headset },
@@ -20340,10 +19306,9 @@ function bindAppEvents(root) {
   });
   root.querySelector("#prof-edit-btn")?.addEventListener("click", openEditProfileModal);
   root.querySelector("#prof-bank-setup-btn")?.addEventListener("click", showBankSetupModal);
-  root.querySelector("#prof-download-apk-btn")?.addEventListener("click", openApkDownload);
   root.querySelector("#prof-about-btn")?.addEventListener("click", showAboutModal);
   root.querySelector("#prof-telegram-popup-btn")?.addEventListener("click", () => openApkNoticeModal(true));
-  root.querySelector("#prof-help-btn")?.addEventListener("click", () => openSubView("support_chat"));
+  root.querySelector("#prof-help-btn")?.addEventListener("click", showHelplineModal);
   root.querySelector("#prof-logout-btn")?.addEventListener("click", () => signOut(auth));
 }
 
@@ -20639,13 +19604,9 @@ function initLandingUi() {
     closeAppDrawer();
     showInboxModal();
   });
-  document.getElementById("drawer-download-apk-btn")?.addEventListener("click", () => {
-    closeAppDrawer();
-    openApkDownload();
-  });
   document.getElementById("drawer-helpline-btn")?.addEventListener("click", () => {
     closeAppDrawer();
-    openSubView("support_chat");
+    showHelplineModal();
   });
   document.getElementById("drawer-admin-btn")?.addEventListener("click", () => {
     closeAppDrawer();
@@ -20662,11 +19623,10 @@ function initLandingUi() {
   document.getElementById("top-admin-btn")?.addEventListener("click", () => {
     if (state.isAdmin) openSubView("admin");
   });
-  document.getElementById("top-helpline-btn")?.addEventListener("click", () => openSubView("support_chat"));
+  document.getElementById("top-helpline-btn")?.addEventListener("click", showHelplineModal);
   document.getElementById("top-inbox-btn")?.addEventListener("click", showInboxModal);
   document.getElementById("top-lang-btn")?.addEventListener("click", toggleLanguage);
   document.getElementById("fab-checkin-btn")?.addEventListener("click", showCheckInModal);
-  document.getElementById("fab-helpline-btn")?.addEventListener("click", () => openSubView("support_chat"));
   document.querySelectorAll(".bottom-nav .nav-item").forEach((btn) => {
     btn.addEventListener("click", () => goTab(btn.dataset.tab));
   });
@@ -20799,7 +19759,7 @@ document.addEventListener("click", (e) => {
 
 
 ===== FILE: web/sw.js =====
-const CACHE_NAME = "nice-x-money-v14";
+const CACHE_NAME = "nice-x-money-v16";
 const STATIC_ASSETS = ["/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
 
 self.addEventListener("install", (event) => {

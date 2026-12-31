@@ -1,4 +1,4 @@
-const CACHE_NAME = "nice-x-money-v14";
+const CACHE_NAME = "nice-x-money-v16";
 const STATIC_ASSETS = ["/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
 
 self.addEventListener("install", (event) => {
