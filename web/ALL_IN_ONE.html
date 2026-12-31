@@ -11017,9 +11017,9 @@ button:not(:disabled):active {
 
     <main id="app-content" class="app-container nx-main"></main>
 
-    <!-- Floating Telegram Support FAB (opens https://t.me/nicexmoney directly) -->
-    <a id="fab-helpline-btn" href="https://t.me/nicexmoney" target="_blank" rel="noopener noreferrer" class="nx-helpline-fab" aria-label="টেলিগ্রাম সাপোর্ট">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    <!-- Floating Support FAB (screenshot headset icon, opens https://t.me/nicexmoney directly) -->
+    <a id="fab-helpline-btn" href="https://t.me/nicexmoney" target="_blank" rel="noopener noreferrer" class="nx-helpline-fab" aria-label="সাপোর্ট (Telegram)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
     </a>
 
     <!-- Exact Screenshot White Rounded Bottom Navigation Bar (5 Tabs + Center Glowing Sparkle বোনাস) -->
@@ -11139,7 +11139,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231b", { updateViaCache: "none" })
+    .register("sw.js?v=20261231c", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
