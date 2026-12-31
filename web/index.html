@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261230k" />
+  <link rel="stylesheet" href="styles.css?v=20261230m" />
 
   <script type="application/ld+json">
   {
@@ -504,8 +504,8 @@
           <span>অ্যাপ ডাউনলোড (APK)</span>
         </button>
         <button type="button" id="drawer-helpline-btn" class="nx-drawer-pill-btn">
-          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
-          <span>হেল্প লাইন (imo)</span>
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <span>লাইভ চ্যাট (হেল্পলাইন)</span>
         </button>
         <button type="button" id="drawer-admin-btn" class="nx-drawer-pill-btn nx-drawer-admin hidden">
           <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>
@@ -529,9 +529,10 @@
 
     <main id="app-content" class="app-container nx-main"></main>
 
-    <!-- Exact Screenshot Floating Magenta Helpline FAB -->
-    <button type="button" id="fab-helpline-btn" class="nx-helpline-fab" aria-label="হেল্প লাইন">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+    <!-- Exact Screenshot Floating Magenta Helpline Live Chat FAB -->
+    <button type="button" id="fab-helpline-btn" class="nx-helpline-fab" aria-label="লাইভ চ্যাট / হেল্পলাইন">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span id="fab-helpline-badge" class="nx-fab-badge hidden">0</span>
     </button>
 
     <!-- Exact Screenshot White Rounded Bottom Navigation Bar (5 Tabs + Center Glowing Sparkle বোনাস) -->
@@ -574,7 +575,7 @@
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
-  <script src="firebase-config.js?v=20261230k"></script>
-  <script type="module" src="app.js?v=20261230k"></script>
+  <script src="firebase-config.js?v=20261230m"></script>
+  <script type="module" src="app.js?v=20261230m"></script>
 </body>
 </html>
