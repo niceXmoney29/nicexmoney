@@ -11502,7 +11502,10 @@ const authReadyPromise = setPersistence(
 const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker
+    .register("sw.js?v=20261230n", { updateViaCache: "none" })
+    .then((reg) => { try { reg.update(); } catch {} })
+    .catch(() => {});
 }
 
 // ---------- Constants ----------

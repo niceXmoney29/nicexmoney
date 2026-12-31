@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261230m" />
+  <link rel="stylesheet" href="styles.css?v=20261230n" />
 
   <script type="application/ld+json">
   {
@@ -576,8 +576,8 @@
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
-  <script src="firebase-config.js?v=20261230m"></script>
-  <script type="module" src="app.js?v=20261230m"></script>
+  <script src="firebase-config.js?v=20261230n"></script>
+  <script type="module" src="app.js?v=20261230n"></script>
 </body>
 </html>
 
@@ -13011,7 +13011,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230m";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230n";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -13036,7 +13036,10 @@ const authReadyPromise = setPersistence(
 const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker
+    .register("sw.js?v=20261230n", { updateViaCache: "none" })
+    .then((reg) => { try { reg.update(); } catch {} })
+    .catch(() => {});
 }
 
 // ---------- Constants ----------
@@ -20796,7 +20799,7 @@ document.addEventListener("click", (e) => {
 
 
 ===== FILE: web/sw.js =====
-const CACHE_NAME = "nice-x-money-v13";
+const CACHE_NAME = "nice-x-money-v14";
 const STATIC_ASSETS = ["/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
 
 self.addEventListener("install", (event) => {
@@ -20861,4 +20864,21 @@ self.addEventListener("fetch", (event) => {
     }
   ]
 }
+
+
+===== FILE: web/_headers =====
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/app.js
+  Cache-Control: no-cache, must-revalidate
+/admin.js
+  Cache-Control: no-cache, must-revalidate
+/styles.css
+  Cache-Control: no-cache, must-revalidate
+/firebase-config.js
+  Cache-Control: no-cache, must-revalidate
 

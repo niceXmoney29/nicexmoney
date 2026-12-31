@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230m";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230n";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -55,7 +55,10 @@ const authReadyPromise = setPersistence(
 const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker
+    .register("sw.js?v=20261230n", { updateViaCache: "none" })
+    .then((reg) => { try { reg.update(); } catch {} })
+    .catch(() => {});
 }
 
 // ---------- Constants ----------
