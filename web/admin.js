@@ -232,8 +232,9 @@ export function renderAdminView(state, helpers) {
             <input type="number" id="adm-max-dep" class="plain-input" value="${Number(ac.maxDeposit || 100000)}" />
           </div>
         </div>
-        <label class="form-label">Android অ্যাপ ডাউনলোড লিংক</label>
-        <input type="url" id="adm-apk-url" class="plain-input" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
+        <label class="form-label">Android অ্যাপ ডাউনলোড লিংক (APK Download URL)</label>
+        <input type="url" id="adm-apk-url" class="plain-input" placeholder="https://github.com/.../app-debug.apk" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
+        <small style="display:block;color:#64748b;font-size:0.75rem;margin:4px 0 10px;"><code>APK_DOWNLOAD/app-debug.apk</code> ফাইলটি GitHub Releases বা Google Drive-এ আপলোড করে সরাসরি ডাউনলোড লিংকটি এখানে সেভ করুন।</small>
 
         <div class="admin-section-divider" style="margin:14px 0 8px;border-top:1px dashed #cbd5e1;padding-top:12px;">
           <h4 style="font-size:0.96rem;font-weight:800;color:#0f172a;margin:0 0 8px;">🔗 রেফারেল ও ওয়েবসাইট লিংক কন্ট্রোল</h4>

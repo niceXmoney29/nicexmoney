@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261230j" />
+  <link rel="stylesheet" href="styles.css?v=20261230k" />
 
   <script type="application/ld+json">
   {
@@ -500,6 +500,10 @@
           <span style="flex:1;text-align:left;">ইনবক্স মেসেজ</span>
           <span id="drawer-inbox-badge" class="nx-badge-pill">0</span>
         </button>
+        <button type="button" id="drawer-download-apk-btn" class="nx-drawer-pill-btn">
+          <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+          <span>অ্যাপ ডাউনলোড (APK)</span>
+        </button>
         <button type="button" id="drawer-helpline-btn" class="nx-drawer-pill-btn">
           <span class="nx-dp-ico blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
           <span>হেল্প লাইন (imo)</span>
@@ -571,8 +575,8 @@
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
-  <script src="firebase-config.js?v=20261230j"></script>
-  <script type="module" src="app.js?v=20261230j"></script>
+  <script src="firebase-config.js?v=20261230k"></script>
+  <script type="module" src="app.js?v=20261230k"></script>
 </body>
 </html>
 
@@ -11321,8 +11325,9 @@ export function renderAdminView(state, helpers) {
             <input type="number" id="adm-max-dep" class="plain-input" value="${Number(ac.maxDeposit || 100000)}" />
           </div>
         </div>
-        <label class="form-label">Android অ্যাপ ডাউনলোড লিংক</label>
-        <input type="url" id="adm-apk-url" class="plain-input" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
+        <label class="form-label">Android অ্যাপ ডাউনলোড লিংক (APK Download URL)</label>
+        <input type="url" id="adm-apk-url" class="plain-input" placeholder="https://github.com/.../app-debug.apk" value="${escapeHtml(ac.appDownloadUrl || wp.appDownloadUrl || "https://nicexmoney.netlify.app/")}" />
+        <small style="display:block;color:#64748b;font-size:0.75rem;margin:4px 0 10px;"><code>APK_DOWNLOAD/app-debug.apk</code> ফাইলটি GitHub Releases বা Google Drive-এ আপলোড করে সরাসরি ডাউনলোড লিংকটি এখানে সেভ করুন।</small>
 
         <div class="admin-section-divider" style="margin:14px 0 8px;border-top:1px dashed #cbd5e1;padding-top:12px;">
           <h4 style="font-size:0.96rem;font-weight:800;color:#0f172a;margin:0 0 8px;">🔗 রেফারেল ও ওয়েবসাইট লিংক কন্ট্রোল</h4>
@@ -12375,7 +12380,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230j";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261230k";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -12443,6 +12448,7 @@ const APK_SVG = {
   gift: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
   megaphone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>`,
   info: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
+  download: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   telegram: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`,
   headset: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9z"/></svg>`,
   logout: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>`,
@@ -13970,6 +13976,20 @@ function showAboutModal() {
     </p>
     <button type="button" class="apk-ref-copy-btn" data-close-modal>${isBn ? "ঠিক আছে" : "OK"}</button>
   `);
+}
+
+function getApkDownloadUrl() {
+  const raw = String(state.webPublic?.appDownloadUrl || state.appConfig?.appDownloadUrl || cfg.publicUrl || "").trim();
+  return /^https?:\/\/.+/i.test(raw) ? raw : "";
+}
+
+function openApkDownload() {
+  const url = getApkDownloadUrl();
+  if (!url) {
+    showToast(state.lang !== "en" ? "অ্যাডমিন প্যানেল থেকে APK ডাউনলোড লিংক সেট করুন।" : "Please set the APK download link in Admin Panel.", true);
+    return;
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 // ---------- Navigation Helpers ----------
@@ -17313,6 +17333,7 @@ function renderProfileView() {
     { attr: `data-open-hist="DEPOSIT"`, label: isBn ? "ডিপোজিট হিস্টোরি" : "Deposit Log", svg: APK_SVG.arrowDown },
     { attr: `data-open-hist="MOBILE_RECHARGE"`, label: isBn ? "রিচার্জ হিস্টোরি" : "Recharge Log", svg: APK_SVG.receipt },
     { attr: `data-open-hist="WORK"`, label: isBn ? "কাজের হিস্টোরি" : "Work History", svg: APK_SVG.workHist },
+    { attr: `id="prof-download-apk-btn"`, label: isBn ? "অ্যাপ ডাউনলোড" : "Download APK", svg: APK_SVG.download },
     { attr: `id="prof-about-btn"`, label: isBn ? "আমাদের সম্পর্কে" : "About Us", svg: APK_SVG.info },
     { attr: `id="prof-telegram-popup-btn"`, label: isBn ? "টেলিগ্রাম" : "Telegram", svg: APK_SVG.telegram },
     { attr: `id="prof-help-btn"`, label: isBn ? "হেল্প লাইন" : "Helpline", svg: APK_SVG.headset },
@@ -19305,6 +19326,7 @@ function bindAppEvents(root) {
   });
   root.querySelector("#prof-edit-btn")?.addEventListener("click", openEditProfileModal);
   root.querySelector("#prof-bank-setup-btn")?.addEventListener("click", showBankSetupModal);
+  root.querySelector("#prof-download-apk-btn")?.addEventListener("click", openApkDownload);
   root.querySelector("#prof-about-btn")?.addEventListener("click", showAboutModal);
   root.querySelector("#prof-telegram-popup-btn")?.addEventListener("click", () => openApkNoticeModal(true));
   root.querySelector("#prof-help-btn")?.addEventListener("click", showHelplineModal);
@@ -19603,6 +19625,10 @@ function initLandingUi() {
     closeAppDrawer();
     showInboxModal();
   });
+  document.getElementById("drawer-download-apk-btn")?.addEventListener("click", () => {
+    closeAppDrawer();
+    openApkDownload();
+  });
   document.getElementById("drawer-helpline-btn")?.addEventListener("click", () => {
     closeAppDrawer();
     showHelplineModal();
@@ -19759,7 +19785,7 @@ document.addEventListener("click", (e) => {
 
 
 ===== FILE: web/sw.js =====
-const CACHE_NAME = "nice-x-money-v11";
+const CACHE_NAME = "nice-x-money-v12";
 const STATIC_ASSETS = ["/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
 
 self.addEventListener("install", (event) => {
