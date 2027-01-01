@@ -270,6 +270,24 @@ service cloud.firestore {
              incoming().typingCoins == prevCoins + 200;
     }
 
+    function isValidDailyQuizUserUpdate() {
+      let prevDate = existing().get('quizLastDate', '');
+      let prevTotal = existing().get('quizTotalPoisha', 0);
+      let reward = incoming().quizTotalPoisha - prevTotal;
+      let prevBal = existing().balance * 100 + existing().get('balancePoisha', 0);
+      let prevInc = existing().totalIncome * 100 + existing().get('totalIncomePoisha', 0);
+      return 'quizLastDate' in incoming() &&
+             isValidDateStr(incoming().quizLastDate) &&
+             incoming().quizLastDate > prevDate &&
+             reward >= 0 && reward <= 25 && reward % 5 == 0 &&
+             incoming().balance is int && incoming().balance >= 0 &&
+             incoming().balancePoisha is int && incoming().balancePoisha >= 0 && incoming().balancePoisha < 100 &&
+             incoming().totalIncome is int && incoming().totalIncome >= 0 &&
+             incoming().totalIncomePoisha is int && incoming().totalIncomePoisha >= 0 && incoming().totalIncomePoisha < 100 &&
+             incoming().balance * 100 + incoming().balancePoisha == prevBal + reward &&
+             incoming().totalIncome * 100 + incoming().totalIncomePoisha == prevInc + reward;
+    }
+
     function isValidCoinConvertUserUpdate(userId) {
       let txPath = /databases/$(database)/documents/transactions/$(incoming().lastCoinConvertId);
       let txData = getAfter(txPath).data;
@@ -470,6 +488,8 @@ service cloud.firestore {
              (!('totalScratchDone' in data) || (data.totalScratchDone is int && data.totalScratchDone >= 0 && data.totalScratchDone <= 1000000)) &&
              (!('lastScratchBuyId' in data) || (data.lastScratchBuyId is string && data.lastScratchBuyId.size() <= 128)) &&
              (!('lastScratchPlayId' in data) || (data.lastScratchPlayId is string && data.lastScratchPlayId.size() <= 128)) &&
+             (!('quizLastDate' in data) || (data.quizLastDate is string && data.quizLastDate.size() == 10)) &&
+             (!('quizTotalPoisha' in data) || (data.quizTotalPoisha is int && data.quizTotalPoisha >= 0 && data.quizTotalPoisha <= 1000000)) &&
              (!('pinHash' in data) || (data.pinHash is string && data.pinHash.size() <= 128)) &&
              (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 120000)) &&
              isValidTimestamp(data.createdAt) &&
@@ -967,6 +987,10 @@ service cloud.firestore {
           incoming().balance is int && incoming().totalIncome is int &&
           incoming().scratchCredits is int && incoming().totalScratchDone is int &&
           isValidScratchPlayUserUpdate(uid)
+        ) : ('quizLastDate' in changed) ? (
+          changed.hasOnly(['balance', 'balancePoisha', 'totalIncome', 'totalIncomePoisha', 'quizLastDate', 'quizTotalPoisha', 'updatedAt']) &&
+          incoming().quizTotalPoisha is int &&
+          isValidDailyQuizUserUpdate()
         ) : (
           // Profile & PIN update
           changed.hasOnly(['name', 'phone', 'phoneVerified', 'pinHash', 'photoBase64', 'referredByCode', 'referredByUid', 'updatedAt']) &&
@@ -1206,7 +1230,15 @@ service cloud.firestore {
                             existsAfter(/databases/$(database)/documents/scratch_plays/$(incoming().referenceId)) &&
                             getAfter(/databases/$(database)/documents/scratch_plays/$(incoming().referenceId)).data.userId == request.auth.uid &&
                             getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastScratchPlayId == incoming().referenceId &&
-                            incoming().amount == getAfter(/databases/$(database)/documents/scratch_plays/$(incoming().referenceId)).data.prizeAmount)
+                            incoming().amount == getAfter(/databases/$(database)/documents/scratch_plays/$(incoming().referenceId)).data.prizeAmount) ||
+                           (incoming().type == 'EARNING' && incoming().status == 'COMPLETED' && incoming().method == 'DAILY_QUIZ' &&
+                            incoming().amount == 0 &&
+                            incoming().get('amountPoisha', 0) >= 5 && incoming().get('amountPoisha', 0) <= 25 &&
+                            incoming().get('amountPoisha', 0) % 5 == 0 &&
+                            exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                            txId == 'quiz_' + request.auth.uid + '_' + getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.quizLastDate &&
+                            incoming().referenceId == txId &&
+                            incoming().amountPoisha == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.quizTotalPoisha - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('quizTotalPoisha', 0))
                          ))
                        );
 

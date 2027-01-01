@@ -1609,3 +1609,66 @@ test("12. Micro job creator reviews pending proof, approves payout atomically, b
   });
   await assertSucceeds(rejectBatch.commit());
 });
+
+test("Daily quiz rewards up to 25 poisha once per day and blocks replay or over-claiming", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("users").doc(ALICE_UID).set(makeUserPayload(ALICE_UID, "QUIZ111"));
+  });
+
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID, { email: "alice@example.com", email_verified: true }).firestore();
+  const dateStr = "2027-01-01";
+  const txId = `quiz_${ALICE_UID}_${dateStr}`;
+
+  // Valid claim: 5 correct answers = 25 poisha
+  const okBatch = aliceDb.batch();
+  okBatch.update(aliceDb.collection("users").doc(ALICE_UID), {
+    balance: 10,
+    balancePoisha: 25,
+    totalIncome: 10,
+    totalIncomePoisha: 25,
+    quizLastDate: dateStr,
+    quizTotalPoisha: 25,
+    updatedAt: tsNow(),
+  });
+  okBatch.set(aliceDb.collection("transactions").doc(txId), {
+    userId: ALICE_UID,
+    type: "EARNING",
+    amount: 0,
+    amountPoisha: 25,
+    title: "ডেইলি কুইজ বোনাস",
+    description: "5/5 সঠিক উত্তর",
+    method: "DAILY_QUIZ",
+    referenceId: txId,
+    status: "COMPLETED",
+    createdAt: tsNow(),
+    updatedAt: tsNow(),
+  });
+  await assertSucceeds(okBatch.commit());
+
+  // Same-day replay denied
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).update({
+      balance: 10,
+      balancePoisha: 50,
+      totalIncome: 10,
+      totalIncomePoisha: 50,
+      quizLastDate: dateStr,
+      quizTotalPoisha: 50,
+      updatedAt: tsNow(),
+    })
+  );
+
+  // Over-claiming (>25 poisha) on next day denied
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).update({
+      balance: 10,
+      balancePoisha: 55,
+      totalIncome: 10,
+      totalIncomePoisha: 55,
+      quizLastDate: "2027-01-02",
+      quizTotalPoisha: 55,
+      updatedAt: tsNow(),
+    })
+  );
+});
+

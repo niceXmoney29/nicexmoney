@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231c";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231d";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +56,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231c", { updateViaCache: "none" })
+    .register("sw.js?v=20261231d", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -124,7 +124,10 @@ const APK_SVG = {
   flame: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2s.8 3.2-1.2 5.4c-1.5 1.7-1.6 3.5-1.6 3.5S9.2 9.4 9.5 7.2C6.8 9.2 5.5 12.1 5.5 14.5 5.5 18.6 8.6 22 12.6 22c3.8 0 6.9-3.1 6.9-6.9 0-4.2-2.8-6.8-3.7-9.6-.5 1.5-1.3 2.5-2.3 3.2.8-2.4.9-4.7 0-6.7zm-.9 17.2c-1.7 0-3-1.3-3-2.9 0-1.5 1.1-2.5 2.1-3.5.4 1 1.3 1.6 1.3 1.6s1.6-.9 1.6-2.5c.9 1.1 1.4 2.4 1.4 3.8 0 2-1.5 3.5-3.4 3.5z"/></svg>`,
   checkCircle: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>`,
   userCircle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 13.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z"/></svg>`,
-  chevronDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`
+  chevronDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`,
+  search: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5l-4.2-4.2"/></svg>`,
+  clockDashed: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9" /><path d="M3.6 8.5a9 9 0 0 1 1.5-2.3" /><path d="M7.5 3.9A9 9 0 0 1 9.8 3.2" /><path d="M12 7v5l3.2 1.8"/></svg>`,
+  quizBadge: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#ec0f65" d="M12 1.6l2.35 1.82 2.97-.36 1.06 2.79 2.79 1.06-.36 2.97L22.6 12l-1.82 2.35.36 2.97-2.79 1.06-1.06 2.79-2.97-.36L12 22.6l-2.35-1.82-2.97.36-1.06-2.79-2.79-1.06.36-2.97L1.4 12l1.82-2.35-.36-2.97 2.79-1.06 1.06-2.79 2.97.36L12 1.6z"/><path d="M9.75 9.25a2.35 2.35 0 1 1 3.7 1.92c-.76.54-1.45 1.03-1.45 2.08v.25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="16.8" r="1.2" fill="#fff"/></svg>`
 };
 
 const OPERATORS = [
@@ -1632,10 +1635,6 @@ function showAboutModal() {
 
 // ---------- Navigation Helpers ----------
 function goTab(tab) {
-  if (tab === "bonus") {
-    openSubView("spin");
-    return;
-  }
   if (state.adTimer.opened && !state.adTimer.ready && tab !== "ads") {
     cancelAdWatchEarly(state.adTimer.duration || 30);
   }
@@ -1718,6 +1717,7 @@ function renderApp() {
   else if (state.activeTab === "my_products") html = renderMyProductsView();
   else if (state.activeTab === "products") html = wp.enablePackages === false && !state.isAdmin ? renderSocialOfflineView() : renderPackagesView();
   else if (state.activeTab === "jobs") html = wp.enableMyJobs === false && !state.isAdmin ? renderSocialOfflineView() : renderJobsView();
+  else if (state.activeTab === "bonus") html = renderBonusView();
   else if (state.activeTab === "ads") html = wp.enableWatchAds === false && !state.isAdmin ? renderSocialOfflineView() : renderAdsView();
   else if (state.activeTab === "refer") html = wp.enableRefer === false && !state.isAdmin ? renderSocialOfflineView() : renderReferView();
   else if (state.activeTab === "profile") html = renderProfileView();
@@ -2422,25 +2422,236 @@ function renderMyProductsView() {
   `;
 }
 
-// ---------- MY JOBS (Screenshot-matched Micro Job cards, NO pending badge!) ----------
-function getMicroJobBadgeSvg(job, idx) {
-  const cycle = [APK_SVG.rocket, APK_SVG.star, APK_SVG.flame, APK_SVG.checkCircle];
-  const title = String(job.title || "").toLowerCase();
-  if (title.includes("gmail") || title.includes("জিমেইল") || title.includes("mail")) return APK_SVG.flame;
-  if (job.category === "TELEGRAM" || title.includes("telegram") || title.includes("টেলিগ্রাম")) {
-    return idx % 2 === 0 ? APK_SVG.star : APK_SVG.checkCircle;
+// ---------- BONUS TAB (Exact Screenshot Match: Hero + Daily Quiz + Refer Bonus) ----------
+const DAILY_QUIZ_BANK = [
+  { q: "বাংলাদেশের রাজধানী কোনটি?", opts: ["চট্টগ্রাম", "ঢাকা", "সিলেট", "রাজশাহী"], ans: 1 },
+  { q: "এক বছরে কতটি মাস থাকে?", opts: ["১০টি", "১১টি", "১২টি", "১৩টি"], ans: 2 },
+  { q: "সূর্য কোন দিকে উদিত হয়?", opts: ["পশ্চিম", "উত্তর", "দক্ষিণ", "পূর্ব"], ans: 3 },
+  { q: "বাংলাদেশের মুদ্রার নাম কী?", opts: ["রুপি", "টাকা", "ডলার", "দিনার"], ans: 1 },
+  { q: "সাত দিনের এক সপ্তাহে প্রথম দিন কোনটি?", opts: ["রবিবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার"], ans: 0 },
+  { q: "পানির রাসায়নিক সংকেত কোনটি?", opts: ["CO₂", "H₂O", "O₂", "NaCl"], ans: 1 },
+  { q: "বাংলাদেশের জাতীয় ফুল কোনটি?", opts: ["গোলাপ", "জবা", "শাপলা", "কদম"], ans: 2 },
+  { q: "৫ × ৬ কত হয়?", opts: ["২৫", "৩০", "৩৫", "৪০"], ans: 1 },
+  { q: "বাংলাদেশের জাতীয় ফল কোনটি?", opts: ["আম", "কাঁঠাল", "কলা", "লিচু"], ans: 1 },
+  { q: "পৃথিবীতে কয়টি মহাদেশ আছে?", opts: ["৫টি", "৬টি", "৭টি", "৮টি"], ans: 2 },
+  { q: "বাংলাদেশের জাতীয় পাখি কোনটি?", opts: ["ময়ূর", "দোয়েল", "কাক", "টিয়া"], ans: 1 },
+  { q: "১ ঘণ্টায় কত মিনিট?", opts: ["৩০", "৪৫", "৬০", "৯০"], ans: 2 },
+  { q: "রামধনুতে কয়টি রং থাকে?", opts: ["৫টি", "৬টি", "৭টি", "৮টি"], ans: 2 },
+  { q: "বাংলাদেশের জাতীয় মাছ কোনটি?", opts: ["রুই", "কাতলা", "ইলিশ", "পাঙ্গাস"], ans: 2 },
+  { q: "১০০ পয়সায় কত টাকা?", opts: ["১ টাকা", "২ টাকা", "৫ টাকা", "১০ টাকা"], ans: 0 },
+  { q: "মানবদেহে কয়টি চোখ থাকে?", opts: ["১টি", "২টি", "৩টি", "৪টি"], ans: 1 },
+  { q: "বাংলাদেশের বিজয় দিবস কবে?", opts: ["২১ ফেব্রুয়ারি", "২৬ মার্চ", "১৬ ডিসেম্বর", "১৪ এপ্রিল"], ans: 2 },
+  { q: "আকাশের রং সাধারণত কেমন?", opts: ["লাল", "নীল", "হলুদ", "সবুজ"], ans: 1 },
+  { q: "১২ + ১৮ কত হয়?", opts: ["২৮", "৩০", "৩২", "৩৪"], ans: 1 },
+  { q: "গাছের পাতার রং সবুজ হয় কিসের জন্য?", opts: ["ক্লোরোফিল", "আয়রন", "ক্যালসিয়াম", "পানি"], ans: 0 }
+];
+
+function getTodayQuizQuestions(dateStr) {
+  let seed = 0;
+  for (let i = 0; i < dateStr.length; i++) seed = (seed * 31 + dateStr.charCodeAt(i)) % 997;
+  const picks = [];
+  const used = new Set();
+  for (let k = 0; k < 5; k++) {
+    let idx = (seed + k * 7) % DAILY_QUIZ_BANK.length;
+    while (used.has(idx)) idx = (idx + 1) % DAILY_QUIZ_BANK.length;
+    used.add(idx);
+    picks.push(DAILY_QUIZ_BANK[idx]);
   }
-  if (job.category === "TIKTOK") return APK_SVG.rocket;
-  if (job.category === "SIGNUP") return APK_SVG.flame;
-  if (job.category === "FACEBOOK") return APK_SVG.star;
-  if (job.category === "YOUTUBE") return APK_SVG.rocket;
-  return cycle[idx % cycle.length];
+  return picks;
 }
 
+function getTotalBonusEarnedPoisha() {
+  const p = state.profile || {};
+  const quizPoisha = Number(p.quizTotalPoisha || 0);
+  const txBonusPoisha = (state.transactions || [])
+    .filter((t) => t.status === "COMPLETED" && ["REFERRAL", "SPIN_WIN", "SCRATCH_WIN"].includes(t.method))
+    .reduce((sum, t) => sum + Number(t.amount || 0) * 100 + Number(t.amountPoisha || 0), 0);
+  return Math.max(0, quizPoisha + txBonusPoisha);
+}
+
+function renderBonusView() {
+  const isBn = state.lang !== "en";
+  const p = state.profile || {};
+  const wp = { ...state.appConfig, ...state.webPublic };
+  const refPct = Number(wp.referralCommissionPercent ?? 5);
+  const today = todayDateStr();
+  const playedToday = p.quizLastDate === today;
+  const bonusPoisha = getTotalBonusEarnedPoisha();
+  const bonusBdtStr = (bonusPoisha / 100).toFixed(2);
+
+  return `
+    <div class="nx-bonus-page">
+      <div class="nx-bonus-hero">
+        <h1 class="nx-bonus-hero-title">${isBn ? "বোনাস" : "Bonus"}</h1>
+        <p class="nx-bonus-hero-sub">${isBn ? "কুইজ খেলুন, বন্ধু আনুন" : "Play quiz, invite friends"}</p>
+        <div class="nx-bonus-hero-earned">${isBn ? `এ পর্যন্ত পেয়েছেন ৳${bonusBdtStr}` : `Earned so far ৳${bonusBdtStr}`}</div>
+      </div>
+
+      <section class="nx-bonus-card">
+        <div class="nx-bonus-card-head">
+          <span class="nx-bonus-icon-wrap" aria-hidden="true">${APK_SVG.quizBadge}</span>
+          <h2 class="nx-bonus-card-title">${isBn ? "ডেইলি কুইজ" : "Daily Quiz"}</h2>
+        </div>
+        <p class="nx-bonus-card-desc">
+          ${isBn
+            ? "৫টি সহজ প্রশ্ন, প্রতিটি ঠিক উত্তরে ৳0.05। খেলতে কোনো টাকা লাগে না।"
+            : "5 easy questions, ৳0.05 for every correct answer. Completely free to play."}
+        </p>
+        <button type="button" id="start-daily-quiz-btn" class="nx-bonus-btn nx-bonus-btn-pink ${playedToday ? "is-done" : ""}" ${playedToday ? "disabled" : ""}>
+          ${playedToday
+            ? (isBn ? "আজকের কুইজ সম্পন্ন ✓" : "Today's Quiz Done ✓")
+            : (isBn ? "কুইজ শুরু করুন" : "Start Quiz")}
+        </button>
+      </section>
+
+      <section class="nx-bonus-card">
+        <div class="nx-bonus-card-head">
+          <span class="nx-bonus-icon-wrap nx-bonus-share-icon" aria-hidden="true">${APK_SVG.share}</span>
+          <h2 class="nx-bonus-card-title">${isBn ? "রেফার বোনাস" : "Refer Bonus"}</h2>
+        </div>
+        <p class="nx-bonus-card-desc">
+          ${isBn
+            ? `বন্ধু যতবার ডিপোজিট করবে, আপনি তার ${refPct}% পাবেন।`
+            : `Whenever your friend deposits, you earn ${refPct}% commission.`}
+        </p>
+        <button type="button" class="nx-bonus-btn nx-bonus-btn-blue" data-nav-tab="refer">
+          ${isBn ? "বন্ধুকে রেফার করুন" : "Refer a Friend"}
+        </button>
+      </section>
+    </div>
+  `;
+}
+
+function openDailyQuizModal() {
+  const isBn = state.lang !== "en";
+  const p = state.profile || {};
+  const today = todayDateStr();
+  if (p.quizLastDate === today) {
+    showToast(isBn ? "আজকের কুইজ ইতোমধ্যে শেষ করেছেন। আগামীকাল আবার খেলুন!" : "You already completed today's quiz!");
+    return;
+  }
+  const questions = getTodayQuizQuestions(today);
+  let step = 0;
+  let correct = 0;
+  let locked = false;
+
+  const renderStep = () => {
+    const q = questions[step];
+    const html = `
+      <div class="nx-quiz-modal">
+        <div class="nx-quiz-top">
+          <span class="nx-quiz-pill">${isBn ? `প্রশ্ন ${step + 1} / 5` : `Question ${step + 1} / 5`}</span>
+          <span class="nx-quiz-score">${isBn ? `সঠিক: ${correct} • ৳${((correct * 5) / 100).toFixed(2)}` : `Score: ${correct} • ৳${((correct * 5) / 100).toFixed(2)}`}</span>
+        </div>
+        <div class="nx-quiz-bar"><div class="nx-quiz-bar-fill" style="width:${((step + 1) / 5) * 100}%"></div></div>
+        <h3 class="nx-quiz-question">${escapeHtml(q.q)}</h3>
+        <div class="nx-quiz-opts">
+          ${q.opts.map((opt, idx) => `
+            <button type="button" class="nx-quiz-opt" data-quiz-opt="${idx}">${escapeHtml(opt)}</button>
+          `).join("")}
+        </div>
+        <button type="button" class="nx-quiz-cancel" data-close-modal>${isBn ? "বাতিল করুন" : "Close"}</button>
+      </div>
+    `;
+    openModal(html);
+    const modal = document.getElementById("modal-root");
+    modal?.querySelectorAll("[data-quiz-opt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (locked) return;
+        locked = true;
+        const chosen = parseInt(btn.dataset.quizOpt, 10);
+        const isRight = chosen === q.ans;
+        if (isRight) correct += 1;
+        modal.querySelectorAll("[data-quiz-opt]").forEach((b) => {
+          const bi = parseInt(b.dataset.quizOpt, 10);
+          b.disabled = true;
+          if (bi === q.ans) b.classList.add("is-correct");
+          else if (bi === chosen && !isRight) b.classList.add("is-wrong");
+        });
+        setTimeout(() => {
+          locked = false;
+          if (step + 1 < questions.length) {
+            step += 1;
+            renderStep();
+          } else {
+            finishDailyQuiz(today, correct);
+          }
+        }, 650);
+      });
+    });
+  };
+
+  renderStep();
+}
+
+async function finishDailyQuiz(today, correctCount) {
+  const isBn = state.lang !== "en";
+  const p = state.profile || {};
+  const rewardPoisha = Math.max(0, Math.min(25, correctCount * 5));
+  const rewardStr = (rewardPoisha / 100).toFixed(2);
+  const balTotal = Number(p.balance || 0) * 100 + Number(p.balancePoisha || 0) + rewardPoisha;
+  const incTotal = Number(p.totalIncome || 0) * 100 + Number(p.totalIncomePoisha || 0) + rewardPoisha;
+  const nextQuizTotal = Number(p.quizTotalPoisha || 0) + rewardPoisha;
+  const txId = `quiz_${state.user.uid}_${today}`;
+
+  openModal(`
+    <div class="nx-quiz-done">
+      <div class="nx-quiz-done-badge">${correctCount >= 3 ? "🎉" : "👏"}</div>
+      <h3>${isBn ? "কুইজ সম্পন্ন হয়েছে!" : "Quiz Complete!"}</h3>
+      <p>${isBn ? `আপনি ৫টির মধ্যে <strong>${correctCount}টি</strong> সঠিক উত্তর দিয়েছেন।` : `You got <strong>${correctCount}</strong> out of 5 right.`}</p>
+      <div class="nx-quiz-reward-box">${isBn ? `অর্জিত বোনাস: ৳${rewardStr}` : `Bonus Earned: ৳${rewardStr}`}</div>
+      <div id="nx-quiz-save-status" class="nx-quiz-save-status">${isBn ? "ব্যালেন্সে যোগ হচ্ছে..." : "Crediting balance..."}</div>
+      <button type="button" class="nx-bonus-btn nx-bonus-btn-pink" id="nx-quiz-ok-btn" data-close-modal disabled>${isBn ? "ঠিক আছে" : "OK"}</button>
+    </div>
+  `);
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "users", state.user.uid), {
+      balance: Math.floor(balTotal / 100),
+      balancePoisha: balTotal % 100,
+      totalIncome: Math.floor(incTotal / 100),
+      totalIncomePoisha: incTotal % 100,
+      quizLastDate: today,
+      quizTotalPoisha: nextQuizTotal,
+      updatedAt: serverTimestamp()
+    });
+    if (rewardPoisha > 0) {
+      batch.set(doc(db, "transactions", txId), {
+        userId: state.user.uid,
+        type: "EARNING",
+        amount: 0,
+        amountPoisha: rewardPoisha,
+        title: isBn ? "ডেইলি কুইজ বোনাস" : "Daily Quiz Bonus",
+        description: isBn ? `${correctCount}/5 সঠিক উত্তর` : `${correctCount}/5 correct answers`,
+        method: "DAILY_QUIZ",
+        referenceId: txId,
+        status: "COMPLETED",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    await batch.commit();
+    const stEl = document.getElementById("nx-quiz-save-status");
+    if (stEl) stEl.textContent = rewardPoisha > 0
+      ? (isBn ? `৳${rewardStr} মূল ব্যালেন্সে যোগ হয়েছে!` : `৳${rewardStr} added to your balance!`)
+      : (isBn ? "আগামীকাল আবার চেষ্টা করুন!" : "Try again tomorrow!");
+    showToast(rewardPoisha > 0 ? (isBn ? `ডেইলি কুইজ বোনাস ৳${rewardStr} যোগ হয়েছে!` : `Earned ৳${rewardStr}!`) : (isBn ? "আজকের কুইজ সম্পন্ন হয়েছে।" : "Quiz completed."));
+  } catch (err) {
+    const stEl = document.getElementById("nx-quiz-save-status");
+    if (stEl) stEl.textContent = err?.message || (isBn ? "বোনাস সংরক্ষণে সমস্যা হয়েছে।" : "Could not save bonus.");
+  } finally {
+    const okBtn = document.getElementById("nx-quiz-ok-btn");
+    if (okBtn) okBtn.disabled = false;
+  }
+}
+
+// ---------- MY JOBS (Exact Screenshot-Matched Micro Jobs View) ----------
 function renderJobsView() {
   const isBn = state.lang !== "en";
   const q = state.jobSearch.trim().toLowerCase();
   const cat = state.jobCategory;
+  const submittedJobIds = new Set((state.mySubmissions || []).map((s) => s.jobId));
   const jobs = state.microJobs.filter((j) => {
     if (cat !== "ALL" && j.category !== cat) return false;
     if (q && !(`${j.title} ${j.description}`.toLowerCase().includes(q))) return false;
@@ -2449,25 +2660,25 @@ function renderJobsView() {
 
   const catOptions = Object.entries(JOB_CATEGORIES)
     .map(([k, lbl]) => {
-      const label = k === "ALL" ? (isBn ? "সকল ক্যাটাগরি" : "All Categories") : (k === "OTHER" ? (isBn ? "অন্যান্য" : "Other") : lbl);
+      const label = k === "ALL" ? (isBn ? "সব ক্যাটাগরি" : "All Categories") : (k === "OTHER" ? (isBn ? "অন্যান্য" : "Other") : lbl);
       return `<option value="${k}" ${cat === k ? "selected" : ""}>${label}</option>`;
     })
     .join("");
 
   return `
     <div class="mj-page-sheet">
-      <div class="subview-header">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="back-btn" data-nav-tab="home">← ${isBn ? "হোম" : "Home"}</button>
-          <strong style="font-size:1.05rem;">${isBn ? "মাই জবস" : "Micro Jobs"}</strong>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="back-btn" data-open-sub="job_history">${isBn ? "হিস্টোরি" : "History"}</button>
-          <button type="button" class="pill-cta" id="open-post-job-btn">+ ${isBn ? "কাজ দিন" : "Post Job"}</button>
-        </div>
-      </div>
+      <button type="button" class="mj-history-bar" data-open-sub="job_history">
+        <span class="mj-history-ico" aria-hidden="true">${APK_SVG.clockDashed}</span>
+        <span>${isBn ? "কাজের হিস্ট্রি দেখুন" : "View Job History"}</span>
+      </button>
 
-      <div class="mj-cat-card">
+      <div class="mj-filter-card">
+        <div class="mj-search-row">
+          <input type="search" id="job-search-input" class="mj-search-input" placeholder="${isBn ? "কাজ খুঁজুন..." : "Search jobs..."}" value="${escapeHtml(state.jobSearch)}" autocomplete="off" />
+          <button type="button" id="job-search-btn" class="mj-search-btn" aria-label="${isBn ? "খুঁজুন" : "Search"}">
+            ${APK_SVG.search}
+          </button>
+        </div>
         <div class="mj-select-wrap">
           <select id="job-cat-select" class="mj-cat-select" aria-label="${isBn ? "ক্যাটাগরি নির্বাচন করুন" : "Select category"}">${catOptions}</select>
           <span class="mj-select-chevron" aria-hidden="true">${APK_SVG.chevronDown}</span>
@@ -2475,17 +2686,17 @@ function renderJobsView() {
       </div>
 
       <div class="mj-job-list">
-        ${jobs.length ? jobs.map((job, idx) => {
+        ${jobs.length ? jobs.map((job) => {
           const done = Number(job.completedSpots || 0);
           const total = Math.max(1, Number(job.totalSpots || 1));
           const left = Math.max(0, total - done);
           const pct = Math.min(100, Math.round((done / total) * 100));
           const rewardStr = `৳${Number(job.rewardPerSpot || 0).toFixed(2)}`;
           const spotsStr = isBn ? `${left} জন বাকি` : `${left} left`;
-          const isFeatured = idx === 0;
+          const isSubmitted = submittedJobIds.has(job.id);
           return `
-            <button type="button" class="job-card ${isFeatured ? "featured" : ""}" data-open-job="${escapeHtml(job.id)}">
-              <span class="job-card-icon" aria-hidden="true">${getMicroJobBadgeSvg(job, idx)}</span>
+            <button type="button" class="job-card ${isSubmitted ? "is-done" : ""}" data-open-job="${escapeHtml(job.id)}">
+              <span class="job-card-icon ${isSubmitted ? "is-done" : ""}" aria-hidden="true">${isSubmitted ? APK_SVG.checkCircle : APK_SVG.rocket}</span>
               <div class="job-card-body">
                 <div class="job-card-title">${escapeHtml(job.title)}</div>
                 <div class="job-card-meta">
@@ -6075,6 +6286,9 @@ function bindAppEvents(root) {
     });
   });
 
+  // Bonus Daily Quiz
+  root.querySelector("#start-daily-quiz-btn")?.addEventListener("click", openDailyQuizModal);
+
   // My Jobs feed
   root.querySelector("#open-post-job-btn")?.addEventListener("click", () => openJobPostPage("list"));
   if (state.subView === "job_post") bindJobPostEvents(root);
@@ -6088,6 +6302,11 @@ function bindAppEvents(root) {
       if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
     });
   }
+  root.querySelector("#job-search-btn")?.addEventListener("click", () => {
+    const cur = document.getElementById("job-search-input");
+    if (cur) state.jobSearch = cur.value;
+    renderApp();
+  });
   root.querySelector("#job-cat-select")?.addEventListener("change", (e) => {
     state.jobCategory = e.target.value;
     renderApp();
