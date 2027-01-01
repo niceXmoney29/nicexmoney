@@ -6390,19 +6390,19 @@ body.app-mode::before {
 .nx-entry-tg-btn {
   width: 100%;
   height: 54px;
-  padding: 0 18px;
+  padding: 0 20px;
   border-radius: 16px;
   border: none;
   background: linear-gradient(180deg, #ff1772 0%, #e1005a 58%, #c8004e 100%);
   color: #ffffff;
   font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.06rem;
+  font-weight: 800;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 13px;
   text-decoration: none;
   box-shadow:
     0 12px 24px rgba(209, 0, 83, 0.34),
@@ -6415,6 +6415,7 @@ body.app-mode::before {
 .nx-entry-tg-ico {
   width: 30px;
   height: 30px;
+  margin-left: -4px;
   border-radius: 50%;
   background: #ffffff;
   color: #e1005a;
@@ -6428,7 +6429,7 @@ body.app-mode::before {
 
 .nx-entry-tg-ico svg {
   display: block;
-  transform: translate(-0.5px, 0.5px);
+  transform: translate(-0.8px, 0.5px);
 }
 
 .nx-entry-tg-text {
@@ -11760,6 +11761,208 @@ button:not(:disabled):active {
   color: #b91c1c;
 }
 
+/* ============================================================
+   INCOME HISTORY / MY PRODUCTS PAGE (Exact Screenshot Match)
+   ============================================================ */
+.nx-inc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 6px 2px 112px;
+}
+
+.nx-inc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.nx-inc-head-ico {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ec0f65;
+  flex-shrink: 0;
+}
+
+.nx-inc-head-title {
+  margin: 0;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.nx-inc-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 36px 20px 38px;
+  text-align: center;
+  background: linear-gradient(155deg, #ff347d 0%, #e70b62 50%, #bf004a 100%);
+  box-shadow: 0 5px 0 #9f003d, 0 16px 32px rgba(214, 0, 84, 0.28);
+  color: #ffffff;
+}
+
+.nx-inc-hero::before {
+  content: "";
+  position: absolute;
+  top: -35%;
+  right: -18%;
+  width: 58%;
+  height: 140%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.13);
+  pointer-events: none;
+}
+
+.nx-inc-hero::after {
+  content: "";
+  position: absolute;
+  bottom: -44%;
+  left: -14%;
+  width: 44%;
+  height: 110%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.nx-inc-hero-lbl {
+  position: relative;
+  z-index: 1;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.96);
+  margin-bottom: 8px;
+}
+
+.nx-inc-hero-val {
+  position: relative;
+  z-index: 1;
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: clamp(2.15rem, 10.5vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  text-shadow: 0 3px 10px rgba(110, 0, 44, 0.28);
+}
+
+.nx-inc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.nx-inc-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 18px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  background: linear-gradient(180deg, #f8fbff 0%, #dce9fc 100%);
+  box-shadow: 0 4px 0 #c6dbf8, 0 10px 22px rgba(30, 64, 175, 0.08);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.nx-inc-card:active {
+  transform: scale(0.985);
+}
+
+.nx-inc-badge {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nx-inc-badge.is-gmail {
+  background: #fde4e4;
+  color: #ef4444;
+}
+
+.nx-inc-badge.is-job {
+  background: #eee4ff;
+  color: #7c3aed;
+}
+
+.nx-inc-badge.is-resell {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.nx-inc-badge.is-refer {
+  background: #dcfce7;
+  color: #059669;
+}
+
+.nx-inc-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nx-inc-title {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.nx-inc-sub {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.3;
+}
+
+.nx-inc-chevron {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+}
+
+.nx-inc-chevron.is-pink {
+  color: #ec0f65;
+}
+
+.nx-inc-subsec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.nx-inc-subsec-title {
+  margin: 0 2px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
 
 
 
@@ -12384,7 +12587,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231l", { updateViaCache: "none" })
+    .register("sw.js?v=20261231n", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -12604,6 +12807,8 @@ const state = {
   adminDeposits: [],
   adminWithdrawals: [],
   adminJobs: [],
+  adminJobSubmissions: [],
+  adminJobSubFilter: "ALL",
   adminTransactions: [],
   adminGmailSubmissions: [],
   adminUnsubscribers: [],
@@ -13329,6 +13534,7 @@ function clearAdminSubscriptions() {
   state.adminDeposits = [];
   state.adminWithdrawals = [];
   state.adminJobs = [];
+  state.adminJobSubmissions = [];
   state.adminTransactions = [];
   state.adminGmailSubmissions = [];
 }
@@ -13489,6 +13695,10 @@ function subscribeAdminData() {
   }, () => {}));
   add(onSnapshot(query(collection(db, "gmail_submissions"), orderBy("createdAt", "desc"), limit(200)), (snap) => {
     state.adminGmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    if (state.subView === "admin") scheduleRender();
+  }, () => {}));
+  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorRole", "==", "ADMIN"), limit(200)), (snap) => {
+    state.adminJobSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     if (state.subView === "admin") scheduleRender();
   }, () => {}));
 }
@@ -13679,8 +13889,7 @@ function openApkNoticeModal(forceShow = false) {
   const pMsg = wp.popupMessage || (isBn
     ? "আমাদের ওয়েবসাইটে কাজ করতে চাইলে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের গ্রুপ ও চ্যানেলে যুক্ত হন।"
     : "To work on our website and get all payment updates first, please join our group and channel.");
-  const pBtnRaw = wp.popupButtonText || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
-  const pBtn = String(pBtnRaw).replace(/[\u{2708}\u{FE0F}\u{1F680}\u{1F4E8}\u{1F4E4}\u{1F514}]/gu, "").trim() || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
+  const pBtn = isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram";
 
   modalRoot.innerHTML = `
     <div class="modal-card nx-entry-modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(pTitle)}">
@@ -14023,9 +14232,9 @@ function renderApp() {
 
   let html = "";
   if (state.subView === "admin" && state.isAdmin) {
-    html = renderAdminView(state, { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt });
+    html = renderAdminView(state, { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt, safeDataImage, formatTimestamp });
     container.innerHTML = html;
-    bindAdminEvents(container, { db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal });
+    bindAdminEvents(container, { db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal, safeDataImage, formatTimestamp });
     return;
   }
   const wp = { ...state.appConfig, ...state.webPublic };
@@ -14733,29 +14942,78 @@ function activePkgCardHtml(up) {
 
 function renderMyProductsView() {
   const isBn = state.lang !== "en";
+  const p = state.profile || {};
+  const totalIncPoisha = Math.max(0, Math.round(Number(p.totalIncome || 0)) * 100 + Math.round(Number(p.totalIncomePoisha || 0)));
+  const totalIncStr = formatPoishaAsBdt(totalIncPoisha);
+
+  const items = [
+    {
+      attr: `data-open-sub="gmail_sell"`,
+      title: isBn ? "জিমেইল হিস্ট্রি" : "Gmail History",
+      sub: isBn ? "জিমেইল সেলের ইনকাম" : "Income from Gmail sell",
+      tone: "gmail",
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2l-8 5-8-5V6l8 5 8-5v2.2z"/></svg>`
+    },
+    {
+      attr: `data-open-sub="job_history"`,
+      title: isBn ? "মাইক্রোজব হিস্ট্রি" : "Microjob History",
+      sub: isBn ? "মাইক্রোজব থেকে ইনকাম" : "Income from microjobs",
+      tone: "job",
+      highlight: true,
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>`
+    },
+    {
+      attr: `data-open-sub="packages"`,
+      title: isBn ? "রিসেলিং হিস্ট্রি" : "Reselling History",
+      sub: isBn ? "প্রোডাক্ট রিসেলিং অর্ডার" : "Product reselling orders",
+      tone: "resell",
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/><path d="M10.4 11.4l1.7 1.7 3.6-3.6" fill="none" stroke="#fef3c7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      attr: `data-nav-tab="refer"`,
+      title: isBn ? "রেফার হিস্ট্রি" : "Refer History",
+      sub: isBn ? "রেফার কমিশন" : "Referral commission",
+      tone: "refer",
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`
+    }
+  ];
+
   return `
-    <div class="apk-section-title-white">${isBn ? "আমার সক্রিয় প্রোডাক্ট ও দৈনিক কালেক্ট" : "My Active Products & Daily Collect"}</div>
-    ${state.userPackages.length
-      ? state.userPackages.map(activePkgCardHtml).join("")
-      : `<div class="apk-glass-card" style="text-align:center;padding:28px 18px;">
-          <p style="color:#475569;font-size:0.94rem;margin-bottom:14px;">${isBn ? "এখনো কোনো সক্রিয় প্রোডাক্ট নেই।" : "No active products yet."}</p>
-          <button type="button" class="apk-pkg-buy-btn" style="margin-top:0;" data-nav-tab="products">${isBn ? "পণ্য / প্যাকেজ দেখুন" : "Browse Packages"}</button>
-        </div>`}
-    ${state.taskSubmissions.length ? `
-      <div class="apk-section-title-white" style="font-size:1.02rem;margin-top:6px;">${isBn ? "জমা দেওয়া কাজসমূহ" : "Submitted Works"}</div>
-      ${state.taskSubmissions.map((sub) => `
-        <div class="tx-card">
-          <div style="min-width:0;flex:1;">
-            <div class="tx-title">${escapeHtml(sub.taskTitle)}</div>
-            <div class="tx-desc">${escapeHtml(sub.workProof)}</div>
-            <div class="tx-desc">${escapeHtml(formatTimestamp(sub.createdAt))}</div>
-          </div>
-          <div class="tx-status-col">
-            <div class="tx-amount credit">+৳${Number(sub.rewardAmount || 0)}</div>
-            ${statusPillHtml(sub.status)}
-          </div>
-        </div>`).join("")}
-    ` : ""}
+    <div class="nx-inc-page">
+      <div class="nx-inc-head">
+        <span class="nx-inc-head-ico" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4.5" height="8" rx="1.6"/><rect x="9.75" y="9" width="4.5" height="12" rx="1.6"/><rect x="16.5" y="4" width="4.5" height="17" rx="1.6"/></svg>
+        </span>
+        <h1 class="nx-inc-head-title">${isBn ? "ইনকাম হিস্ট্রি" : "Income History"}</h1>
+      </div>
+
+      <section class="nx-inc-hero">
+        <div class="nx-inc-hero-lbl">${isBn ? "সর্বমোট আয়" : "Total Income"}</div>
+        <div class="nx-inc-hero-val nx-num">${totalIncStr}</div>
+      </section>
+
+      <div class="nx-inc-list">
+        ${items.map((item) => `
+          <button type="button" class="nx-inc-card" ${item.attr}>
+            <span class="nx-inc-badge is-${item.tone}" aria-hidden="true">${item.ico}</span>
+            <span class="nx-inc-meta">
+              <strong class="nx-inc-title">${item.title}</strong>
+              <span class="nx-inc-sub">${item.sub}</span>
+            </span>
+            <span class="nx-inc-chevron ${item.highlight ? "is-pink" : ""}" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+            </span>
+          </button>
+        `).join("")}
+      </div>
+
+      ${state.userPackages.length ? `
+        <div class="nx-inc-subsec">
+          <h2 class="nx-inc-subsec-title">${isBn ? "আমার সক্রিয় প্রোডাক্ট" : "My Active Products"}</h2>
+          ${state.userPackages.map(activePkgCardHtml).join("")}
+        </div>
+      ` : ""}
+    </div>
   `;
 }
 
@@ -20353,7 +20611,7 @@ const AD_REWARDS = [
 ];
 
 function renderAdminView(state, helpers) {
-  const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt } = helpers;
+  const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt, safeDataImage, formatTimestamp } = helpers;
   const tab = state.adminTab || "updates";
   const wp = state.webPublic || {};
   const ac = state.appConfig || {};
@@ -20361,6 +20619,8 @@ function renderAdminView(state, helpers) {
   const pendingDeposits = (state.adminDeposits || []).filter((d) => d.status === "PENDING");
   const pendingWithdraws = (state.adminWithdrawals || []).filter((w) => w.status === "PENDING");
   const pendingJobs = (state.adminJobs || []).filter((j) => j.status === "PENDING");
+  const adminJobSubs = (state.adminJobSubmissions || []).filter((s) => s.jobCreatorRole === "ADMIN");
+  const pendingAdminSubs = adminJobSubs.filter((s) => s.status === "PENDING");
   const pendingGmail = (state.adminGmailSubmissions || []).filter((g) => g.status === "PENDING");
   const activeAds = (state.sponsoredAds || []).filter((a) => a.active !== false);
 
@@ -20369,7 +20629,7 @@ function renderAdminView(state, helpers) {
     { id: "overview", label: "📊 ওভারভিউ" },
     { id: "gmail", label: `📧 জিমেইল (${pendingGmail.length})` },
     { id: "finance", label: `💰 লেনদেন (${pendingDeposits.length + pendingWithdraws.length})` },
-    { id: "jobs", label: `💼 জবস (${pendingJobs.length})` },
+    { id: "jobs", label: `💼 জবস (${pendingJobs.length + pendingAdminSubs.length})` },
     { id: "content", label: "📢 নোটিশ ও অ্যাড" },
     { id: "users", label: `👥 ইউজার (${(state.adminUsers || []).length})` }
   ];
@@ -20433,7 +20693,7 @@ function renderAdminView(state, helpers) {
         <label class="form-label">পপআপ মেসেজ</label>
         <textarea id="adm-popup-msg" class="plain-textarea">${escapeHtml(wp.popupMessage || ac.popupMessage || "সব নতুন কাজ, আপডেট এবং পেমেন্ট প্রুফ সবার আগে পেতে আমাদের অফিসিয়াল টেলিগ্রাম চ্যানেলে জয়েন হন!")}</textarea>
         <label class="form-label">পপআপ বাটনের লেখা</label>
-        <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(String(wp.popupButtonText || ac.popupButtonText || "আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন").replace(/[\u{2708}\u{FE0F}]/gu, "").trim())}" />
+        <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(String(wp.popupButtonText || ac.popupButtonText || "টেলিগ্রামে যুক্ত হন").replace(/[\u{2708}\u{FE0F}]/gu, "").trim())}" />
         <label class="form-label">টেলিগ্রাম লিংক</label>
         <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/nicexmoney")}" />
         <label class="form-label">হোয়াটসঅ্যাপ লিংক (ঐচ্ছিক)</label>
@@ -20722,6 +20982,17 @@ function renderAdminView(state, helpers) {
       `).join("") : `<div class="empty-state">কোনো ডিপোজিট বা উত্তোলন লেনদেন হিস্ট্রি নেই।</div>`}
     `;
   } else if (tab === "jobs") {
+    const subFilter = state.adminJobSubFilter || "ALL";
+    const safeImgFn = typeof safeDataImage === "function" ? safeDataImage : (s) => (String(s || "").startsWith("data:image/") ? String(s) : "");
+    const fmtTsFn = typeof formatTimestamp === "function" ? formatTimestamp : () => "";
+    const filteredAdminSubs = subFilter === "ALL"
+      ? adminJobSubs
+      : adminJobSubs.filter((s) => s.status === subFilter);
+    const pendingCountByJob = {};
+    pendingAdminSubs.forEach((s) => {
+      pendingCountByJob[s.jobId] = (pendingCountByJob[s.jobId] || 0) + 1;
+    });
+
     body = `
       <div class="section-card">
         <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:6px;">➕ নতুন অ্যাডমিন মাই জব তৈরি করুন</h3>
@@ -20738,17 +21009,62 @@ function renderAdminView(state, helpers) {
         <button type="button" id="adm-job-create-btn" class="primary-btn">কাজ প্রকাশ করুন</button>
       </div>
 
-      <div class="section-row-head"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
-      <div class="notice-strip" style="margin-bottom:10px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px 12px;font-size:0.84rem;font-weight:700;line-height:1.45;">
-        🔒 ইউজারদের পোস্ট করা কাজের প্রুফ (কাজ সঠিক হয়েছে নাকি ভুল) শুধুমাত্র যে ইউজার কাজ দিয়েছে সেই দেখতে ও অনুমোদন/বাতিল করতে পারবে। অ্যাডমিন প্যানেল থেকে ইউজার-জবের প্রুফ দেখা বা পরিবর্তন করা যাবে না।
+      <div class="section-row-head" style="margin-top:14px;">
+        <h2>📥 অ্যাডমিন জবের প্রাপ্ত প্রুফ (${adminJobSubs.length})</h2>
       </div>
-      ${(state.adminJobs || []).slice(0, 60).map((j) => `
+      <div class="notice-strip" style="margin-bottom:10px;background:#fdf2f8;border:1px solid #fbcfe8;color:#9d174d;border-radius:12px;padding:10px 12px;font-size:0.84rem;font-weight:700;line-height:1.45;">
+        ✅ অ্যাডমিন প্যানেল থেকে দেওয়া কাজের প্রুফ এখানে আসবে — আপনি দেখে <strong>অনুমোদন (টাকা প্রদান)</strong>, <strong>বাতিল</strong> বা <strong>ডিলিট</strong> করতে পারবেন।<br/>
+        🔒 ইউজারদের নিজের আইডি থেকে দেওয়া কাজের প্রুফ শুধুমাত্র সেই ইউজারের নিজের আইডিতেই যাবে।
+      </div>
+      <div class="chip-tabs" style="margin-bottom:10px;">
+        <button type="button" class="chip-tab ${subFilter === "ALL" ? "active" : ""}" data-adm-msub-filter="ALL">সব (${adminJobSubs.length})</button>
+        <button type="button" class="chip-tab ${subFilter === "PENDING" ? "active" : ""}" data-adm-msub-filter="PENDING">পেন্ডিং (${pendingAdminSubs.length})</button>
+        <button type="button" class="chip-tab ${subFilter === "APPROVED" ? "active" : ""}" data-adm-msub-filter="APPROVED">অ্যাপ্রুভড (${adminJobSubs.filter((s) => s.status === "APPROVED").length})</button>
+        <button type="button" class="chip-tab ${subFilter === "REJECTED" ? "active" : ""}" data-adm-msub-filter="REJECTED">বাতিল (${adminJobSubs.filter((s) => s.status === "REJECTED").length})</button>
+      </div>
+      ${filteredAdminSubs.length ? filteredAdminSubs.slice(0, 100).map((sub) => {
+        const imgs = [];
+        if (Array.isArray(sub.proofImagesBase64)) sub.proofImagesBase64.forEach((b) => { const s = safeImgFn(b); if (s) imgs.push(s); });
+        if (!imgs.length && sub.proofImageBase64) { const s = safeImgFn(sub.proofImageBase64); if (s) imgs.push(s); }
+        const tsStr = fmtTsFn(sub.createdAt);
+        return `
+          <div class="pkg-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div style="min-width:0;flex:1;">
+                <strong style="display:block;font-size:0.96rem;">${escapeHtml(sub.jobTitle || "অ্যাডমিন জব")}</strong>
+                <div class="spots-text" style="margin-top:2px;">👤 ${escapeHtml(sub.workerName || "User")} • <strong style="color:#db2777;">৳${Number(sub.rewardAmount || 0)}</strong>${tsStr ? ` • ${escapeHtml(tsStr)}` : ""}</div>
+              </div>
+              ${statusPillHtml(sub.status)}
+            </div>
+            ${sub.workProof ? `<div class="tx-desc" style="margin-top:6px;white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">${escapeHtml(sub.workProof)}</div>` : ""}
+            ${imgs.length ? `
+              <div class="review-proof-grid" style="margin-top:8px;">
+                ${imgs.map((src) => `<img src="${src}" alt="Proof" data-adm-zoom-img="${src}" style="cursor:zoom-in;" />`).join("")}
+              </div>
+            ` : ""}
+            <div class="btn-row" style="flex-wrap:wrap;margin-top:10px;">
+              ${sub.status === "PENDING" ? `
+                <button type="button" class="btn-success btn-sm" data-adm-msub="${escapeHtml(sub.id)}" data-adm-msub-act="APPROVED">✅ অনুমোদন (৳${Number(sub.rewardAmount || 0)})</button>
+                <button type="button" class="btn-outline btn-sm" data-adm-msub="${escapeHtml(sub.id)}" data-adm-msub-act="REJECTED">❌ বাতিল</button>
+              ` : ""}
+              <button type="button" class="btn-danger btn-sm" data-adm-msub-del="${escapeHtml(sub.id)}">🗑 ডিলিট</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="empty-state" style="margin-bottom:12px;">${subFilter === "ALL" ? "এখনো অ্যাডমিন জবে কোনো কাজের প্রুফ জমা পড়েনি।" : "এই ফিল্টারে কোনো প্রুফ নেই।"}</div>`}
+
+      <div class="section-row-head" style="margin-top:16px;"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
+      ${(state.adminJobs || []).slice(0, 60).map((j) => {
+        const pendCnt = pendingCountByJob[j.id] || 0;
+        return `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div>
               <strong>${escapeHtml(j.title)}</strong>
               <div class="spots-text">${escapeHtml(j.creatorName)} • ৳${Number(j.rewardPerSpot || 0)} • ${Number(j.completedSpots || 0)}/${Number(j.totalSpots || 0)}</div>
-              ${j.creatorRole === "USER" ? `<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:0.72rem;font-weight:800;">🔒 প্রুফ রিভিউ: শুধুমাত্র ক্রিয়েটর</div>` : ""}
+              ${j.creatorRole === "USER"
+                ? `<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:0.72rem;font-weight:800;">🔒 প্রুফ রিভিউ: শুধুমাত্র ক্রিয়েটর</div>`
+                : `<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;font-size:0.72rem;font-weight:800;">📥 প্রুফ: অ্যাডমিন প্যানেলে${pendCnt > 0 ? ` (${pendCnt} পেন্ডিং)` : ""}</div>`}
             </div>
             ${statusPillHtml(j.status)}
           </div>
@@ -20758,7 +21074,7 @@ function renderAdminView(state, helpers) {
             <button type="button" class="btn-danger btn-sm" data-adm-job-del="${escapeHtml(j.id)}">🗑 মুছুন</button>
           </div>
         </div>
-      `).join("") || `<div class="empty-state">কোনো জব নেই।</div>`}
+      `; }).join("") || `<div class="empty-state">কোনো জব নেই।</div>`}
     `;
   } else if (tab === "content") {
     body = `
@@ -21348,6 +21664,126 @@ function bindAdminEvents(root, ctx) {
           await deleteDoc(doc(db, "micro_jobs", jobId));
           state.adminJobs = (state.adminJobs || []).filter((j) => j.id !== jobId);
           showToast("জবটি মুছে ফেলা হয়েছে।");
+          renderApp();
+        }
+      );
+    });
+  });
+
+  // Admin Micro Job Submissions: Filter / Zoom Screenshot / Approve / Reject / Delete
+  root.querySelectorAll("[data-adm-msub-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.adminJobSubFilter = btn.dataset.admMsubFilter || "ALL";
+      renderApp();
+    });
+  });
+
+  root.querySelectorAll("[data-adm-zoom-img]").forEach((img) => {
+    img.addEventListener("click", () => {
+      openModal(`
+        <div class="modal-header"><strong>প্রুফ স্ক্রিনশট</strong><button type="button" class="modal-close-btn" data-close-modal>✕</button></div>
+        <img src="${img.dataset.admZoomImg}" alt="Proof" style="width:100%;border-radius:12px;display:block;" />
+      `);
+    });
+  });
+
+  root.querySelectorAll("[data-adm-msub]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const subId = btn.dataset.admMsub;
+      const act = btn.dataset.admMsubAct;
+      const sub = (state.adminJobSubmissions || []).find((s) => s.id === subId);
+      if (!sub || sub.status !== "PENDING") return;
+      if (sub.jobCreatorRole !== "ADMIN") {
+        return showToast("ইউজার-জবের প্রুফ শুধুমাত্র সেই কাজের ক্রিয়েটর অনুমোদন করতে পারবে।", true);
+      }
+      const card = btn.closest(".pkg-card");
+      const actionBtns = card ? [...card.querySelectorAll("[data-adm-msub]")] : [btn];
+      actionBtns.forEach((b) => { b.disabled = true; });
+
+      try {
+        const job = (state.adminJobs || []).find((j) => j.id === sub.jobId) || null;
+        const jobSnap = await getDoc(doc(db, "micro_jobs", sub.jobId));
+        const liveJob = jobSnap.exists() ? { id: jobSnap.id, ...jobSnap.data() } : job;
+        const rewardInt = Math.max(0, Math.round(Number(sub.rewardAmount || liveJob?.rewardPerSpot || 0)));
+
+        const buildBatch = (includeTx, includeJob) => {
+          const b = writeBatch(db);
+          if (act === "APPROVED") {
+            if (rewardInt < 1) throw new Error("কাজের রিওয়ার্ড পরিমাণ সঠিক নয়।");
+            b.update(doc(db, "micro_job_submissions", subId), {
+              status: "APPROVED",
+              adminNote: "Approved by admin",
+              updatedAt: serverTimestamp()
+            });
+            if (includeJob && liveJob) {
+              const curSpots = Number(liveJob.completedSpots || 0);
+              const totalSpots = Math.max(1, Number(liveJob.totalSpots || 1));
+              const nextSpots = Math.min(totalSpots, curSpots + 1);
+              b.update(doc(db, "micro_jobs", sub.jobId), {
+                completedSpots: nextSpots,
+                status: nextSpots >= totalSpots ? "COMPLETED" : (liveJob.status || "ACTIVE"),
+                updatedAt: serverTimestamp()
+              });
+            }
+            b.update(doc(db, "users", sub.workerUid), {
+              balance: increment(rewardInt),
+              totalIncome: increment(rewardInt),
+              updatedAt: serverTimestamp()
+            });
+            if (includeTx) {
+              b.update(doc(db, "transactions", `mjob_${subId}`), {
+                status: "APPROVED",
+                description: "Verified Admin My Jobs reward credited",
+                updatedAt: serverTimestamp()
+              });
+            }
+          } else {
+            b.update(doc(db, "micro_job_submissions", subId), {
+              status: "REJECTED",
+              adminNote: "Rejected by admin",
+              updatedAt: serverTimestamp()
+            });
+            if (includeTx) {
+              b.update(doc(db, "transactions", `mjob_${subId}`), {
+                status: "REJECTED",
+                description: "Rejected by admin",
+                updatedAt: serverTimestamp()
+              });
+            }
+          }
+          return b;
+        };
+
+        const hasJobDoc = jobSnap.exists();
+        try {
+          await buildBatch(true, hasJobDoc).commit();
+        } catch (firstErr) {
+          if (firstErr?.code === "not-found") {
+            await buildBatch(false, hasJobDoc).commit();
+          } else {
+            throw firstErr;
+          }
+        }
+        showToast(act === "APPROVED" ? `অনুমোদিত হয়েছে ও ৳${rewardInt} ইউজারের ব্যালেন্সে যোগ হয়েছে!` : "প্রুফটি বাতিল করা হয়েছে।");
+      } catch (err) {
+        showToast(err?.message || "আপডেট করা যায়নি।", true);
+        actionBtns.forEach((b) => { b.disabled = false; });
+      }
+    });
+  });
+
+  root.querySelectorAll("[data-adm-msub-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const subId = btn.dataset.admMsubDel;
+      const sub = (state.adminJobSubmissions || []).find((s) => s.id === subId);
+      if (!sub) return;
+      confirmAdminDelete(
+        "প্রুফটি ডিলিট করবেন?",
+        `<strong>${escapeHtml(sub.workerName || "User")}</strong>-এর জমা দেওয়া <strong>${escapeHtml(sub.jobTitle || "কাজের প্রুফ")}</strong> স্থায়ীভাবে মুছে ফেলা হবে।`,
+        async () => {
+          await deleteDoc(doc(db, "micro_job_submissions", subId));
+          state.adminJobSubmissions = (state.adminJobSubmissions || []).filter((s) => s.id !== subId);
+          showToast("প্রুফটি ডিলিট করা হয়েছে।");
           renderApp();
         }
       );

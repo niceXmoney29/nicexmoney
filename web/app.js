@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231l";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231n";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +56,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231l", { updateViaCache: "none" })
+    .register("sw.js?v=20261231n", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -276,6 +276,8 @@ const state = {
   adminDeposits: [],
   adminWithdrawals: [],
   adminJobs: [],
+  adminJobSubmissions: [],
+  adminJobSubFilter: "ALL",
   adminTransactions: [],
   adminGmailSubmissions: [],
   adminUnsubscribers: [],
@@ -1001,6 +1003,7 @@ function clearAdminSubscriptions() {
   state.adminDeposits = [];
   state.adminWithdrawals = [];
   state.adminJobs = [];
+  state.adminJobSubmissions = [];
   state.adminTransactions = [];
   state.adminGmailSubmissions = [];
 }
@@ -1161,6 +1164,10 @@ function subscribeAdminData() {
   }, () => {}));
   add(onSnapshot(query(collection(db, "gmail_submissions"), orderBy("createdAt", "desc"), limit(200)), (snap) => {
     state.adminGmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    if (state.subView === "admin") scheduleRender();
+  }, () => {}));
+  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorRole", "==", "ADMIN"), limit(200)), (snap) => {
+    state.adminJobSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     if (state.subView === "admin") scheduleRender();
   }, () => {}));
 }
@@ -1351,8 +1358,7 @@ function openApkNoticeModal(forceShow = false) {
   const pMsg = wp.popupMessage || (isBn
     ? "আমাদের ওয়েবসাইটে কাজ করতে চাইলে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের গ্রুপ ও চ্যানেলে যুক্ত হন।"
     : "To work on our website and get all payment updates first, please join our group and channel.");
-  const pBtnRaw = wp.popupButtonText || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
-  const pBtn = String(pBtnRaw).replace(/[\u{2708}\u{FE0F}\u{1F680}\u{1F4E8}\u{1F4E4}\u{1F514}]/gu, "").trim() || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
+  const pBtn = isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram";
 
   modalRoot.innerHTML = `
     <div class="modal-card nx-entry-modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(pTitle)}">
@@ -1695,9 +1701,9 @@ function renderApp() {
 
   let html = "";
   if (state.subView === "admin" && state.isAdmin) {
-    html = renderAdminView(state, { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt });
+    html = renderAdminView(state, { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt, safeDataImage, formatTimestamp });
     container.innerHTML = html;
-    bindAdminEvents(container, { db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal });
+    bindAdminEvents(container, { db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal, safeDataImage, formatTimestamp });
     return;
   }
   const wp = { ...state.appConfig, ...state.webPublic };
@@ -2405,29 +2411,78 @@ function activePkgCardHtml(up) {
 
 function renderMyProductsView() {
   const isBn = state.lang !== "en";
+  const p = state.profile || {};
+  const totalIncPoisha = Math.max(0, Math.round(Number(p.totalIncome || 0)) * 100 + Math.round(Number(p.totalIncomePoisha || 0)));
+  const totalIncStr = formatPoishaAsBdt(totalIncPoisha);
+
+  const items = [
+    {
+      attr: `data-open-sub="gmail_sell"`,
+      title: isBn ? "জিমেইল হিস্ট্রি" : "Gmail History",
+      sub: isBn ? "জিমেইল সেলের ইনকাম" : "Income from Gmail sell",
+      tone: "gmail",
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2l-8 5-8-5V6l8 5 8-5v2.2z"/></svg>`
+    },
+    {
+      attr: `data-open-sub="job_history"`,
+      title: isBn ? "মাইক্রোজব হিস্ট্রি" : "Microjob History",
+      sub: isBn ? "মাইক্রোজব থেকে ইনকাম" : "Income from microjobs",
+      tone: "job",
+      highlight: true,
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>`
+    },
+    {
+      attr: `data-open-sub="packages"`,
+      title: isBn ? "রিসেলিং হিস্ট্রি" : "Reselling History",
+      sub: isBn ? "প্রোডাক্ট রিসেলিং অর্ডার" : "Product reselling orders",
+      tone: "resell",
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/><path d="M10.4 11.4l1.7 1.7 3.6-3.6" fill="none" stroke="#fef3c7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      attr: `data-nav-tab="refer"`,
+      title: isBn ? "রেফার হিস্ট্রি" : "Refer History",
+      sub: isBn ? "রেফার কমিশন" : "Referral commission",
+      tone: "refer",
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`
+    }
+  ];
+
   return `
-    <div class="apk-section-title-white">${isBn ? "আমার সক্রিয় প্রোডাক্ট ও দৈনিক কালেক্ট" : "My Active Products & Daily Collect"}</div>
-    ${state.userPackages.length
-      ? state.userPackages.map(activePkgCardHtml).join("")
-      : `<div class="apk-glass-card" style="text-align:center;padding:28px 18px;">
-          <p style="color:#475569;font-size:0.94rem;margin-bottom:14px;">${isBn ? "এখনো কোনো সক্রিয় প্রোডাক্ট নেই।" : "No active products yet."}</p>
-          <button type="button" class="apk-pkg-buy-btn" style="margin-top:0;" data-nav-tab="products">${isBn ? "পণ্য / প্যাকেজ দেখুন" : "Browse Packages"}</button>
-        </div>`}
-    ${state.taskSubmissions.length ? `
-      <div class="apk-section-title-white" style="font-size:1.02rem;margin-top:6px;">${isBn ? "জমা দেওয়া কাজসমূহ" : "Submitted Works"}</div>
-      ${state.taskSubmissions.map((sub) => `
-        <div class="tx-card">
-          <div style="min-width:0;flex:1;">
-            <div class="tx-title">${escapeHtml(sub.taskTitle)}</div>
-            <div class="tx-desc">${escapeHtml(sub.workProof)}</div>
-            <div class="tx-desc">${escapeHtml(formatTimestamp(sub.createdAt))}</div>
-          </div>
-          <div class="tx-status-col">
-            <div class="tx-amount credit">+৳${Number(sub.rewardAmount || 0)}</div>
-            ${statusPillHtml(sub.status)}
-          </div>
-        </div>`).join("")}
-    ` : ""}
+    <div class="nx-inc-page">
+      <div class="nx-inc-head">
+        <span class="nx-inc-head-ico" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4.5" height="8" rx="1.6"/><rect x="9.75" y="9" width="4.5" height="12" rx="1.6"/><rect x="16.5" y="4" width="4.5" height="17" rx="1.6"/></svg>
+        </span>
+        <h1 class="nx-inc-head-title">${isBn ? "ইনকাম হিস্ট্রি" : "Income History"}</h1>
+      </div>
+
+      <section class="nx-inc-hero">
+        <div class="nx-inc-hero-lbl">${isBn ? "সর্বমোট আয়" : "Total Income"}</div>
+        <div class="nx-inc-hero-val nx-num">${totalIncStr}</div>
+      </section>
+
+      <div class="nx-inc-list">
+        ${items.map((item) => `
+          <button type="button" class="nx-inc-card" ${item.attr}>
+            <span class="nx-inc-badge is-${item.tone}" aria-hidden="true">${item.ico}</span>
+            <span class="nx-inc-meta">
+              <strong class="nx-inc-title">${item.title}</strong>
+              <span class="nx-inc-sub">${item.sub}</span>
+            </span>
+            <span class="nx-inc-chevron ${item.highlight ? "is-pink" : ""}" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+            </span>
+          </button>
+        `).join("")}
+      </div>
+
+      ${state.userPackages.length ? `
+        <div class="nx-inc-subsec">
+          <h2 class="nx-inc-subsec-title">${isBn ? "আমার সক্রিয় প্রোডাক্ট" : "My Active Products"}</h2>
+          ${state.userPackages.map(activePkgCardHtml).join("")}
+        </div>
+      ` : ""}
+    </div>
   `;
 }
 

@@ -25,7 +25,7 @@ const AD_REWARDS = [
 ];
 
 export function renderAdminView(state, helpers) {
-  const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt } = helpers;
+  const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt, safeDataImage, formatTimestamp } = helpers;
   const tab = state.adminTab || "updates";
   const wp = state.webPublic || {};
   const ac = state.appConfig || {};
@@ -33,6 +33,8 @@ export function renderAdminView(state, helpers) {
   const pendingDeposits = (state.adminDeposits || []).filter((d) => d.status === "PENDING");
   const pendingWithdraws = (state.adminWithdrawals || []).filter((w) => w.status === "PENDING");
   const pendingJobs = (state.adminJobs || []).filter((j) => j.status === "PENDING");
+  const adminJobSubs = (state.adminJobSubmissions || []).filter((s) => s.jobCreatorRole === "ADMIN");
+  const pendingAdminSubs = adminJobSubs.filter((s) => s.status === "PENDING");
   const pendingGmail = (state.adminGmailSubmissions || []).filter((g) => g.status === "PENDING");
   const activeAds = (state.sponsoredAds || []).filter((a) => a.active !== false);
 
@@ -41,7 +43,7 @@ export function renderAdminView(state, helpers) {
     { id: "overview", label: "📊 ওভারভিউ" },
     { id: "gmail", label: `📧 জিমেইল (${pendingGmail.length})` },
     { id: "finance", label: `💰 লেনদেন (${pendingDeposits.length + pendingWithdraws.length})` },
-    { id: "jobs", label: `💼 জবস (${pendingJobs.length})` },
+    { id: "jobs", label: `💼 জবস (${pendingJobs.length + pendingAdminSubs.length})` },
     { id: "content", label: "📢 নোটিশ ও অ্যাড" },
     { id: "users", label: `👥 ইউজার (${(state.adminUsers || []).length})` }
   ];
@@ -105,7 +107,7 @@ export function renderAdminView(state, helpers) {
         <label class="form-label">পপআপ মেসেজ</label>
         <textarea id="adm-popup-msg" class="plain-textarea">${escapeHtml(wp.popupMessage || ac.popupMessage || "সব নতুন কাজ, আপডেট এবং পেমেন্ট প্রুফ সবার আগে পেতে আমাদের অফিসিয়াল টেলিগ্রাম চ্যানেলে জয়েন হন!")}</textarea>
         <label class="form-label">পপআপ বাটনের লেখা</label>
-        <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(String(wp.popupButtonText || ac.popupButtonText || "আমাদের অফিসিয়াল টেলিগ্রামে জয়েন হন").replace(/[\u{2708}\u{FE0F}]/gu, "").trim())}" />
+        <input type="text" id="adm-popup-btn" class="plain-input" value="${escapeHtml(String(wp.popupButtonText || ac.popupButtonText || "টেলিগ্রামে যুক্ত হন").replace(/[\u{2708}\u{FE0F}]/gu, "").trim())}" />
         <label class="form-label">টেলিগ্রাম লিংক</label>
         <input type="url" id="adm-tg-url" class="plain-input" value="${escapeHtml(wp.telegramUrl || ac.telegramUrl || "https://t.me/nicexmoney")}" />
         <label class="form-label">হোয়াটসঅ্যাপ লিংক (ঐচ্ছিক)</label>
@@ -394,6 +396,17 @@ export function renderAdminView(state, helpers) {
       `).join("") : `<div class="empty-state">কোনো ডিপোজিট বা উত্তোলন লেনদেন হিস্ট্রি নেই।</div>`}
     `;
   } else if (tab === "jobs") {
+    const subFilter = state.adminJobSubFilter || "ALL";
+    const safeImgFn = typeof safeDataImage === "function" ? safeDataImage : (s) => (String(s || "").startsWith("data:image/") ? String(s) : "");
+    const fmtTsFn = typeof formatTimestamp === "function" ? formatTimestamp : () => "";
+    const filteredAdminSubs = subFilter === "ALL"
+      ? adminJobSubs
+      : adminJobSubs.filter((s) => s.status === subFilter);
+    const pendingCountByJob = {};
+    pendingAdminSubs.forEach((s) => {
+      pendingCountByJob[s.jobId] = (pendingCountByJob[s.jobId] || 0) + 1;
+    });
+
     body = `
       <div class="section-card">
         <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:6px;">➕ নতুন অ্যাডমিন মাই জব তৈরি করুন</h3>
@@ -410,17 +423,62 @@ export function renderAdminView(state, helpers) {
         <button type="button" id="adm-job-create-btn" class="primary-btn">কাজ প্রকাশ করুন</button>
       </div>
 
-      <div class="section-row-head"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
-      <div class="notice-strip" style="margin-bottom:10px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px 12px;font-size:0.84rem;font-weight:700;line-height:1.45;">
-        🔒 ইউজারদের পোস্ট করা কাজের প্রুফ (কাজ সঠিক হয়েছে নাকি ভুল) শুধুমাত্র যে ইউজার কাজ দিয়েছে সেই দেখতে ও অনুমোদন/বাতিল করতে পারবে। অ্যাডমিন প্যানেল থেকে ইউজার-জবের প্রুফ দেখা বা পরিবর্তন করা যাবে না।
+      <div class="section-row-head" style="margin-top:14px;">
+        <h2>📥 অ্যাডমিন জবের প্রাপ্ত প্রুফ (${adminJobSubs.length})</h2>
       </div>
-      ${(state.adminJobs || []).slice(0, 60).map((j) => `
+      <div class="notice-strip" style="margin-bottom:10px;background:#fdf2f8;border:1px solid #fbcfe8;color:#9d174d;border-radius:12px;padding:10px 12px;font-size:0.84rem;font-weight:700;line-height:1.45;">
+        ✅ অ্যাডমিন প্যানেল থেকে দেওয়া কাজের প্রুফ এখানে আসবে — আপনি দেখে <strong>অনুমোদন (টাকা প্রদান)</strong>, <strong>বাতিল</strong> বা <strong>ডিলিট</strong> করতে পারবেন।<br/>
+        🔒 ইউজারদের নিজের আইডি থেকে দেওয়া কাজের প্রুফ শুধুমাত্র সেই ইউজারের নিজের আইডিতেই যাবে।
+      </div>
+      <div class="chip-tabs" style="margin-bottom:10px;">
+        <button type="button" class="chip-tab ${subFilter === "ALL" ? "active" : ""}" data-adm-msub-filter="ALL">সব (${adminJobSubs.length})</button>
+        <button type="button" class="chip-tab ${subFilter === "PENDING" ? "active" : ""}" data-adm-msub-filter="PENDING">পেন্ডিং (${pendingAdminSubs.length})</button>
+        <button type="button" class="chip-tab ${subFilter === "APPROVED" ? "active" : ""}" data-adm-msub-filter="APPROVED">অ্যাপ্রুভড (${adminJobSubs.filter((s) => s.status === "APPROVED").length})</button>
+        <button type="button" class="chip-tab ${subFilter === "REJECTED" ? "active" : ""}" data-adm-msub-filter="REJECTED">বাতিল (${adminJobSubs.filter((s) => s.status === "REJECTED").length})</button>
+      </div>
+      ${filteredAdminSubs.length ? filteredAdminSubs.slice(0, 100).map((sub) => {
+        const imgs = [];
+        if (Array.isArray(sub.proofImagesBase64)) sub.proofImagesBase64.forEach((b) => { const s = safeImgFn(b); if (s) imgs.push(s); });
+        if (!imgs.length && sub.proofImageBase64) { const s = safeImgFn(sub.proofImageBase64); if (s) imgs.push(s); }
+        const tsStr = fmtTsFn(sub.createdAt);
+        return `
+          <div class="pkg-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div style="min-width:0;flex:1;">
+                <strong style="display:block;font-size:0.96rem;">${escapeHtml(sub.jobTitle || "অ্যাডমিন জব")}</strong>
+                <div class="spots-text" style="margin-top:2px;">👤 ${escapeHtml(sub.workerName || "User")} • <strong style="color:#db2777;">৳${Number(sub.rewardAmount || 0)}</strong>${tsStr ? ` • ${escapeHtml(tsStr)}` : ""}</div>
+              </div>
+              ${statusPillHtml(sub.status)}
+            </div>
+            ${sub.workProof ? `<div class="tx-desc" style="margin-top:6px;white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">${escapeHtml(sub.workProof)}</div>` : ""}
+            ${imgs.length ? `
+              <div class="review-proof-grid" style="margin-top:8px;">
+                ${imgs.map((src) => `<img src="${src}" alt="Proof" data-adm-zoom-img="${src}" style="cursor:zoom-in;" />`).join("")}
+              </div>
+            ` : ""}
+            <div class="btn-row" style="flex-wrap:wrap;margin-top:10px;">
+              ${sub.status === "PENDING" ? `
+                <button type="button" class="btn-success btn-sm" data-adm-msub="${escapeHtml(sub.id)}" data-adm-msub-act="APPROVED">✅ অনুমোদন (৳${Number(sub.rewardAmount || 0)})</button>
+                <button type="button" class="btn-outline btn-sm" data-adm-msub="${escapeHtml(sub.id)}" data-adm-msub-act="REJECTED">❌ বাতিল</button>
+              ` : ""}
+              <button type="button" class="btn-danger btn-sm" data-adm-msub-del="${escapeHtml(sub.id)}">🗑 ডিলিট</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="empty-state" style="margin-bottom:12px;">${subFilter === "ALL" ? "এখনো অ্যাডমিন জবে কোনো কাজের প্রুফ জমা পড়েনি।" : "এই ফিল্টারে কোনো প্রুফ নেই।"}</div>`}
+
+      <div class="section-row-head" style="margin-top:16px;"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
+      ${(state.adminJobs || []).slice(0, 60).map((j) => {
+        const pendCnt = pendingCountByJob[j.id] || 0;
+        return `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div>
               <strong>${escapeHtml(j.title)}</strong>
               <div class="spots-text">${escapeHtml(j.creatorName)} • ৳${Number(j.rewardPerSpot || 0)} • ${Number(j.completedSpots || 0)}/${Number(j.totalSpots || 0)}</div>
-              ${j.creatorRole === "USER" ? `<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:0.72rem;font-weight:800;">🔒 প্রুফ রিভিউ: শুধুমাত্র ক্রিয়েটর</div>` : ""}
+              ${j.creatorRole === "USER"
+                ? `<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:0.72rem;font-weight:800;">🔒 প্রুফ রিভিউ: শুধুমাত্র ক্রিয়েটর</div>`
+                : `<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;font-size:0.72rem;font-weight:800;">📥 প্রুফ: অ্যাডমিন প্যানেলে${pendCnt > 0 ? ` (${pendCnt} পেন্ডিং)` : ""}</div>`}
             </div>
             ${statusPillHtml(j.status)}
           </div>
@@ -430,7 +488,7 @@ export function renderAdminView(state, helpers) {
             <button type="button" class="btn-danger btn-sm" data-adm-job-del="${escapeHtml(j.id)}">🗑 মুছুন</button>
           </div>
         </div>
-      `).join("") || `<div class="empty-state">কোনো জব নেই।</div>`}
+      `; }).join("") || `<div class="empty-state">কোনো জব নেই।</div>`}
     `;
   } else if (tab === "content") {
     body = `
@@ -1020,6 +1078,126 @@ export function bindAdminEvents(root, ctx) {
           await deleteDoc(doc(db, "micro_jobs", jobId));
           state.adminJobs = (state.adminJobs || []).filter((j) => j.id !== jobId);
           showToast("জবটি মুছে ফেলা হয়েছে।");
+          renderApp();
+        }
+      );
+    });
+  });
+
+  // Admin Micro Job Submissions: Filter / Zoom Screenshot / Approve / Reject / Delete
+  root.querySelectorAll("[data-adm-msub-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.adminJobSubFilter = btn.dataset.admMsubFilter || "ALL";
+      renderApp();
+    });
+  });
+
+  root.querySelectorAll("[data-adm-zoom-img]").forEach((img) => {
+    img.addEventListener("click", () => {
+      openModal(`
+        <div class="modal-header"><strong>প্রুফ স্ক্রিনশট</strong><button type="button" class="modal-close-btn" data-close-modal>✕</button></div>
+        <img src="${img.dataset.admZoomImg}" alt="Proof" style="width:100%;border-radius:12px;display:block;" />
+      `);
+    });
+  });
+
+  root.querySelectorAll("[data-adm-msub]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const subId = btn.dataset.admMsub;
+      const act = btn.dataset.admMsubAct;
+      const sub = (state.adminJobSubmissions || []).find((s) => s.id === subId);
+      if (!sub || sub.status !== "PENDING") return;
+      if (sub.jobCreatorRole !== "ADMIN") {
+        return showToast("ইউজার-জবের প্রুফ শুধুমাত্র সেই কাজের ক্রিয়েটর অনুমোদন করতে পারবে।", true);
+      }
+      const card = btn.closest(".pkg-card");
+      const actionBtns = card ? [...card.querySelectorAll("[data-adm-msub]")] : [btn];
+      actionBtns.forEach((b) => { b.disabled = true; });
+
+      try {
+        const job = (state.adminJobs || []).find((j) => j.id === sub.jobId) || null;
+        const jobSnap = await getDoc(doc(db, "micro_jobs", sub.jobId));
+        const liveJob = jobSnap.exists() ? { id: jobSnap.id, ...jobSnap.data() } : job;
+        const rewardInt = Math.max(0, Math.round(Number(sub.rewardAmount || liveJob?.rewardPerSpot || 0)));
+
+        const buildBatch = (includeTx, includeJob) => {
+          const b = writeBatch(db);
+          if (act === "APPROVED") {
+            if (rewardInt < 1) throw new Error("কাজের রিওয়ার্ড পরিমাণ সঠিক নয়।");
+            b.update(doc(db, "micro_job_submissions", subId), {
+              status: "APPROVED",
+              adminNote: "Approved by admin",
+              updatedAt: serverTimestamp()
+            });
+            if (includeJob && liveJob) {
+              const curSpots = Number(liveJob.completedSpots || 0);
+              const totalSpots = Math.max(1, Number(liveJob.totalSpots || 1));
+              const nextSpots = Math.min(totalSpots, curSpots + 1);
+              b.update(doc(db, "micro_jobs", sub.jobId), {
+                completedSpots: nextSpots,
+                status: nextSpots >= totalSpots ? "COMPLETED" : (liveJob.status || "ACTIVE"),
+                updatedAt: serverTimestamp()
+              });
+            }
+            b.update(doc(db, "users", sub.workerUid), {
+              balance: increment(rewardInt),
+              totalIncome: increment(rewardInt),
+              updatedAt: serverTimestamp()
+            });
+            if (includeTx) {
+              b.update(doc(db, "transactions", `mjob_${subId}`), {
+                status: "APPROVED",
+                description: "Verified Admin My Jobs reward credited",
+                updatedAt: serverTimestamp()
+              });
+            }
+          } else {
+            b.update(doc(db, "micro_job_submissions", subId), {
+              status: "REJECTED",
+              adminNote: "Rejected by admin",
+              updatedAt: serverTimestamp()
+            });
+            if (includeTx) {
+              b.update(doc(db, "transactions", `mjob_${subId}`), {
+                status: "REJECTED",
+                description: "Rejected by admin",
+                updatedAt: serverTimestamp()
+              });
+            }
+          }
+          return b;
+        };
+
+        const hasJobDoc = jobSnap.exists();
+        try {
+          await buildBatch(true, hasJobDoc).commit();
+        } catch (firstErr) {
+          if (firstErr?.code === "not-found") {
+            await buildBatch(false, hasJobDoc).commit();
+          } else {
+            throw firstErr;
+          }
+        }
+        showToast(act === "APPROVED" ? `অনুমোদিত হয়েছে ও ৳${rewardInt} ইউজারের ব্যালেন্সে যোগ হয়েছে!` : "প্রুফটি বাতিল করা হয়েছে।");
+      } catch (err) {
+        showToast(err?.message || "আপডেট করা যায়নি।", true);
+        actionBtns.forEach((b) => { b.disabled = false; });
+      }
+    });
+  });
+
+  root.querySelectorAll("[data-adm-msub-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const subId = btn.dataset.admMsubDel;
+      const sub = (state.adminJobSubmissions || []).find((s) => s.id === subId);
+      if (!sub) return;
+      confirmAdminDelete(
+        "প্রুফটি ডিলিট করবেন?",
+        `<strong>${escapeHtml(sub.workerName || "User")}</strong>-এর জমা দেওয়া <strong>${escapeHtml(sub.jobTitle || "কাজের প্রুফ")}</strong> স্থায়ীভাবে মুছে ফেলা হবে।`,
+        async () => {
+          await deleteDoc(doc(db, "micro_job_submissions", subId));
+          state.adminJobSubmissions = (state.adminJobSubmissions || []).filter((s) => s.id !== subId);
+          showToast("প্রুফটি ডিলিট করা হয়েছে।");
           renderApp();
         }
       );
