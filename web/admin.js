@@ -54,7 +54,7 @@ export function renderAdminView(state, helpers) {
         <p class="field-hint" style="margin-bottom:8px;">এখান থেকে সেভ করলেই Google/Chrome থেকে আসা সব ভিজিটরের কাছে সাথে সাথে আপডেট পৌঁছে যাবে — আলাদা করে হোস্টিংয়ে আপলোড করতে হবে না।</p>
 
         <label class="form-label">উপরের বোনাস ব্যাজ (Hero Badge)</label>
-        <input type="text" id="adm-hero-badge" class="plain-input" value="${escapeHtml(wp.webHeroBadge || ac.webHeroBadge || "🎁 নতুন অ্যাকাউন্টে ৳১০ ওয়েলকাম বোনাস")}" />
+        <input type="text" id="adm-hero-badge" class="plain-input" value="${escapeHtml(wp.webHeroBadge || ac.webHeroBadge || "🎁 নতুন অ্যাকাউন্টে ৳10 ওয়েলকাম বোনাস")}" />
 
         <label class="form-label">প্রধান শিরোনাম (Hero Title)</label>
         <input type="text" id="adm-hero-title" class="plain-input" value="${escapeHtml(wp.webHeroTitle || ac.webHeroTitle || "আপনার ইনকামের যাত্রা!")}" />

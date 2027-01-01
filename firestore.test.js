@@ -1672,3 +1672,108 @@ test("Daily quiz rewards up to 25 poisha once per day and blocks replay or over-
   );
 });
 
+test("Daily check-in awards 10 poisha on days 1-6, 100 poisha on day 7, blocks replay and streak skipping", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("users").doc(ALICE_UID).set(makeUserPayload(ALICE_UID, "CHK111"));
+  });
+
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID, { email: "alice@example.com", email_verified: true }).firestore();
+
+  // Day 1 valid claim: 10 poisha
+  const d1TxId = `checkin_${ALICE_UID}_2027-01-01`;
+  const b1 = aliceDb.batch();
+  b1.update(aliceDb.collection("users").doc(ALICE_UID), {
+    balance: 10,
+    balancePoisha: 10,
+    totalIncome: 10,
+    totalIncomePoisha: 10,
+    checkInLastDate: "2027-01-01",
+    checkInStreak: 1,
+    checkInTotalPoisha: 10,
+    updatedAt: tsNow(),
+  });
+  b1.set(aliceDb.collection("transactions").doc(d1TxId), {
+    userId: ALICE_UID,
+    type: "EARNING",
+    amount: 0,
+    amountPoisha: 10,
+    title: "ডেইলি চেক-ইন বোনাস",
+    description: "দিন 1/7 চেক-ইন",
+    method: "DAILY_CHECKIN",
+    referenceId: d1TxId,
+    status: "COMPLETED",
+    createdAt: tsNow(),
+    updatedAt: tsNow(),
+  });
+  await assertSucceeds(b1.commit());
+
+  // Same-day replay denied
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).update({
+      balance: 10,
+      balancePoisha: 20,
+      totalIncome: 10,
+      totalIncomePoisha: 20,
+      checkInLastDate: "2027-01-01",
+      checkInStreak: 2,
+      checkInTotalPoisha: 20,
+      updatedAt: tsNow(),
+    })
+  );
+
+  // Skipping straight to day 7 denied
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).update({
+      balance: 11,
+      balancePoisha: 10,
+      totalIncome: 11,
+      totalIncomePoisha: 10,
+      checkInLastDate: "2027-01-02",
+      checkInStreak: 7,
+      checkInTotalPoisha: 110,
+      updatedAt: tsNow(),
+    })
+  );
+
+  // Seed day 6 streak and verify day 7 grants 100 poisha (৳1.00)
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("users").doc(ALICE_UID).update({
+      balance: 10,
+      balancePoisha: 60,
+      totalIncome: 10,
+      totalIncomePoisha: 60,
+      checkInLastDate: "2027-01-06",
+      checkInStreak: 6,
+      checkInTotalPoisha: 60,
+    });
+  });
+
+  const d7TxId = `checkin_${ALICE_UID}_2027-01-07`;
+  const b7 = aliceDb.batch();
+  b7.update(aliceDb.collection("users").doc(ALICE_UID), {
+    balance: 11,
+    balancePoisha: 60,
+    totalIncome: 11,
+    totalIncomePoisha: 60,
+    checkInLastDate: "2027-01-07",
+    checkInStreak: 7,
+    checkInTotalPoisha: 160,
+    updatedAt: tsNow(),
+  });
+  b7.set(aliceDb.collection("transactions").doc(d7TxId), {
+    userId: ALICE_UID,
+    type: "EARNING",
+    amount: 1,
+    amountPoisha: 0,
+    title: "ডেইলি চেক-ইন বোনাস",
+    description: "দিন 7/7 চেক-ইন",
+    method: "DAILY_CHECKIN",
+    referenceId: d7TxId,
+    status: "COMPLETED",
+    createdAt: tsNow(),
+    updatedAt: tsNow(),
+  });
+  await assertSucceeds(b7.commit());
+});
+
+

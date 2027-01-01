@@ -288,6 +288,28 @@ service cloud.firestore {
              incoming().totalIncome * 100 + incoming().totalIncomePoisha == prevInc + reward;
     }
 
+    function isValidDailyCheckInUserUpdate() {
+      let prevDate = existing().get('checkInLastDate', '');
+      let prevStreak = existing().get('checkInStreak', 0);
+      let prevTotal = existing().get('checkInTotalPoisha', 0);
+      let nextStreak = incoming().checkInStreak;
+      let reward = (nextStreak == 7) ? 100 : 10;
+      let prevBal = existing().balance * 100 + existing().get('balancePoisha', 0);
+      let prevInc = existing().totalIncome * 100 + existing().get('totalIncomePoisha', 0);
+      return 'checkInLastDate' in incoming() &&
+             isValidDateStr(incoming().checkInLastDate) &&
+             incoming().checkInLastDate > prevDate &&
+             nextStreak is int && nextStreak >= 1 && nextStreak <= 7 &&
+             (nextStreak == 1 || nextStreak == prevStreak + 1) &&
+             incoming().checkInTotalPoisha == prevTotal + reward &&
+             incoming().balance is int && incoming().balance >= 0 &&
+             incoming().balancePoisha is int && incoming().balancePoisha >= 0 && incoming().balancePoisha < 100 &&
+             incoming().totalIncome is int && incoming().totalIncome >= 0 &&
+             incoming().totalIncomePoisha is int && incoming().totalIncomePoisha >= 0 && incoming().totalIncomePoisha < 100 &&
+             incoming().balance * 100 + incoming().balancePoisha == prevBal + reward &&
+             incoming().totalIncome * 100 + incoming().totalIncomePoisha == prevInc + reward;
+    }
+
     function isValidCoinConvertUserUpdate(userId) {
       let txPath = /databases/$(database)/documents/transactions/$(incoming().lastCoinConvertId);
       let txData = getAfter(txPath).data;
@@ -490,6 +512,9 @@ service cloud.firestore {
              (!('lastScratchPlayId' in data) || (data.lastScratchPlayId is string && data.lastScratchPlayId.size() <= 128)) &&
              (!('quizLastDate' in data) || (data.quizLastDate is string && data.quizLastDate.size() == 10)) &&
              (!('quizTotalPoisha' in data) || (data.quizTotalPoisha is int && data.quizTotalPoisha >= 0 && data.quizTotalPoisha <= 1000000)) &&
+             (!('checkInLastDate' in data) || (data.checkInLastDate is string && data.checkInLastDate.size() == 10)) &&
+             (!('checkInStreak' in data) || (data.checkInStreak is int && data.checkInStreak >= 0 && data.checkInStreak <= 7)) &&
+             (!('checkInTotalPoisha' in data) || (data.checkInTotalPoisha is int && data.checkInTotalPoisha >= 0 && data.checkInTotalPoisha <= 1000000)) &&
              (!('pinHash' in data) || (data.pinHash is string && data.pinHash.size() <= 128)) &&
              (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 120000)) &&
              isValidTimestamp(data.createdAt) &&
@@ -991,6 +1016,10 @@ service cloud.firestore {
           changed.hasOnly(['balance', 'balancePoisha', 'totalIncome', 'totalIncomePoisha', 'quizLastDate', 'quizTotalPoisha', 'updatedAt']) &&
           incoming().quizTotalPoisha is int &&
           isValidDailyQuizUserUpdate()
+        ) : ('checkInLastDate' in changed) ? (
+          changed.hasOnly(['balance', 'balancePoisha', 'totalIncome', 'totalIncomePoisha', 'checkInLastDate', 'checkInStreak', 'checkInTotalPoisha', 'updatedAt']) &&
+          incoming().checkInTotalPoisha is int &&
+          isValidDailyCheckInUserUpdate()
         ) : (
           // Profile & PIN update
           changed.hasOnly(['name', 'phone', 'phoneVerified', 'pinHash', 'photoBase64', 'referredByCode', 'referredByUid', 'updatedAt']) &&
@@ -1238,7 +1267,13 @@ service cloud.firestore {
                             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
                             txId == 'quiz_' + request.auth.uid + '_' + getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.quizLastDate &&
                             incoming().referenceId == txId &&
-                            incoming().amountPoisha == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.quizTotalPoisha - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('quizTotalPoisha', 0))
+                            incoming().amountPoisha == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.quizTotalPoisha - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('quizTotalPoisha', 0)) ||
+                           (incoming().type == 'EARNING' && incoming().status == 'COMPLETED' && incoming().method == 'DAILY_CHECKIN' &&
+                            (incoming().amount * 100 + incoming().get('amountPoisha', 0)) in [10, 100] &&
+                            exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                            txId == 'checkin_' + request.auth.uid + '_' + getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.checkInLastDate &&
+                            incoming().referenceId == txId &&
+                            (incoming().amount * 100 + incoming().get('amountPoisha', 0)) == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.checkInTotalPoisha - get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('checkInTotalPoisha', 0))
                          ))
                        );
 

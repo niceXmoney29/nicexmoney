@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231d";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231h";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +56,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231d", { updateViaCache: "none" })
+    .register("sw.js?v=20261231h", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -99,7 +99,7 @@ const APK_SVG = {
   share: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`,
   workHist: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2zm2 9h-5v-5h2v3h3v2z"/></svg>`,
   gift: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
-  megaphone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>`,
+  megaphone: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 3.6c-.45-.25-.99-.2-1.39.1L11.6 8.3H5.5C4.12 8.3 3 9.42 3 10.8v2.4c0 1.38 1.12 2.5 2.5 2.5h1.05l1.1 3.7c.18.6.73 1 1.35 1h1.1c.9 0 1.56-.84 1.34-1.71l-.78-2.99h.94l6.51 4.6c.4.3.94.35 1.39.1.45-.24.75-.72.75-1.24V4.84c0-.52-.3-1-.75-1.24zM18.2 17.6l-5.7-4.02v-3.16l5.7-4.02v11.2z"/></svg>`,
   info: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
   download: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   telegram: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`,
@@ -127,7 +127,9 @@ const APK_SVG = {
   chevronDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`,
   search: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5l-4.2-4.2"/></svg>`,
   clockDashed: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9" /><path d="M3.6 8.5a9 9 0 0 1 1.5-2.3" /><path d="M7.5 3.9A9 9 0 0 1 9.8 3.2" /><path d="M12 7v5l3.2 1.8"/></svg>`,
-  quizBadge: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#ec0f65" d="M12 1.6l2.35 1.82 2.97-.36 1.06 2.79 2.79 1.06-.36 2.97L22.6 12l-1.82 2.35.36 2.97-2.79 1.06-1.06 2.79-2.97-.36L12 22.6l-2.35-1.82-2.97.36-1.06-2.79-2.79-1.06.36-2.97L1.4 12l1.82-2.35-.36-2.97 2.79-1.06 1.06-2.79 2.97.36L12 1.6z"/><path d="M9.75 9.25a2.35 2.35 0 1 1 3.7 1.92c-.76.54-1.45 1.03-1.45 2.08v.25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="16.8" r="1.2" fill="#fff"/></svg>`
+  quizBadge: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#ec0f65" d="M12 1.6l2.35 1.82 2.97-.36 1.06 2.79 2.79 1.06-.36 2.97L22.6 12l-1.82 2.35.36 2.97-2.79 1.06-1.06 2.79-2.97-.36L12 22.6l-2.35-1.82-2.97.36-1.06-2.79-2.79-1.06.36-2.97L1.4 12l1.82-2.35-.36-2.97 2.79-1.06 1.06-2.79 2.97.36L12 1.6z"/><path d="M9.75 9.25a2.35 2.35 0 1 1 3.7 1.92c-.76.54-1.45 1.03-1.45 2.08v.25" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="16.8" r="1.2" fill="#fff"/></svg>`,
+  calendarCheck: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3.2" fill="#ec0f65"/><rect x="7" y="2.5" width="2.2" height="4.2" rx="1.1" fill="#ec0f65"/><rect x="14.8" y="2.5" width="2.2" height="4.2" rx="1.1" fill="#ec0f65"/><path d="M8.5 13.5l2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  checkWhite: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`
 };
 
 const OPERATORS = [
@@ -232,6 +234,8 @@ const state = {
   activeTab: "home",
   subView: null,
   jobSearch: "",
+  quizAnswers: [null, null, null, null, null],
+  checkInBanner: "",
   jobCategory: "ALL",
   jobHistoryTab: "submitted",
   selectedJob: null,
@@ -470,14 +474,15 @@ function formatWalletBdt(bdt, poisha = 0) {
   const total = Math.max(0, Math.round(Number(bdt || 0)) * 100 + Math.round(Number(poisha || 0)));
   const tk = Math.floor(total / 100);
   const ps = total % 100;
-  return ps > 0 ? `৳${tk}.${String(ps).padStart(2, "0")}` : `৳${tk}`;
+  const tkStr = tk.toLocaleString("en-US");
+  return ps > 0 ? `৳${tkStr}.${String(ps).padStart(2, "0")}` : `৳${tkStr}`;
 }
 
 function formatPoishaAsBdt(poisha) {
   const p = Math.max(0, Math.round(Number(poisha || 0)));
   const tk = Math.floor(p / 100);
   const ps = p % 100;
-  return `৳${tk}.${String(ps).padStart(2, "0")}`;
+  return `৳${tk.toLocaleString("en-US")}.${String(ps).padStart(2, "0")}`;
 }
 
 function formatTimestamp(ts) {
@@ -1663,7 +1668,9 @@ function openSubView(name) {
   else if (name !== "admin" && state.adminUnsubscribers.length) clearAdminSubscriptions();
   state.subView = name;
   if (name === "captcha" && !state.captchaCode) generateCaptcha();
-  const highlight = ["deposit", "withdraw", "category_history"].includes(name) ? "profile" : "home";
+  const highlight = name === "daily_quiz"
+    ? "bonus"
+    : (["deposit", "withdraw", "category_history"].includes(name) ? "profile" : "home");
   document.querySelectorAll(".bottom-nav .nav-item").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === highlight);
   });
@@ -1713,6 +1720,7 @@ function renderApp() {
   else if (state.subView === "ad_detail") html = renderAdDetailView();
   else if (state.subView === "my_ads") html = renderMyAdsView();
   else if (state.subView === "ad_history") html = renderAdHistoryView();
+  else if (state.subView === "daily_quiz") html = renderDailyQuizView();
   else if (state.activeTab === "home") html = renderHomeView();
   else if (state.activeTab === "my_products") html = renderMyProductsView();
   else if (state.activeTab === "products") html = wp.enablePackages === false && !state.isAdmin ? renderSocialOfflineView() : renderPackagesView();
@@ -2072,7 +2080,7 @@ function renderHomeView() {
   const isBn = state.lang !== "en";
   const p = state.profile;
   const bal = formatWalletBdt(p.balance, p.balancePoisha || 0, true);
-  const depBal = `৳${Number(p.totalDeposit || 0).toFixed(2)}`;
+  const depBal = `৳${Number(p.totalDeposit || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const wp = { ...state.appConfig, ...state.webPublic };
   const tgUrl = safeUrl(wp.telegramUrl || cfg.telegramUrl || "https://t.me/nicexmoney");
   const latestNotice = state.notices[0];
@@ -2096,6 +2104,11 @@ function renderHomeView() {
       action: "refer",
       label: isBn ? "রেফার ও আয়" : "Refer & Earn",
       svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A3 3 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"/></svg>`
+    },
+    {
+      action: "deposit",
+      label: isBn ? "ডিপোজিট" : "Deposit",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M17 12h4v4h-4a2 2 0 0 1 0-4z"/></svg>`
     },
     {
       action: "jobs",
@@ -2161,6 +2174,21 @@ function renderHomeView() {
       action: "instagram",
       label: isBn ? "ইনস্টাগ্রাম সেল" : "Instagram Sell",
       svg: `<svg width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="nx-ig-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#FD5949"/><stop offset="50%" stop-color="#D6249F"/><stop offset="100%" stop-color="#285AEB"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="url(#nx-ig-g)"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="#fff"/></svg>`
+    },
+    {
+      action: "withdraw",
+      label: isBn ? "উইথড্র" : "Withdraw",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>`
+    },
+    {
+      action: "daily_quiz",
+      label: isBn ? "কুইজ" : "Quiz",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+    },
+    {
+      action: "transactions",
+      label: isBn ? "হিস্ট্রি" : "History",
+      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`
     }
   ];
 
@@ -2310,7 +2338,7 @@ function renderHomeView() {
           ${latestNotice ? `
             <div class="apk-glass-card">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-                <span class="apk-hist-icon apk-bg-blue">${APK_SVG.megaphone}</span>
+                <span class="apk-hist-icon nx-notice-ico-soft">${APK_SVG.megaphone}</span>
                 <strong style="font-size:1.02rem;color:#1E293B;">${isBn ? "অফিসিয়াল নোটিশ" : "Official Notice"}</strong>
               </div>
               <div style="font-size:0.9rem;font-weight:800;color:#2563EB;margin-bottom:4px;">
@@ -2460,13 +2488,36 @@ function getTodayQuizQuestions(dateStr) {
   return picks;
 }
 
+function getYesterdayDateStr(dateStr) {
+  const [y, m, d] = dateStr.split("-").map((n) => parseInt(n, 10));
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() - 1);
+  return dt.toISOString().slice(0, 10);
+}
+
+function getCheckInStatus(p, today) {
+  const lastDate = String(p?.checkInLastDate || "");
+  const streak = Math.max(0, Math.min(7, Number(p?.checkInStreak || 0)));
+  const yesterday = getYesterdayDateStr(today);
+  if (lastDate === today) {
+    const doneCount = Math.max(1, streak || 1);
+    return { claimedToday: true, completedCount: doneCount, nextStreak: doneCount >= 7 ? 1 : doneCount + 1, nextRewardPoisha: doneCount === 6 ? 100 : 10 };
+  }
+  if (lastDate === yesterday && streak >= 1 && streak < 7) {
+    const next = streak + 1;
+    return { claimedToday: false, completedCount: streak, nextStreak: next, nextRewardPoisha: next === 7 ? 100 : 10 };
+  }
+  return { claimedToday: false, completedCount: 0, nextStreak: 1, nextRewardPoisha: 10 };
+}
+
 function getTotalBonusEarnedPoisha() {
   const p = state.profile || {};
   const quizPoisha = Number(p.quizTotalPoisha || 0);
+  const checkInPoisha = Number(p.checkInTotalPoisha || 0);
   const txBonusPoisha = (state.transactions || [])
     .filter((t) => t.status === "COMPLETED" && ["REFERRAL", "SPIN_WIN", "SCRATCH_WIN"].includes(t.method))
     .reduce((sum, t) => sum + Number(t.amount || 0) * 100 + Number(t.amountPoisha || 0), 0);
-  return Math.max(0, quizPoisha + txBonusPoisha);
+  return Math.max(0, quizPoisha + checkInPoisha + txBonusPoisha);
 }
 
 function renderBonusView() {
@@ -2478,14 +2529,54 @@ function renderBonusView() {
   const playedToday = p.quizLastDate === today;
   const bonusPoisha = getTotalBonusEarnedPoisha();
   const bonusBdtStr = (bonusPoisha / 100).toFixed(2);
+  const chk = getCheckInStatus(p, today);
+  const nextRewardLabel = (chk.nextRewardPoisha / 100).toFixed(2);
+
+  const dayTiles = [1, 2, 3, 4, 5, 6, 7].map((day) => {
+    const isDone = day <= chk.completedCount;
+    const isDay7 = day === 7;
+    const amt = isDay7 ? "৳1.00" : "৳0.10";
+    return `
+      <div class="nx-chk-tile ${isDone ? "is-done" : (isDay7 ? "is-day7" : "")}">
+        <div class="nx-chk-top">${isDone ? APK_SVG.checkWhite : day}</div>
+        <div class="nx-chk-amt">${amt}</div>
+      </div>
+    `;
+  }).join("");
 
   return `
     <div class="nx-bonus-page">
+      ${state.checkInBanner ? `
+        <div class="nx-chk-alert" role="status">
+          <span class="nx-chk-alert-ico" aria-hidden="true">${APK_SVG.checkWhite}</span>
+          <span class="nx-chk-alert-txt">${escapeHtml(state.checkInBanner)}</span>
+          <button type="button" class="nx-chk-alert-close" id="nx-checkin-banner-close" aria-label="বন্ধ করুন">×</button>
+        </div>
+      ` : ""}
+
       <div class="nx-bonus-hero">
         <h1 class="nx-bonus-hero-title">${isBn ? "বোনাস" : "Bonus"}</h1>
         <p class="nx-bonus-hero-sub">${isBn ? "কুইজ খেলুন, বন্ধু আনুন" : "Play quiz, invite friends"}</p>
         <div class="nx-bonus-hero-earned">${isBn ? `এ পর্যন্ত পেয়েছেন ৳${bonusBdtStr}` : `Earned so far ৳${bonusBdtStr}`}</div>
       </div>
+
+      <section class="nx-bonus-card nx-checkin-card">
+        <div class="nx-bonus-card-head">
+          <span class="nx-bonus-icon-wrap" aria-hidden="true">${APK_SVG.calendarCheck}</span>
+          <h2 class="nx-bonus-card-title">${isBn ? "ডেইলি চেক-ইন" : "Daily Check-In"}</h2>
+        </div>
+        <p class="nx-bonus-card-desc">
+          ${isBn
+            ? "টানা ৭ দিন এলে ৭ম দিনে ৳1.00। একদিন বাদ গেলে আবার ১ম দিন থেকে শুরু।"
+            : "Check in 7 days in a row for ৳1.00 on day 7. Missing a day resets to day 1."}
+        </p>
+        <div class="nx-checkin-grid">${dayTiles}</div>
+        <button type="button" id="claim-daily-checkin-btn" class="nx-checkin-btn ${chk.claimedToday ? "is-done" : ""}" ${chk.claimedToday ? "disabled" : ""}>
+          ${chk.claimedToday
+            ? (isBn ? "আজকের চেক-ইন নেওয়া হয়েছে" : "Today's Check-In Claimed")
+            : (isBn ? `চেক-ইন করুন (+৳${nextRewardLabel})` : `Check In (+৳${nextRewardLabel})`)}
+        </button>
+      </section>
 
       <section class="nx-bonus-card">
         <div class="nx-bonus-card-head">
@@ -2522,66 +2613,139 @@ function renderBonusView() {
   `;
 }
 
-function openDailyQuizModal() {
+async function handleClaimDailyCheckIn(btn) {
+  const isBn = state.lang !== "en";
+  const p = state.profile || {};
+  const today = todayDateStr();
+  const chk = getCheckInStatus(p, today);
+  if (chk.claimedToday) return;
+  if (btn) btn.disabled = true;
+  const rewardPoisha = chk.nextRewardPoisha;
+  const rewardStr = (rewardPoisha / 100).toFixed(2);
+  const balTotal = Number(p.balance || 0) * 100 + Number(p.balancePoisha || 0) + rewardPoisha;
+  const incTotal = Number(p.totalIncome || 0) * 100 + Number(p.totalIncomePoisha || 0) + rewardPoisha;
+  const nextTotal = Number(p.checkInTotalPoisha || 0) + rewardPoisha;
+  const txId = `checkin_${state.user.uid}_${today}`;
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "users", state.user.uid), {
+      balance: Math.floor(balTotal / 100),
+      balancePoisha: balTotal % 100,
+      totalIncome: Math.floor(incTotal / 100),
+      totalIncomePoisha: incTotal % 100,
+      checkInLastDate: today,
+      checkInStreak: chk.nextStreak,
+      checkInTotalPoisha: nextTotal,
+      updatedAt: serverTimestamp()
+    });
+    batch.set(doc(db, "transactions", txId), {
+      userId: state.user.uid,
+      type: "EARNING",
+      amount: Math.floor(rewardPoisha / 100),
+      amountPoisha: rewardPoisha % 100,
+      title: isBn ? "ডেইলি চেক-ইন বোনাস" : "Daily Check-In Bonus",
+      description: isBn ? `দিন ${chk.nextStreak}/7 চেক-ইন` : `Day ${chk.nextStreak}/7 check-in`,
+      method: "DAILY_CHECKIN",
+      referenceId: txId,
+      status: "COMPLETED",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    await batch.commit();
+    state.checkInBanner = isBn
+      ? `চেক-ইন হয়েছে! ৳${rewardStr} ব্যালেন্সে যোগ হয়েছে।`
+      : `Checked in! ৳${rewardStr} added to your balance.`;
+    showToast(state.checkInBanner);
+    renderApp();
+  } catch (err) {
+    if (btn) btn.disabled = false;
+    showToast(err?.message || (isBn ? "চেক-ইন করতে সমস্যা হয়েছে।" : "Could not check in."), true);
+  }
+}
+
+function renderDailyQuizView() {
+  const isBn = state.lang !== "en";
+  const p = state.profile || {};
+  const today = todayDateStr();
+  const questions = getTodayQuizQuestions(today);
+  const alreadyDone = p.quizLastDate === today;
+
+  if (!Array.isArray(state.quizAnswers) || state.quizAnswers.length !== 5) {
+    state.quizAnswers = [null, null, null, null, null];
+  }
+
+  return `
+    <div class="nx-dq-page">
+      <button type="button" class="nx-dq-back-pill" data-nav-tab="bonus">
+        <span aria-hidden="true">←</span>
+        <span>${isBn ? "বোনাস পেজ" : "Bonus Page"}</span>
+      </button>
+
+      <div class="nx-bonus-hero nx-dq-hero">
+        <h1 class="nx-bonus-hero-title">${isBn ? "ডেইলি কুইজ" : "Daily Quiz"}</h1>
+        <p class="nx-bonus-hero-sub">${isBn ? "সব উত্তর দিয়ে একবারে জমা দিন" : "Answer all and submit together"}</p>
+        <div class="nx-bonus-hero-earned">${isBn ? "প্রতি ঠিক উত্তরে ৳0.05" : "৳0.05 per correct answer"}</div>
+      </div>
+
+      ${alreadyDone ? `
+        <section class="nx-bonus-card" style="text-align:center;">
+          <div style="font-size:2.4rem;line-height:1;">✅</div>
+          <h2 class="nx-bonus-card-title" style="justify-content:center;">${isBn ? "আজকের কুইজ সম্পন্ন হয়েছে!" : "Today's Quiz Completed!"}</h2>
+          <p class="nx-bonus-card-desc">${isBn ? "আগামীকাল আবার নতুন ৫টি প্রশ্ন নিয়ে খেলতে পারবেন।" : "Come back tomorrow for 5 new questions."}</p>
+          <button type="button" class="nx-bonus-btn nx-bonus-btn-pink" data-nav-tab="bonus">${isBn ? "বোনাস পেজে ফিরে যান" : "Back to Bonus"}</button>
+        </section>
+      ` : `
+        <div class="nx-dq-list">
+          ${questions.map((q, qIdx) => `
+            <section class="nx-dq-card" id="nx-dq-card-${qIdx}">
+              <h2 class="nx-dq-q">${qIdx + 1}. ${escapeHtml(q.q)}</h2>
+              <div class="nx-dq-opts">
+                ${q.opts.map((opt, optIdx) => {
+                  const selected = state.quizAnswers[qIdx] === optIdx;
+                  return `
+                    <button type="button" class="nx-dq-opt ${selected ? "is-selected" : ""}" data-dq-q="${qIdx}" data-dq-opt="${optIdx}" aria-pressed="${selected ? "true" : "false"}">
+                      <span class="nx-dq-radio" aria-hidden="true"></span>
+                      <span class="nx-dq-opt-text">${escapeHtml(opt)}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </section>
+          `).join("")}
+        </div>
+
+        <button type="button" id="submit-daily-quiz-btn" class="nx-bonus-btn nx-bonus-btn-pink nx-dq-submit-btn">
+          ${isBn ? "উত্তর জমা দিন" : "Submit Answers"}
+        </button>
+      `}
+    </div>
+  `;
+}
+
+async function handleSubmitDailyQuiz(btn) {
   const isBn = state.lang !== "en";
   const p = state.profile || {};
   const today = todayDateStr();
   if (p.quizLastDate === today) {
-    showToast(isBn ? "আজকের কুইজ ইতোমধ্যে শেষ করেছেন। আগামীকাল আবার খেলুন!" : "You already completed today's quiz!");
+    showToast(isBn ? "আজকের কুইজ ইতোমধ্যে শেষ করেছেন!" : "Already completed today!");
+    goTab("bonus");
     return;
   }
+  const missingIdx = (state.quizAnswers || []).findIndex((v) => v === null || v === undefined);
+  if (missingIdx !== -1) {
+    showToast(isBn ? `অনুগ্রহ করে ${missingIdx + 1} নম্বর প্রশ্নের উত্তর দিন।` : `Please answer question ${missingIdx + 1}.`, true);
+    document.getElementById(`nx-dq-card-${missingIdx}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  if (btn) btn.disabled = true;
   const questions = getTodayQuizQuestions(today);
-  let step = 0;
-  let correct = 0;
-  let locked = false;
-
-  const renderStep = () => {
-    const q = questions[step];
-    const html = `
-      <div class="nx-quiz-modal">
-        <div class="nx-quiz-top">
-          <span class="nx-quiz-pill">${isBn ? `প্রশ্ন ${step + 1} / 5` : `Question ${step + 1} / 5`}</span>
-          <span class="nx-quiz-score">${isBn ? `সঠিক: ${correct} • ৳${((correct * 5) / 100).toFixed(2)}` : `Score: ${correct} • ৳${((correct * 5) / 100).toFixed(2)}`}</span>
-        </div>
-        <div class="nx-quiz-bar"><div class="nx-quiz-bar-fill" style="width:${((step + 1) / 5) * 100}%"></div></div>
-        <h3 class="nx-quiz-question">${escapeHtml(q.q)}</h3>
-        <div class="nx-quiz-opts">
-          ${q.opts.map((opt, idx) => `
-            <button type="button" class="nx-quiz-opt" data-quiz-opt="${idx}">${escapeHtml(opt)}</button>
-          `).join("")}
-        </div>
-        <button type="button" class="nx-quiz-cancel" data-close-modal>${isBn ? "বাতিল করুন" : "Close"}</button>
-      </div>
-    `;
-    openModal(html);
-    const modal = document.getElementById("modal-root");
-    modal?.querySelectorAll("[data-quiz-opt]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (locked) return;
-        locked = true;
-        const chosen = parseInt(btn.dataset.quizOpt, 10);
-        const isRight = chosen === q.ans;
-        if (isRight) correct += 1;
-        modal.querySelectorAll("[data-quiz-opt]").forEach((b) => {
-          const bi = parseInt(b.dataset.quizOpt, 10);
-          b.disabled = true;
-          if (bi === q.ans) b.classList.add("is-correct");
-          else if (bi === chosen && !isRight) b.classList.add("is-wrong");
-        });
-        setTimeout(() => {
-          locked = false;
-          if (step + 1 < questions.length) {
-            step += 1;
-            renderStep();
-          } else {
-            finishDailyQuiz(today, correct);
-          }
-        }, 650);
-      });
-    });
-  };
-
-  renderStep();
+  let correctCount = 0;
+  questions.forEach((q, idx) => {
+    if (state.quizAnswers[idx] === q.ans) correctCount += 1;
+  });
+  await finishDailyQuiz(today, correctCount);
+  if (btn) btn.disabled = false;
 }
 
 async function finishDailyQuiz(today, correctCount) {
@@ -2601,9 +2765,13 @@ async function finishDailyQuiz(today, correctCount) {
       <p>${isBn ? `আপনি ৫টির মধ্যে <strong>${correctCount}টি</strong> সঠিক উত্তর দিয়েছেন।` : `You got <strong>${correctCount}</strong> out of 5 right.`}</p>
       <div class="nx-quiz-reward-box">${isBn ? `অর্জিত বোনাস: ৳${rewardStr}` : `Bonus Earned: ৳${rewardStr}`}</div>
       <div id="nx-quiz-save-status" class="nx-quiz-save-status">${isBn ? "ব্যালেন্সে যোগ হচ্ছে..." : "Crediting balance..."}</div>
-      <button type="button" class="nx-bonus-btn nx-bonus-btn-pink" id="nx-quiz-ok-btn" data-close-modal disabled>${isBn ? "ঠিক আছে" : "OK"}</button>
+      <button type="button" class="nx-bonus-btn nx-bonus-btn-pink" id="nx-quiz-ok-btn" disabled>${isBn ? "ঠিক আছে" : "OK"}</button>
     </div>
   `);
+  document.getElementById("nx-quiz-ok-btn")?.addEventListener("click", () => {
+    closeModal();
+    goTab("bonus");
+  });
 
   try {
     const batch = writeBatch(db);
@@ -2632,6 +2800,7 @@ async function finishDailyQuiz(today, correctCount) {
       });
     }
     await batch.commit();
+    state.quizAnswers = [null, null, null, null, null];
     const stEl = document.getElementById("nx-quiz-save-status");
     if (stEl) stEl.textContent = rewardPoisha > 0
       ? (isBn ? `৳${rewardStr} মূল ব্যালেন্সে যোগ হয়েছে!` : `৳${rewardStr} added to your balance!`)
@@ -3322,7 +3491,7 @@ function renderAdDetailView() {
     </div>
 
     <div class="ad-detail-card">
-      <div class="ad-megaphone-circle">📢</div>
+      <div class="ad-megaphone-circle nx-notice-ico-soft">${APK_SVG.megaphone}</div>
       <h2 style="font-size:1.25rem;font-weight:800;">${escapeHtml(ad.title)}</h2>
       <p style="margin-top:4px;color:var(--success);font-weight:800;">পুরস্কার: ${formatPoishaAsBdt(rewardPoisha)} (সরাসরি মূল ব্যালেন্সে)</p>
 
@@ -3421,7 +3590,7 @@ function renderCaptchaView() {
         </div>
       </div>
       <button type="button" class="apk-convert-green-btn" id="captcha-convert-btn">
-        ⇄ ${isBn ? "কনভার্ট (১০০০=৳১)" : "Convert (1000=৳1)"}
+        ⇄ ${isBn ? "কনভার্ট (<span class=\"nx-num\">1,000=৳1</span>)" : "Convert (1,000=৳1)"}
       </button>
     </div>
 
@@ -3504,9 +3673,9 @@ function renderDepositView() {
           <ul>
             <li>${isBn ? "শুধুমাত্র নিচের অফিসিয়াল বিকাশ/নগদ নম্বরে <strong>সেন্ড মানি</strong> করুন।" : "Use <strong>Send Money</strong> to the official bKash/Nagad number below."}</li>
             <li>${isBn ? "সঠিক <strong>TrxID</strong> ও প্রেরক নম্বর দিন; ভুয়া তথ্য দিলে অ্যাকাউন্ট বাতিল হবে।" : "Submit a valid <strong>TrxID</strong> and sender number; fake requests are rejected."}</li>
-            <li>${isBn ? `ডিপোজিট সীমা: <strong>৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • অ্যাডমিন যাচাইয়ের পর ব্যালেন্স যোগ হবে।` : `Limits: <strong>৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • Credited after admin verification.`}</li>
+            <li>${isBn ? `ডিপোজিট সীমা: <strong class="nx-num">৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • অ্যাডমিন যাচাইয়ের পর ব্যালেন্স যোগ হবে।` : `Limits: <strong class="nx-num">৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • Credited after admin verification.`}</li>
           </ul>
-          <div class="nx-dep-ref-chip">${CHECK_SVG}<span>${isBn ? "রেফার বোনাস: বন্ধু ডিপোজিটে ৫% কমিশন (৳১,০০০-এ ৫০ টাকা)!" : "Refer Bonus: 5% commission on friend deposits (৳50 per ৳1,000)!"}</span></div>
+          <div class="nx-dep-ref-chip">${CHECK_SVG}<span>${isBn ? "রেফার বোনাস: বন্ধু ডিপোজিটে <span class=\"nx-num\">5%</span> কমিশন (<span class=\"nx-num\">৳1,000</span>-এ <span class=\"nx-num\">৳50</span> বোনাস)!" : "Refer Bonus: 5% commission on friend deposits (৳50 per ৳1,000)!"}</span></div>
         </div>
       </div>
 
@@ -3520,7 +3689,7 @@ function renderDepositView() {
       <div class="apk-emerald-hero">
         <div class="apk-emerald-hero-label">${isBn ? "প্রধান ওয়ালেট ব্যালেন্স" : "Main Wallet Balance"}</div>
         <div class="apk-hero-bal-row">
-          <div class="apk-emerald-hero-amt">৳ ${balInt.toLocaleString("en-US")}.00</div>
+          <div class="apk-emerald-hero-amt">৳${balInt.toLocaleString("en-US")}.00</div>
           <button type="button" class="apk-bal-refresh-btn light" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
             ${APK_SVG.refresh}
             <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
@@ -3620,7 +3789,7 @@ function renderWithdrawView() {
       <div class="apk-emerald-hero">
         <div class="apk-emerald-hero-label">${isBn ? "প্রধান ওয়ালেট ব্যালেন্স" : "Main Wallet Balance"}</div>
         <div class="apk-hero-bal-row">
-          <div class="apk-emerald-hero-amt">৳ ${balInt.toLocaleString("en-US")}.00</div>
+          <div class="apk-emerald-hero-amt">৳${balInt.toLocaleString("en-US")}.00</div>
           <button type="button" class="apk-bal-refresh-btn light" data-refresh-balance aria-label="${isBn ? "ব্যালেন্স রিফ্রেশ করুন" : "Refresh balance"}">
             ${APK_SVG.refresh}
             <span>${isBn ? "রিফ্রেশ" : "Refresh"}</span>
@@ -3749,7 +3918,7 @@ function renderRechargeView() {
           <span class="apk-rc-range-pill">৳20 – ৳500</span>
         </div>
 
-        <div style="font-size:0.82rem;color:#64748B;margin-top:-4px;">${isBn ? "সর্বনিম্ন ৳২০ থেকে সর্বোচ্চ ৳৫০০ পর্যন্ত রিচার্জ করতে পারবেন" : "You can recharge from ৳20 up to ৳500"}</div>
+        <div style="font-size:0.82rem;color:#64748B;margin-top:-4px;">${isBn ? 'সর্বনিম্ন <span class="nx-num">৳20</span> থেকে সর্বোচ্চ <span class="nx-num">৳500</span> পর্যন্ত রিচার্জ করতে পারবেন' : "You can recharge from ৳20 up to ৳500"}</div>
 
         <div class="apk-rc-float-field">
           <span class="apk-rc-float-label">${isBn ? "রিচার্জ মোবাইল নম্বর (যেমন: 017XXXXXXXX)" : "Recharge Mobile Number"}</span>
@@ -3764,7 +3933,7 @@ function renderRechargeView() {
         </div>
 
         <div class="apk-rc-float-field">
-          <span class="apk-rc-float-label">${isBn ? "রিচার্জের পরিমাণ (৳২০ – ৳৫০০)" : "Recharge Amount (৳20 – ৳500)"}</span>
+          <span class="apk-rc-float-label">${isBn ? "রিচার্জের পরিমাণ (৳20 – ৳500)" : "Recharge Amount (৳20 – ৳500)"}</span>
           <span style="display:inline-flex;color:#E11D48;flex-shrink:0;">${APK_SVG.cash}</span>
           <input type="number" id="rc-amount" class="apk-sky-input" inputmode="numeric" value="${escapeHtml(state.rechargeAmount)}" placeholder="20" />
         </div>
@@ -4980,8 +5149,8 @@ function renderReferView() {
       <h2 style="font-size:1.3rem;font-weight:900;color:#0f172a;margin:0 0 6px;">${isBn ? "রেফার করুন এবং আয় করুন" : "Refer Friends & Earn"}</h2>
       <p style="font-size:0.88rem;font-weight:600;color:#475569;line-height:1.5;margin:0;">
         ${isBn
-          ? `আপনার বন্ধু ডিপোজিট করলেই পাবেন <strong>${toBnDigits(commPct)}% কমিশন</strong> (যেমন ৳১,০০০ ডিপোজিটে সরাসরি <strong>৫০ টাকা</strong> বোনাস)!`
-          : `Earn <strong>${commPct}% commission</strong> on every friend's deposit (৳50 bonus per ৳1,000 deposit)!`}
+          ? `আপনার বন্ধু ডিপোজিট করলেই পাবেন <strong class="nx-num">${commPct}%</strong> কমিশন (যেমন <strong class="nx-num">৳1,000</strong> ডিপোজিটে সরাসরি <strong class="nx-num">৳50</strong> বোনাস)!`
+          : `Earn <strong class="nx-num">${commPct}%</strong> commission on every friend's deposit (<strong class="nx-num">৳50</strong> bonus per <strong class="nx-num">৳1,000</strong> deposit)!`}
       </p>
     </div>
 
@@ -4989,7 +5158,7 @@ function renderReferView() {
       <div class="nx-ref-stat-pink">
         <div class="apk-ref-stat-icon" style="background:rgba(255,255,255,0.22);color:#fff;margin:0 auto 8px;">${APK_SVG.wallet}</div>
         <div style="font-size:0.84rem;opacity:0.94;font-weight:700;">${isBn ? "মোট আয়" : "Total Income"}</div>
-        <div style="font-size:1.58rem;font-weight:900;margin-top:3px;">৳${totalRefIncome.toLocaleString("en-US")}.00</div>
+        <div class="nx-num" style="font-size:1.58rem;font-weight:800;margin-top:3px;">৳${totalRefIncome.toLocaleString("en-US")}.00</div>
       </div>
       <div class="nx-ref-stat-ice">
         <div class="apk-ref-stat-icon" style="background:#fde4ee;color:#e6005c;margin:0 auto 8px;">${APK_SVG.group}</div>
@@ -5062,8 +5231,8 @@ function renderReferView() {
         <div>
           <h4>${isBn ? "বোনাস বুঝে নিন!" : "Claim Your Bonus!"}</h4>
           <p>${isBn
-            ? `আপনার বন্ধু ডিপোজিট করার সাথে সাথেই আপনি পাবেন <strong>${toBnDigits(commPct)}% কমিশন</strong> — যেমন ৳১,০০০ ডিপোজিট করলে সরাসরি <strong>৫০ টাকা</strong> আপনার ব্যালেন্সে যোগ হবে!`
-            : `As soon as your friend deposits, you receive <strong>${commPct}% commission</strong> — for example, ৳50 bonus for every ৳1,000 deposit!`}</p>
+            ? `আপনার বন্ধু ডিপোজিট করার সাথে সাথেই আপনি পাবেন <strong class="nx-num">${commPct}%</strong> কমিশন — যেমন <strong class="nx-num">৳1,000</strong> ডিপোজিট করলে সরাসরি <strong class="nx-num">৳50</strong> আপনার ব্যালেন্সে যোগ হবে!`
+            : `As soon as your friend deposits, you receive <strong class="nx-num">${commPct}%</strong> commission — for example, <strong class="nx-num">৳50</strong> bonus for every <strong class="nx-num">৳1,000</strong> deposit!`}</p>
         </div>
       </div>
     </div>
@@ -6152,6 +6321,10 @@ function bindAppEvents(root) {
       else if (a === "jobs") { state.jobCategory = "ALL"; goTab("jobs"); }
       else if (a === "post_job") openJobPostPage("list");
       else if (a === "refer") goTab("refer");
+      else if (a === "deposit") openSubView("deposit");
+      else if (a === "withdraw") openSubView("withdraw");
+      else if (a === "daily_quiz") openSubView("daily_quiz");
+      else if (a === "transactions") openSubView("transactions");
       else if (a === "team") openSubView("team");
       else if (a === "support") showHelplineModal();
       else if (a === "recharge") openSubView("recharge");
@@ -6286,8 +6459,30 @@ function bindAppEvents(root) {
     });
   });
 
-  // Bonus Daily Quiz
-  root.querySelector("#start-daily-quiz-btn")?.addEventListener("click", openDailyQuizModal);
+  // Bonus Check-In & Full-Page Daily Quiz
+  root.querySelector("#claim-daily-checkin-btn")?.addEventListener("click", (e) => handleClaimDailyCheckIn(e.currentTarget));
+  root.querySelector("#nx-checkin-banner-close")?.addEventListener("click", () => {
+    state.checkInBanner = "";
+    renderApp();
+  });
+  root.querySelector("#start-daily-quiz-btn")?.addEventListener("click", () => {
+    state.quizAnswers = [null, null, null, null, null];
+    openSubView("daily_quiz");
+  });
+  root.querySelectorAll("[data-dq-q][data-dq-opt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const qi = parseInt(btn.dataset.dqQ, 10);
+      const oi = parseInt(btn.dataset.dqOpt, 10);
+      state.quizAnswers[qi] = oi;
+      const card = root.querySelector(`#nx-dq-card-${qi}`);
+      card?.querySelectorAll(".nx-dq-opt").forEach((b) => {
+        const isSel = parseInt(b.dataset.dqOpt, 10) === oi;
+        b.classList.toggle("is-selected", isSel);
+        b.setAttribute("aria-pressed", isSel ? "true" : "false");
+      });
+    });
+  });
+  root.querySelector("#submit-daily-quiz-btn")?.addEventListener("click", (e) => handleSubmitDailyQuiz(e.currentTarget));
 
   // My Jobs feed
   root.querySelector("#open-post-job-btn")?.addEventListener("click", () => openJobPostPage("list"));
@@ -7026,7 +7221,7 @@ function bindAppEvents(root) {
     const amount = parseInt(root.querySelector("#rc-amount")?.value || "", 10);
     const pin = (root.querySelector("#rc-pin")?.value || "").trim();
     if (num.length < 10) return showToast(isBn ? "সঠিক মোবাইল নম্বর দিন।" : "Enter valid mobile number.", true);
-    if (!Number.isInteger(amount) || amount < 20 || amount > 500) return showToast(isBn ? "৳২০ থেকে ৳৫০০ এর মধ্যে রিচার্জ করুন।" : "Recharge between ৳20 and ৳500.", true);
+    if (!Number.isInteger(amount) || amount < 20 || amount > 500) return showToast(isBn ? "৳20 থেকে ৳500 এর মধ্যে রিচার্জ করুন।" : "Recharge between ৳20 and ৳500.", true);
     if (amount > Number(state.profile.balance || 0)) return showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই।" : "Insufficient balance.", true);
     if (pin.length < 4) return showToast(isBn ? "ওয়ালেট পিন দিন।" : "Enter Wallet PIN.", true);
     if (state.profile.pinHash) {
@@ -7286,6 +7481,8 @@ function initLandingUi() {
   const promoCard = document.getElementById("features");
   const loginFeatures = document.getElementById("auth-login-features");
   const regTrust = document.getElementById("auth-reg-trust");
+  const googleDivider = document.getElementById("auth-google-divider");
+  const googleBtn = document.getElementById("google-signin-btn");
 
   let authMode = "login";
   const setMode = (mode) => {
@@ -7300,6 +7497,8 @@ function initLandingUi() {
       promoCard?.classList.add("hidden");
       loginFeatures?.classList.add("hidden");
       regTrust?.classList.remove("hidden");
+      googleDivider?.classList.add("hidden");
+      googleBtn?.classList.add("hidden");
       if (eyebrow) eyebrow.textContent = "আজই যোগ দিন";
       if (heroTitle) heroTitle.textContent = "একটি অ্যাকাউন্ট খুলে শুরু করুন আপনার ইনকামের যাত্রা!";
       if (heroSub) heroSub.textContent = "রিসেল, মাইক্রো জব, জিমেইল সেল, রেফার এবং আরও অনেক সুযোগ — সবকিছু এক জায়গায়।";
@@ -7315,6 +7514,8 @@ function initLandingUi() {
       promoCard?.classList.remove("hidden");
       loginFeatures?.classList.remove("hidden");
       regTrust?.classList.add("hidden");
+      googleDivider?.classList.remove("hidden");
+      googleBtn?.classList.remove("hidden");
       if (eyebrow) eyebrow.textContent = "আবার স্বাগতম";
       if (heroTitle) heroTitle.textContent = "আপনার অ্যাকাউন্টে লগইন করুন";
       if (heroSub) heroSub.textContent = "আপনার অ্যাকাউন্টে লগইন করে আবার শুরু করুন আপনার ইনকামের যাত্রা।";
@@ -7401,7 +7602,7 @@ function initLandingUi() {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       await updateProfile(cred.user, { displayName: name }).catch(() => {});
       await ensureUserProfile(cred.user, { name, phone, referralCode: refCode });
-      showToast("অ্যাকাউন্ট তৈরি সফল! ৳১০ ওয়েলকাম বোনাস যোগ হয়েছে।");
+      showToast("অ্যাকাউন্ট তৈরি সফল! ৳10 ওয়েলকাম বোনাস যোগ হয়েছে।");
     } catch (err) {
       showErr(mapAuthError(err));
     } finally {
