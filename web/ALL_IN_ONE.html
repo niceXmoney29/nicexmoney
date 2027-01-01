@@ -6231,28 +6231,28 @@ body.app-mode::before {
    ============================================================ */
 .modal-card.nx-entry-modal {
   position: relative;
-  padding: 18px 20px 28px !important;
+  padding: 20px 20px 28px !important;
   overflow: hidden;
   border-radius: 30px !important;
-  max-width: 380px !important;
+  max-width: 382px !important;
   width: 93% !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   background:
-    linear-gradient(180deg, rgba(255, 240, 232, 0.96) 0%, rgba(255, 240, 206, 0.96) 44%, rgba(255, 224, 230, 0.98) 100%);
+    linear-gradient(180deg, #ffeaf1 0%, #fff0cc 46%, #ffdfe8 100%);
   box-shadow:
     0 24px 54px rgba(75, 7, 36, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 .nx-entry-grid-bg {
   position: absolute;
-  left: -12%;
-  right: -12%;
-  bottom: -24px;
+  left: -14%;
+  right: -14%;
+  bottom: -26px;
   height: 155px;
   background-image:
-    linear-gradient(to right, rgba(230, 0, 92, 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(230, 0, 92, 0.1) 1px, transparent 1px);
+    linear-gradient(to right, rgba(230, 0, 92, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(230, 0, 92, 0.11) 1px, transparent 1px);
   background-size: 32px 26px;
   transform: perspective(260px) rotateX(56deg);
   transform-origin: bottom center;
@@ -6273,8 +6273,9 @@ body.app-mode::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
-  min-height: 38px;
+  padding: 0 46px;
+  margin-bottom: 16px;
+  min-height: 42px;
 }
 
 .nx-entry-brand {
@@ -6283,9 +6284,10 @@ body.app-mode::before {
   gap: 5px;
   font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
   font-weight: 900;
-  font-size: 1.56rem;
+  font-size: clamp(1.26rem, 5.2vw, 1.54rem);
   letter-spacing: -0.03em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .nx-entry-brand-dark {
@@ -6294,7 +6296,7 @@ body.app-mode::before {
 
 .nx-entry-brand-x {
   color: #ec0f65;
-  font-size: 2rem;
+  font-size: clamp(1.62rem, 6.4vw, 2.02rem);
   line-height: 0.9;
   font-weight: 900;
   margin: 0 2px;
@@ -6307,11 +6309,11 @@ body.app-mode::before {
   top: 50%;
   transform: translateY(-50%);
   right: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
   border: 1.5px solid rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   color: #4b0724;
   font-size: 1.15rem;
   font-weight: 700;
@@ -6426,7 +6428,7 @@ body.app-mode::before {
 
 .nx-entry-tg-ico svg {
   display: block;
-  transform: translate(-1px, 0.5px);
+  transform: translate(-0.5px, 0.5px);
 }
 
 .nx-entry-tg-text {
@@ -6641,6 +6643,9 @@ body.app-mode::before {
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
   padding: 26px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   margin-bottom: 18px;
 }
@@ -6722,6 +6727,7 @@ body.app-mode::before {
 .nx-prof-edit-btn svg { color: #ec0f65; flex-shrink: 0; }
 
 .nx-prof-bal-bar {
+  width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -6857,7 +6863,7 @@ body.app-mode::before {
 
 .nx-prof-avatar-btn {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   width: 96px;
@@ -11388,6 +11394,372 @@ button:not(:disabled):active {
   }
 }
 
+/* ============================================================
+   PAYMENT PROOF PAGE (Exact Screenshot Match)
+   ============================================================ */
+.nx-pp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 2px 110px;
+}
+
+.nx-pp-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 26px 18px 24px;
+  text-align: center;
+  background: linear-gradient(155deg, #ff347d 0%, #ea0e63 52%, #be004b 100%);
+  box-shadow: 0 5px 0 #9e003d, 0 14px 28px rgba(214, 0, 84, 0.26);
+  color: #ffffff;
+}
+
+.nx-pp-hero::before {
+  content: "";
+  position: absolute;
+  top: -38%;
+  right: -22%;
+  width: 68%;
+  height: 155%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.nx-pp-hero-title {
+  position: relative;
+  margin: 0 0 8px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 2.02rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(120, 0, 48, 0.26);
+}
+
+.nx-pp-hero-sub {
+  position: relative;
+  margin: 0 0 18px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.nx-pp-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px;
+  max-width: 310px;
+  margin: 0 auto;
+}
+
+.nx-pp-stat-tile {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 13px 10px 12px;
+  box-shadow: 0 6px 16px rgba(120, 0, 48, 0.18);
+  text-align: center;
+}
+
+.nx-pp-stat-val {
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 1.48rem;
+  font-weight: 900;
+  color: #e6005c;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.nx-pp-stat-lbl {
+  margin-top: 3px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #b80f52;
+  line-height: 1.2;
+}
+
+.nx-pp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.nx-pp-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f8fbff 0%, #dfecfd 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 0 #c6dbf8, 0 10px 20px rgba(30, 64, 175, 0.08);
+}
+
+.nx-pp-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #ff2a7e 0%, #cf0052 100%);
+  border: 2.5px solid #ffffff;
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 1.32rem;
+  font-weight: 900;
+  box-shadow: 0 6px 14px rgba(214, 0, 84, 0.24);
+}
+
+.nx-pp-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.nx-pp-name {
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-pp-sub {
+  margin-top: 2px;
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-pp-amt-pill {
+  flex-shrink: 0;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff1c76 0%, #df0059 100%);
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(224, 0, 89, 0.28);
+}
+
+/* ============================================================
+   MY JOB HISTORY PAGE (Exact Screenshot Match)
+   ============================================================ */
+.nx-jh-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 2px 110px;
+}
+
+.nx-jh-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px 0;
+}
+
+.nx-jh-head-ico {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ec0f65;
+  flex-shrink: 0;
+}
+
+.nx-jh-head-ico svg {
+  width: 26px;
+  height: 26px;
+}
+
+.nx-jh-head-title {
+  margin: 0;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.56rem;
+  font-weight: 900;
+  color: #e6005c;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.nx-jh-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nx-jh-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  background: linear-gradient(180deg, #f8fbff 0%, #dce9fc 100%);
+  color: #1e293b;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #c6dbf8, 0 8px 18px rgba(30, 64, 175, 0.08);
+  cursor: pointer;
+}
+
+.nx-jh-pill-btn.is-active {
+  background: linear-gradient(180deg, #ff1c76 0%, #df0059 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 3px 0 #aa0044, 0 8px 18px rgba(214, 0, 84, 0.24);
+}
+
+.nx-jh-pill-btn:active {
+  transform: scale(0.97);
+}
+
+.nx-jh-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.nx-jh-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 20px 18px 18px;
+  background: linear-gradient(180deg, #f8fbff 0%, #e0edfd 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 0 #c6dbf8, 0 10px 22px rgba(30, 64, 175, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nx-jh-card.is-featured::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, #ff2178 0%, #d80054 100%);
+}
+
+.nx-jh-card-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.nx-jh-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nx-jh-icon.is-solid {
+  background: linear-gradient(145deg, #ff1b76 0%, #d60054 100%);
+  color: #1e293b;
+  box-shadow: 0 6px 16px rgba(214, 0, 84, 0.25);
+}
+
+.nx-jh-icon.is-soft {
+  background: #fde5ee;
+  color: #e6005c;
+}
+
+.nx-jh-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.nx-jh-title {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.38;
+  word-break: break-word;
+}
+
+.nx-jh-date {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.nx-jh-reward {
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 1.44rem;
+  font-weight: 900;
+  color: #e6005c;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.nx-jh-status-row {
+  display: flex;
+  align-items: center;
+}
+
+.nx-jh-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.nx-jh-status.is-pending {
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  color: #b45309;
+}
+
+.nx-jh-status.is-approved {
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.nx-jh-status.is-rejected {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
 
 
 
@@ -11819,7 +12191,7 @@ button:not(:disabled):active {
           <span class="nx-dp-ico gold"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg></span>
           <span>বোনাস ও স্পিন</span>
         </button>
-        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="transactions">
+        <button type="button" class="nx-drawer-pill-btn" data-drawer-sub="payment_proof">
           <span class="nx-dp-ico green"><svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.39 1.66 2.91-.05.87 2.78 2.41 1.63-.95 2.75.95 2.75-2.41 1.63-.87 2.78-2.91-.05L12 22l-2.39-1.66-2.91.05-.87-2.78-2.41-1.63.95-2.75-.95-2.75 2.41-1.63.87-2.78 2.91.05L12 2z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.8-4.8"/></svg></span>
           <span>পেমেন্ট প্রুফ</span>
         </button>
@@ -11972,9 +12344,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore,
-  getDocs,
   doc,
   getDoc,
+  getDocs,
   collection,
   query,
   where,
@@ -12012,7 +12384,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231k", { updateViaCache: "none" })
+    .register("sw.js?v=20261231l", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -13303,10 +13675,10 @@ function openApkNoticeModal(forceShow = false) {
     ? safeUrl(wp.whatsappUrl)
     : `https://wa.me/${rawPhone.startsWith("88") ? rawPhone : `88${rawPhone || "01954421577"}`}`;
   const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
-  const pTitle = wp.popupTitle || (isBn ? "জরুরি নোটিশ!" : "Important Notice!");
+  const pTitle = wp.popupTitle || (isBn ? "জরুরী নোটিশ!" : "Important Notice!");
   const pMsg = wp.popupMessage || (isBn
-    ? "আমাদের ওয়েবসাইটে কাজ করতে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের অফিসিয়াল টেলিগ্রাম গ্রুপ ও চ্যানেলে যুক্ত হন।"
-    : "To work on our website and get all payment updates first, please join our official Telegram group and channel.");
+    ? "আমাদের ওয়েবসাইটে কাজ করতে চাইলে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের গ্রুপ ও চ্যানেলে যুক্ত হন।"
+    : "To work on our website and get all payment updates first, please join our group and channel.");
   const pBtnRaw = wp.popupButtonText || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
   const pBtn = String(pBtnRaw).replace(/[\u{2708}\u{FE0F}\u{1F680}\u{1F4E8}\u{1F4E4}\u{1F514}]/gu, "").trim() || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
 
@@ -13333,7 +13705,7 @@ function openApkNoticeModal(forceShow = false) {
 
         <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="nx-entry-tg-btn" data-close-modal>
           <span class="nx-entry-tg-ico" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
           </span>
           <span class="nx-entry-tg-text">${escapeHtml(pBtn)}</span>
         </a>
@@ -13620,8 +13992,8 @@ function openSubView(name) {
   if (name !== "ad_detail" && state.adTimer.opened && !state.adTimer.ready) {
     cancelAdWatchEarly(state.adTimer.duration || 30);
   }
-  if (name === "admin" && state.isAdmin) subscribeAdminData();
-  else if (name !== "admin" && state.adminUnsubscribers.length) clearAdminSubscriptions();
+  if ((name === "admin" || name === "payment_proof") && state.isAdmin) subscribeAdminData();
+  else if (name !== "admin" && name !== "payment_proof" && state.adminUnsubscribers.length) clearAdminSubscriptions();
   state.subView = name;
   if (name === "captcha" && !state.captchaCode) generateCaptcha();
   const highlight = name === "daily_quiz"
@@ -13667,6 +14039,7 @@ function renderApp() {
   else if (state.subView === "recharge") html = wp.enableRecharge === false && !state.isAdmin ? renderSocialOfflineView() : renderRechargeView();
   else if (state.subView === "packages") html = wp.enablePackages === false && !state.isAdmin ? renderSocialOfflineView() : renderPackagesView();
   else if (state.subView === "transactions") html = renderTransactionsView();
+  else if (state.subView === "payment_proof") html = renderPaymentProofView();
   else if (state.subView === "category_history") html = renderCategoryHistoryView();
   else if (state.subView === "job_history") html = renderJobHistoryView();
   else if (state.subView === "job_post") html = wp.enableJobPost === false && !state.isAdmin ? renderSocialOfflineView() : renderJobPostPage();
@@ -15190,9 +15563,62 @@ function renderJobDetailView() {
   `;
 }
 
+function formatJobHistDate(ts) {
+  if (!ts) return "";
+  try {
+    const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+    if (Number.isNaN(d.getTime())) return "";
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${day} ${months[d.getMonth()]}, ${d.getFullYear()}`;
+  } catch {
+    return "";
+  }
+}
+
+function renderNxJobHistStatusPill(status, isBn) {
+  const s = String(status || "PENDING").toUpperCase();
+  if (s === "APPROVED" || s === "COMPLETED") {
+    return `<span class="nx-jh-status is-approved"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>${isBn ? "অ্যাপ্রুভড" : "Approved"}</span></span>`;
+  }
+  if (s === "REJECTED") {
+    return `<span class="nx-jh-status is-rejected"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>${isBn ? "রিজেক্টেড" : "Rejected"}</span></span>`;
+  }
+  return `<span class="nx-jh-status is-pending"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4z"/></svg><span>${isBn ? "পেন্ডিং" : "Pending"}</span></span>`;
+}
+
+function renderNxJobHistCardHtml(item, idx, isBn) {
+  const isFeatured = idx === 0;
+  const title = item.jobTitle || item.taskTitle || (isBn ? "মাইক্রো জব" : "Micro Job");
+  const amt = Number(item.rewardAmount || 0).toFixed(2);
+  const dateStr = formatJobHistDate(item.createdAt) || "";
+  return `
+    <article class="nx-jh-card ${isFeatured ? "is-featured" : ""}">
+      <div class="nx-jh-card-top">
+        <div class="nx-jh-icon ${isFeatured ? "is-solid" : "is-soft"}" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>
+        </div>
+        <div class="nx-jh-info">
+          <div class="nx-jh-title">${escapeHtml(title)}</div>
+          ${dateStr ? `
+            <div class="nx-jh-date">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span class="nx-num">${escapeHtml(dateStr)}</span>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+      <div class="nx-jh-reward nx-num">৳${amt}</div>
+      <div class="nx-jh-status-row">${renderNxJobHistStatusPill(item.status, isBn)}</div>
+    </article>
+  `;
+}
+
 function renderJobHistoryView() {
+  const isBn = state.lang !== "en";
   const tab = state.jobHistoryTab;
   const reviewJob = state.selectedJobForReview;
+  const showCreatedToggle = (state.myCreatedJobs || []).length > 0 || tab === "created";
 
   let bodyHtml = "";
   if (reviewJob) {
@@ -15229,21 +15655,14 @@ function renderJobHistoryView() {
       </div>
     `;
   } else if (tab === "submitted") {
-    bodyHtml = state.mySubmissions.length ? state.mySubmissions.map((sub) => `
-      <div class="tx-card">
-        <div style="min-width:0;flex:1;">
-          <div class="tx-title">${escapeHtml(sub.jobTitle)}</div>
-          <div class="tx-desc">${escapeHtml(sub.workProof)}</div>
-          <div class="tx-desc">${escapeHtml(formatTimestamp(sub.createdAt))}</div>
-        </div>
-        <div class="tx-status-col">
-          <div class="tx-amount credit">৳${Number(sub.rewardAmount || 0)}</div>
-          ${statusPillHtml(sub.status)}
-        </div>
+    bodyHtml = `
+      <div class="nx-jh-list">
+        ${state.mySubmissions.length
+          ? state.mySubmissions.map((sub, idx) => renderNxJobHistCardHtml(sub, idx, isBn)).join("")
+          : `<div class="empty-state">${isBn ? "আপনি এখনো কোনো কাজ জমা দেননি।" : "No submitted jobs yet."}</div>`}
       </div>
-    `).join("") : `<div class="empty-state">আপনি এখনো কোনো কাজ জমা দেননি।</div>`;
+    `;
   } else {
-    const isBn = state.lang !== "en";
     bodyHtml = `
       <div class="nx-pj-head">
         <div class="nx-pj-head-left">
@@ -15262,15 +15681,24 @@ function renderJobHistoryView() {
   }
 
   return `
-    <div class="subview-header">
-      <button type="button" class="back-btn" data-nav-tab="jobs">← মাই জবস</button>
-      <strong>কাজের হিস্টোরি</strong>
+    <div class="nx-jh-page">
+      <div class="nx-jh-head">
+        <span class="nx-jh-head-ico" aria-hidden="true">${APK_SVG.clockDashed}</span>
+        <h1 class="nx-jh-head-title">${isBn ? "আমার কাজের হিস্টোরি" : "My Job History"}</h1>
+      </div>
+      <div class="nx-jh-toolbar">
+        <button type="button" class="nx-jh-pill-btn" data-nav-tab="jobs">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="8" y2="9"/><line x1="11" y1="9" x2="17" y2="9"/><line x1="7" y1="12.5" x2="8" y2="12.5"/><line x1="11" y1="12.5" x2="17" y2="12.5"/><line x1="7" y1="16" x2="8" y2="16"/><line x1="11" y1="16" x2="17" y2="16"/></svg>
+          <span>${isBn ? "কাজের লিস্ট" : "Job List"}</span>
+        </button>
+        ${showCreatedToggle ? `
+          <button type="button" class="nx-jh-pill-btn ${tab === "created" ? "is-active" : ""}" data-jh-tab="${tab === "created" ? "submitted" : "created"}">
+            <span>${tab === "created" ? (isBn ? "জমা দেওয়া কাজ" : "Submitted") : (isBn ? "আমার দেওয়া কাজ" : "My Posted")}</span>
+          </button>
+        ` : ""}
+      </div>
+      ${bodyHtml}
     </div>
-    <div class="chip-tabs">
-      <button type="button" class="chip-tab ${tab === "submitted" ? "active" : ""}" data-jh-tab="submitted">জমা দেওয়া কাজ</button>
-      <button type="button" class="chip-tab ${tab === "created" ? "active" : ""}" data-jh-tab="created">আমার দেওয়া কাজ</button>
-    </div>
-    ${bodyHtml}
   `;
 }
 
@@ -16039,11 +16467,25 @@ function renderCategoryHistoryView() {
       </div>`).join("") : `<div class="empty-state">${isBn ? "কোনো রিচার্জ হিস্টোরি নেই।" : "No recharge history yet."}</div>`;
   } else {
     const works = [...state.taskSubmissions, ...state.mySubmissions.map((s) => ({ taskTitle: s.jobTitle, workProof: s.workProof, rewardAmount: s.rewardAmount, status: s.status, createdAt: s.createdAt }))];
-    bodyHtml = works.length ? works.map((wk) => `
-      <div class="tx-card">
-        <div><div class="tx-title">${escapeHtml(wk.taskTitle)}</div><div class="tx-desc">${escapeHtml(wk.workProof || "")} • ${escapeHtml(formatTimestamp(wk.createdAt))}</div></div>
-        <div class="tx-status-col"><div class="tx-amount credit">+৳${Number(wk.rewardAmount || 0)}</div>${statusPillHtml(wk.status)}</div>
-      </div>`).join("") : `<div class="empty-state">${isBn ? "কোনো কাজের হিস্টোরি নেই।" : "No work history yet."}</div>`;
+    return `
+      <div class="nx-jh-page">
+        <div class="nx-jh-head">
+          <span class="nx-jh-head-ico" aria-hidden="true">${APK_SVG.clockDashed}</span>
+          <h1 class="nx-jh-head-title">${isBn ? "আমার কাজের হিস্টোরি" : "My Job History"}</h1>
+        </div>
+        <div class="nx-jh-toolbar">
+          <button type="button" class="nx-jh-pill-btn" data-nav-tab="jobs">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="8" y2="9"/><line x1="11" y1="9" x2="17" y2="9"/><line x1="7" y1="12.5" x2="8" y2="12.5"/><line x1="11" y1="12.5" x2="17" y2="12.5"/><line x1="7" y1="16" x2="8" y2="16"/><line x1="11" y1="16" x2="17" y2="16"/></svg>
+            <span>${isBn ? "কাজের লিস্ট" : "Job List"}</span>
+          </button>
+        </div>
+        <div class="nx-jh-list">
+          ${works.length
+            ? works.map((wk, idx) => renderNxJobHistCardHtml(wk, idx, isBn)).join("")
+            : `<div class="empty-state">${isBn ? "কোনো কাজের হিস্টোরি নেই।" : "No work history yet."}</div>`}
+        </div>
+      </div>
+    `;
   }
 
   return `
@@ -16052,6 +16494,134 @@ function renderCategoryHistoryView() {
       <strong>${escapeHtml(titles[cat] || titles.WITHDRAW)}</strong>
     </div>
     ${bodyHtml}
+  `;
+}
+
+// ---------- PAYMENT PROOF (Anonymized public payout showcase + live completed withdrawals) ----------
+const PAYMENT_PROOF_BASE_AMOUNT = 23491;
+const PAYMENT_PROOF_BASE_COUNT = 74;
+const PAYMENT_PROOF_SHOWCASE = [
+  { initial: "A", name: "Ar ***", method: "Nagad personal", dateBn: "31 ডিসেম্বর 2026", dateEn: "31 Dec 2026", amount: 300 },
+  { initial: "A", name: "Afi***", method: "Bkash personal", dateBn: "30 ডিসেম্বর 2026", dateEn: "30 Dec 2026", amount: 300 },
+  { initial: "R", name: "RX ***", method: "Bkash personal", dateBn: "30 ডিসেম্বর 2026", dateEn: "30 Dec 2026", amount: 300 },
+  { initial: "R", name: "Rai***", method: "Nagad personal", dateBn: "30 ডিসেম্বর 2026", dateEn: "30 Dec 2026", amount: 700 },
+  { initial: "H", name: "Hio***", method: "Bkash personal", dateBn: "30 ডিসেম্বর 2026", dateEn: "30 Dec 2026", amount: 300 },
+  { initial: "s", name: "s.m***", method: "Bkash personal", dateBn: "30 ডিসেম্বর 2026", dateEn: "30 Dec 2026", amount: 300 }
+];
+
+function maskPayoutName(raw) {
+  const clean = String(raw || "User").trim();
+  if (!clean) return "Us***";
+  if (clean.length <= 2) return `${clean} ***`;
+  const prefix = clean.slice(0, 3);
+  return prefix.endsWith(" ") ? `${prefix}***` : `${prefix}***`;
+}
+
+function formatProofDate(ts, isBn) {
+  if (!ts) return isBn ? "সম্প্রতি" : "Recently";
+  try {
+    const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+    if (Number.isNaN(d.getTime())) return isBn ? "সম্প্রতি" : "Recently";
+    if (isBn) {
+      const bnMonths = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+      return `${d.getDate()} ${bnMonths[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  } catch {
+    return isBn ? "সম্প্রতি" : "Recently";
+  }
+}
+
+function formatProofMethod(method) {
+  const m = String(method || "").toUpperCase();
+  if (m === "NAGAD") return "Nagad personal";
+  if (m === "BKASH") return "Bkash personal";
+  if (m.startsWith("RECHARGE_")) return `Mobile Recharge (${m.replace("RECHARGE_", "")})`;
+  return m || "Bkash personal";
+}
+
+function renderPaymentProofView() {
+  const isBn = state.lang !== "en";
+  const seenIds = new Set();
+  const liveRaw = [];
+  const sourceList = state.isAdmin
+    ? [...(state.adminWithdrawals || []), ...(state.withdrawals || [])]
+    : [...(state.withdrawals || [])];
+
+  for (const w of sourceList) {
+    if (!w || w.status !== "COMPLETED") continue;
+    if (w.id && seenIds.has(w.id)) continue;
+    if (w.id) seenIds.add(w.id);
+    liveRaw.push(w);
+  }
+
+  liveRaw.sort((a, b) => {
+    const ta = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0);
+    const tb = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0);
+    return tb - ta;
+  });
+
+  const liveSum = liveRaw.reduce((acc, w) => acc + Math.max(0, Math.round(Number(w.amount || 0))), 0);
+  const totalAmount = PAYMENT_PROOF_BASE_AMOUNT + liveSum;
+  const totalCount = PAYMENT_PROOF_BASE_COUNT + liveRaw.length;
+
+  const liveEntries = liveRaw.slice(0, 25).map((w) => {
+    const rawName = String(w.userName || "User").trim();
+    const initial = rawName.charAt(0) || "U";
+    return {
+      initial,
+      name: maskPayoutName(rawName),
+      method: formatProofMethod(w.method),
+      dateLabel: formatProofDate(w.updatedAt || w.createdAt, isBn),
+      amount: Math.max(0, Math.round(Number(w.amount || 0)))
+    };
+  });
+
+  const showcaseEntries = PAYMENT_PROOF_SHOWCASE.map((item) => ({
+    initial: item.initial,
+    name: item.name,
+    method: item.method,
+    dateLabel: isBn ? item.dateBn : item.dateEn,
+    amount: item.amount
+  }));
+
+  const entries = [...liveEntries, ...showcaseEntries];
+
+  return `
+    <div class="nx-pp-page">
+      <button type="button" class="nx-dq-back-pill" data-nav-tab="home">
+        <span aria-hidden="true">←</span>
+        <span>${isBn ? "ফিরে যান" : "Go Back"}</span>
+      </button>
+
+      <section class="nx-pp-hero">
+        <h1 class="nx-pp-hero-title">${isBn ? "পেমেন্ট প্রুফ" : "Payment Proof"}</h1>
+        <p class="nx-pp-hero-sub">${isBn ? "আমাদের ইউজাররা যে টাকা তুলেছেন" : "Withdrawals received by our users"}</p>
+        <div class="nx-pp-stats">
+          <div class="nx-pp-stat-tile">
+            <div class="nx-pp-stat-val nx-num">৳${totalAmount.toLocaleString("en-US")}</div>
+            <div class="nx-pp-stat-lbl">${isBn ? "মোট পেমেন্ট" : "Total Paid"}</div>
+          </div>
+          <div class="nx-pp-stat-tile">
+            <div class="nx-pp-stat-val nx-num">${totalCount.toLocaleString("en-US")}</div>
+            <div class="nx-pp-stat-lbl">${isBn ? "বার" : "Times"}</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="nx-pp-list">
+        ${entries.map((entry) => `
+          <article class="nx-pp-card">
+            <div class="nx-pp-avatar" aria-hidden="true">${escapeHtml(entry.initial)}</div>
+            <div class="nx-pp-meta">
+              <div class="nx-pp-name">${escapeHtml(entry.name)}</div>
+              <div class="nx-pp-sub">${escapeHtml(entry.method)}, ${escapeHtml(entry.dateLabel)}</div>
+            </div>
+            <div class="nx-pp-amt-pill nx-num">৳${entry.amount.toLocaleString("en-US")}</div>
+          </article>
+        `).join("")}
+      </div>
+    </div>
   `;
 }
 
@@ -19770,7 +20340,7 @@ document.addEventListener("click", (e) => {
 
 
 
-/* ===== BUNDLED admin.js ===== */
+// --- INLINED admin.js ---
 // nice X money — Full Website Admin Panel module
 const JOB_CATS = ["FACEBOOK", "TIKTOK", "YOUTUBE", "SIGNUP", "TELEGRAM", "WHATSAPP", "OTHER"];
 const AD_REWARDS = [
@@ -21005,6 +21575,7 @@ function bindAdminEvents(root, ctx) {
   });
 }
 
-</script>
+
+  </script>
 </body>
 </html>

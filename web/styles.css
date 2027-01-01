@@ -6198,28 +6198,28 @@ body.app-mode::before {
    ============================================================ */
 .modal-card.nx-entry-modal {
   position: relative;
-  padding: 18px 20px 28px !important;
+  padding: 20px 20px 28px !important;
   overflow: hidden;
   border-radius: 30px !important;
-  max-width: 380px !important;
+  max-width: 382px !important;
   width: 93% !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   background:
-    linear-gradient(180deg, rgba(255, 240, 232, 0.96) 0%, rgba(255, 240, 206, 0.96) 44%, rgba(255, 224, 230, 0.98) 100%);
+    linear-gradient(180deg, #ffeaf1 0%, #fff0cc 46%, #ffdfe8 100%);
   box-shadow:
     0 24px 54px rgba(75, 7, 36, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 .nx-entry-grid-bg {
   position: absolute;
-  left: -12%;
-  right: -12%;
-  bottom: -24px;
+  left: -14%;
+  right: -14%;
+  bottom: -26px;
   height: 155px;
   background-image:
-    linear-gradient(to right, rgba(230, 0, 92, 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(230, 0, 92, 0.1) 1px, transparent 1px);
+    linear-gradient(to right, rgba(230, 0, 92, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(230, 0, 92, 0.11) 1px, transparent 1px);
   background-size: 32px 26px;
   transform: perspective(260px) rotateX(56deg);
   transform-origin: bottom center;
@@ -6240,8 +6240,9 @@ body.app-mode::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
-  min-height: 38px;
+  padding: 0 46px;
+  margin-bottom: 16px;
+  min-height: 42px;
 }
 
 .nx-entry-brand {
@@ -6250,9 +6251,10 @@ body.app-mode::before {
   gap: 5px;
   font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
   font-weight: 900;
-  font-size: 1.56rem;
+  font-size: clamp(1.26rem, 5.2vw, 1.54rem);
   letter-spacing: -0.03em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .nx-entry-brand-dark {
@@ -6261,7 +6263,7 @@ body.app-mode::before {
 
 .nx-entry-brand-x {
   color: #ec0f65;
-  font-size: 2rem;
+  font-size: clamp(1.62rem, 6.4vw, 2.02rem);
   line-height: 0.9;
   font-weight: 900;
   margin: 0 2px;
@@ -6274,11 +6276,11 @@ body.app-mode::before {
   top: 50%;
   transform: translateY(-50%);
   right: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
   border: 1.5px solid rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   color: #4b0724;
   font-size: 1.15rem;
   font-weight: 700;
@@ -6393,7 +6395,7 @@ body.app-mode::before {
 
 .nx-entry-tg-ico svg {
   display: block;
-  transform: translate(-1px, 0.5px);
+  transform: translate(-0.5px, 0.5px);
 }
 
 .nx-entry-tg-text {
@@ -6608,6 +6610,9 @@ body.app-mode::before {
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
   padding: 26px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   margin-bottom: 18px;
 }
@@ -6689,6 +6694,7 @@ body.app-mode::before {
 .nx-prof-edit-btn svg { color: #ec0f65; flex-shrink: 0; }
 
 .nx-prof-bal-bar {
+  width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -6824,7 +6830,7 @@ body.app-mode::before {
 
 .nx-prof-avatar-btn {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   width: 96px;
@@ -11353,6 +11359,372 @@ button:not(:disabled):active {
   .nx-chk-amt {
     font-size: 0.62rem;
   }
+}
+
+/* ============================================================
+   PAYMENT PROOF PAGE (Exact Screenshot Match)
+   ============================================================ */
+.nx-pp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 2px 110px;
+}
+
+.nx-pp-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 26px 18px 24px;
+  text-align: center;
+  background: linear-gradient(155deg, #ff347d 0%, #ea0e63 52%, #be004b 100%);
+  box-shadow: 0 5px 0 #9e003d, 0 14px 28px rgba(214, 0, 84, 0.26);
+  color: #ffffff;
+}
+
+.nx-pp-hero::before {
+  content: "";
+  position: absolute;
+  top: -38%;
+  right: -22%;
+  width: 68%;
+  height: 155%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.nx-pp-hero-title {
+  position: relative;
+  margin: 0 0 8px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 2.02rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(120, 0, 48, 0.26);
+}
+
+.nx-pp-hero-sub {
+  position: relative;
+  margin: 0 0 18px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.nx-pp-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px;
+  max-width: 310px;
+  margin: 0 auto;
+}
+
+.nx-pp-stat-tile {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 13px 10px 12px;
+  box-shadow: 0 6px 16px rgba(120, 0, 48, 0.18);
+  text-align: center;
+}
+
+.nx-pp-stat-val {
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 1.48rem;
+  font-weight: 900;
+  color: #e6005c;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.nx-pp-stat-lbl {
+  margin-top: 3px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #b80f52;
+  line-height: 1.2;
+}
+
+.nx-pp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.nx-pp-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f8fbff 0%, #dfecfd 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 0 #c6dbf8, 0 10px 20px rgba(30, 64, 175, 0.08);
+}
+
+.nx-pp-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #ff2a7e 0%, #cf0052 100%);
+  border: 2.5px solid #ffffff;
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 1.32rem;
+  font-weight: 900;
+  box-shadow: 0 6px 14px rgba(214, 0, 84, 0.24);
+}
+
+.nx-pp-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.nx-pp-name {
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-pp-sub {
+  margin-top: 2px;
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-pp-amt-pill {
+  flex-shrink: 0;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff1c76 0%, #df0059 100%);
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(224, 0, 89, 0.28);
+}
+
+/* ============================================================
+   MY JOB HISTORY PAGE (Exact Screenshot Match)
+   ============================================================ */
+.nx-jh-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 2px 110px;
+}
+
+.nx-jh-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px 0;
+}
+
+.nx-jh-head-ico {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ec0f65;
+  flex-shrink: 0;
+}
+
+.nx-jh-head-ico svg {
+  width: 26px;
+  height: 26px;
+}
+
+.nx-jh-head-title {
+  margin: 0;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.56rem;
+  font-weight: 900;
+  color: #e6005c;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.nx-jh-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nx-jh-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  background: linear-gradient(180deg, #f8fbff 0%, #dce9fc 100%);
+  color: #1e293b;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #c6dbf8, 0 8px 18px rgba(30, 64, 175, 0.08);
+  cursor: pointer;
+}
+
+.nx-jh-pill-btn.is-active {
+  background: linear-gradient(180deg, #ff1c76 0%, #df0059 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 3px 0 #aa0044, 0 8px 18px rgba(214, 0, 84, 0.24);
+}
+
+.nx-jh-pill-btn:active {
+  transform: scale(0.97);
+}
+
+.nx-jh-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.nx-jh-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 20px 18px 18px;
+  background: linear-gradient(180deg, #f8fbff 0%, #e0edfd 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 0 #c6dbf8, 0 10px 22px rgba(30, 64, 175, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nx-jh-card.is-featured::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, #ff2178 0%, #d80054 100%);
+}
+
+.nx-jh-card-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.nx-jh-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nx-jh-icon.is-solid {
+  background: linear-gradient(145deg, #ff1b76 0%, #d60054 100%);
+  color: #1e293b;
+  box-shadow: 0 6px 16px rgba(214, 0, 84, 0.25);
+}
+
+.nx-jh-icon.is-soft {
+  background: #fde5ee;
+  color: #e6005c;
+}
+
+.nx-jh-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.nx-jh-title {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.38;
+  word-break: break-word;
+}
+
+.nx-jh-date {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.nx-jh-reward {
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  font-size: 1.44rem;
+  font-weight: 900;
+  color: #e6005c;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.nx-jh-status-row {
+  display: flex;
+  align-items: center;
+}
+
+.nx-jh-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.nx-jh-status.is-pending {
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  color: #b45309;
+}
+
+.nx-jh-status.is-approved {
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.nx-jh-status.is-rejected {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
 }
 
 
