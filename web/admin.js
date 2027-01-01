@@ -468,8 +468,12 @@ export function renderAdminView(state, helpers) {
       }).join("") : `<div class="empty-state" style="margin-bottom:12px;">${subFilter === "ALL" ? "এখনো অ্যাডমিন জবে কোনো কাজের প্রুফ জমা পড়েনি।" : "এই ফিল্টারে কোনো প্রুফ নেই।"}</div>`}
 
       <div class="section-row-head" style="margin-top:16px;"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
-      ${(state.adminJobs || []).slice(0, 60).map((j) => {
+      ${(() => {
+        const mySubJobIds = new Set((state.mySubmissions || []).map((s) => s.jobId));
+        return (state.adminJobs || []).slice(0, 60).map((j) => {
         const pendCnt = pendingCountByJob[j.id] || 0;
+        const canDo = j.status === "ACTIVE" && Number(j.completedSpots || 0) < Number(j.totalSpots || 0);
+        const alreadyDone = mySubJobIds.has(j.id);
         return `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
@@ -483,12 +487,16 @@ export function renderAdminView(state, helpers) {
             ${statusPillHtml(j.status)}
           </div>
           <div class="btn-row" style="flex-wrap:wrap;">
+            ${alreadyDone
+              ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:0.78rem;font-weight:800;">✓ জমা দেওয়া আছে</span>`
+              : (canDo ? `<button type="button" class="primary-btn btn-sm" data-adm-do-job="${escapeHtml(j.id)}">⚡ কাজ করুন / জমা দিন</button>` : "")}
             ${j.status !== "ACTIVE" ? `<button type="button" class="btn-success btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="ACTIVE">✅ চালু</button>` : `<button type="button" class="btn-outline btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="PAUSED">⏸ পজ</button>`}
             ${j.status === "PENDING" ? `<button type="button" class="btn-danger btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="REJECTED">❌ বাতিল</button>` : ""}
             <button type="button" class="btn-danger btn-sm" data-adm-job-del="${escapeHtml(j.id)}">🗑 মুছুন</button>
           </div>
         </div>
-      `; }).join("") || `<div class="empty-state">কোনো জব নেই।</div>`}
+      `; }).join("") || `<div class="empty-state">কোনো জব নেই।</div>`;
+      })()}
     `;
   } else if (tab === "content") {
     body = `
@@ -594,7 +602,7 @@ export function renderAdminView(state, helpers) {
 }
 
 export function bindAdminEvents(root, ctx) {
-  const { db, state, showToast, renderApp, goTab, makeId, safeUrl, openModal, closeModal } = ctx;
+  const { db, state, showToast, renderApp, goTab, openSubView, makeId, safeUrl, openModal, closeModal, maskPayoutName, formatProofMethod } = ctx;
 
   root.querySelector("#adm-exit-btn")?.addEventListener("click", () => goTab("home"));
   root.querySelectorAll("[data-adm-tab]").forEach((b) => {
@@ -888,7 +896,23 @@ export function bindAdminEvents(root, ctx) {
       try {
         const batch = writeBatch(db);
         batch.update(doc(db, "withdrawals", wdId), { status: act, updatedAt: serverTimestamp() });
-        if (act === "REJECTED") {
+        if (act === "COMPLETED") {
+          const wdAmt = Math.min(1000000, Math.max(1, Math.round(Number(wd.amount || 0))));
+          const rawName = String(wd.userName || "User").trim() || "User";
+          const masked = typeof maskPayoutName === "function"
+            ? maskPayoutName(rawName)
+            : (rawName.length <= 2 ? `${rawName} ***` : `${rawName.slice(0, 3)}***`);
+          const mLabel = typeof formatProofMethod === "function"
+            ? formatProofMethod(wd.method)
+            : (String(wd.method || "").toUpperCase() === "NAGAD" ? "Nagad personal" : "Bkash personal");
+          batch.set(doc(db, "payment_proofs", wdId), {
+            initial: rawName.charAt(0).slice(0, 4) || "U",
+            maskedName: String(masked).slice(0, 24),
+            method: String(mLabel).slice(0, 40),
+            amount: wdAmt,
+            paidAt: serverTimestamp()
+          });
+        } else if (act === "REJECTED") {
           const wdAmt = Math.round(Number(wd.amount || 0));
           const usnap = await getDoc(doc(db, "users", wd.userId));
           if (usnap.exists()) {
@@ -984,7 +1008,9 @@ export function bindAdminEvents(root, ctx) {
           for (const tid of txIds) {
             try { await deleteDoc(doc(db, "transactions", tid)); } catch {}
           }
+          try { await deleteDoc(doc(db, "payment_proofs", wdId)); } catch {}
           state.adminWithdrawals = (state.adminWithdrawals || []).filter((w) => w.id !== wdId);
+          state.paymentProofs = (state.paymentProofs || []).filter((p) => p.id !== wdId);
           state.adminTransactions = (state.adminTransactions || []).filter((t) => !txIds.has(t.id));
           showToast("উত্তোলন রেকর্ড মুছে ফেলা হয়েছে।");
           renderApp();
@@ -1062,6 +1088,24 @@ export function bindAdminEvents(root, ctx) {
         showToast("জবের স্ট্যাটাস আপডেট হয়েছে!");
       } catch (err) {
         showToast(err?.message || "আপডেট ব্যর্থ।", true);
+      }
+    });
+  });
+
+  // Open any ACTIVE job from Admin Panel to complete & submit proof directly to its creator
+  root.querySelectorAll("[data-adm-do-job]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const jobId = btn.dataset.admDoJob;
+      const job = (state.adminJobs || []).find((j) => j.id === jobId)
+        || (state.microJobs || []).find((j) => j.id === jobId);
+      if (!job) return showToast("জবটি পাওয়া যায়নি।", true);
+      state.selectedJob = job;
+      state.returnToAdminJobs = true;
+      state.proofFiles = [null, null, null, null, null];
+      if (typeof openSubView === "function") openSubView("job_detail");
+      else {
+        state.subView = "job_detail";
+        renderApp();
       }
     });
   });

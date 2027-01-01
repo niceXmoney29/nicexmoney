@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231n" />
+  <link rel="stylesheet" href="styles.css?v=20261231p" />
 
   <script type="application/ld+json">
   {
@@ -573,8 +573,8 @@
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <!-- Firebase v10 Modular ESM (zero build step, supports named Firestore database on Netlify / Chrome / Firebase Hosting) -->
-  <script src="firebase-config.js?v=20261231n"></script>
-  <script type="module" src="app.js?v=20261231n"></script>
+  <script src="firebase-config.js?v=20261231p"></script>
+  <script type="module" src="app.js?v=20261231p"></script>
 </body>
 </html>
 
@@ -12538,7 +12538,7 @@ window.NICE_X_MONEY_CONFIG = {
 
 
 ===== sw.js =====
-const CACHE_NAME = "nice-x-money-v28";
+const CACHE_NAME = "nice-x-money-v30";
 const STATIC_ASSETS = ["/manifest.json", "/assets/logo.png?v=2", "/assets/icon-512.png?v=2"];
 
 self.addEventListener("install", (event) => {
@@ -13049,8 +13049,12 @@ export function renderAdminView(state, helpers) {
       }).join("") : `<div class="empty-state" style="margin-bottom:12px;">${subFilter === "ALL" ? "এখনো অ্যাডমিন জবে কোনো কাজের প্রুফ জমা পড়েনি।" : "এই ফিল্টারে কোনো প্রুফ নেই।"}</div>`}
 
       <div class="section-row-head" style="margin-top:16px;"><h2>সকল মাই জবস (${(state.adminJobs || []).length})</h2></div>
-      ${(state.adminJobs || []).slice(0, 60).map((j) => {
+      ${(() => {
+        const mySubJobIds = new Set((state.mySubmissions || []).map((s) => s.jobId));
+        return (state.adminJobs || []).slice(0, 60).map((j) => {
         const pendCnt = pendingCountByJob[j.id] || 0;
+        const canDo = j.status === "ACTIVE" && Number(j.completedSpots || 0) < Number(j.totalSpots || 0);
+        const alreadyDone = mySubJobIds.has(j.id);
         return `
         <div class="pkg-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
@@ -13064,12 +13068,16 @@ export function renderAdminView(state, helpers) {
             ${statusPillHtml(j.status)}
           </div>
           <div class="btn-row" style="flex-wrap:wrap;">
+            ${alreadyDone
+              ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:0.78rem;font-weight:800;">✓ জমা দেওয়া আছে</span>`
+              : (canDo ? `<button type="button" class="primary-btn btn-sm" data-adm-do-job="${escapeHtml(j.id)}">⚡ কাজ করুন / জমা দিন</button>` : "")}
             ${j.status !== "ACTIVE" ? `<button type="button" class="btn-success btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="ACTIVE">✅ চালু</button>` : `<button type="button" class="btn-outline btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="PAUSED">⏸ পজ</button>`}
             ${j.status === "PENDING" ? `<button type="button" class="btn-danger btn-sm" data-adm-job="${escapeHtml(j.id)}" data-adm-jstat="REJECTED">❌ বাতিল</button>` : ""}
             <button type="button" class="btn-danger btn-sm" data-adm-job-del="${escapeHtml(j.id)}">🗑 মুছুন</button>
           </div>
         </div>
-      `; }).join("") || `<div class="empty-state">কোনো জব নেই।</div>`}
+      `; }).join("") || `<div class="empty-state">কোনো জব নেই।</div>`;
+      })()}
     `;
   } else if (tab === "content") {
     body = `
@@ -13175,7 +13183,7 @@ export function renderAdminView(state, helpers) {
 }
 
 export function bindAdminEvents(root, ctx) {
-  const { db, state, showToast, renderApp, goTab, makeId, safeUrl, openModal, closeModal } = ctx;
+  const { db, state, showToast, renderApp, goTab, openSubView, makeId, safeUrl, openModal, closeModal, maskPayoutName, formatProofMethod } = ctx;
 
   root.querySelector("#adm-exit-btn")?.addEventListener("click", () => goTab("home"));
   root.querySelectorAll("[data-adm-tab]").forEach((b) => {
@@ -13469,7 +13477,23 @@ export function bindAdminEvents(root, ctx) {
       try {
         const batch = writeBatch(db);
         batch.update(doc(db, "withdrawals", wdId), { status: act, updatedAt: serverTimestamp() });
-        if (act === "REJECTED") {
+        if (act === "COMPLETED") {
+          const wdAmt = Math.min(1000000, Math.max(1, Math.round(Number(wd.amount || 0))));
+          const rawName = String(wd.userName || "User").trim() || "User";
+          const masked = typeof maskPayoutName === "function"
+            ? maskPayoutName(rawName)
+            : (rawName.length <= 2 ? `${rawName} ***` : `${rawName.slice(0, 3)}***`);
+          const mLabel = typeof formatProofMethod === "function"
+            ? formatProofMethod(wd.method)
+            : (String(wd.method || "").toUpperCase() === "NAGAD" ? "Nagad personal" : "Bkash personal");
+          batch.set(doc(db, "payment_proofs", wdId), {
+            initial: rawName.charAt(0).slice(0, 4) || "U",
+            maskedName: String(masked).slice(0, 24),
+            method: String(mLabel).slice(0, 40),
+            amount: wdAmt,
+            paidAt: serverTimestamp()
+          });
+        } else if (act === "REJECTED") {
           const wdAmt = Math.round(Number(wd.amount || 0));
           const usnap = await getDoc(doc(db, "users", wd.userId));
           if (usnap.exists()) {
@@ -13565,7 +13589,9 @@ export function bindAdminEvents(root, ctx) {
           for (const tid of txIds) {
             try { await deleteDoc(doc(db, "transactions", tid)); } catch {}
           }
+          try { await deleteDoc(doc(db, "payment_proofs", wdId)); } catch {}
           state.adminWithdrawals = (state.adminWithdrawals || []).filter((w) => w.id !== wdId);
+          state.paymentProofs = (state.paymentProofs || []).filter((p) => p.id !== wdId);
           state.adminTransactions = (state.adminTransactions || []).filter((t) => !txIds.has(t.id));
           showToast("উত্তোলন রেকর্ড মুছে ফেলা হয়েছে।");
           renderApp();
@@ -13643,6 +13669,24 @@ export function bindAdminEvents(root, ctx) {
         showToast("জবের স্ট্যাটাস আপডেট হয়েছে!");
       } catch (err) {
         showToast(err?.message || "আপডেট ব্যর্থ।", true);
+      }
+    });
+  });
+
+  // Open any ACTIVE job from Admin Panel to complete & submit proof directly to its creator
+  root.querySelectorAll("[data-adm-do-job]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const jobId = btn.dataset.admDoJob;
+      const job = (state.adminJobs || []).find((j) => j.id === jobId)
+        || (state.microJobs || []).find((j) => j.id === jobId);
+      if (!job) return showToast("জবটি পাওয়া যায়নি।", true);
+      state.selectedJob = job;
+      state.returnToAdminJobs = true;
+      state.proofFiles = [null, null, null, null, null];
+      if (typeof openSubView === "function") openSubView("job_detail");
+      else {
+        state.subView = "job_detail";
+        renderApp();
       }
     });
   });
@@ -14040,7 +14084,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231n";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231p";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -14066,7 +14110,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231n", { updateViaCache: "none" })
+    .register("sw.js?v=20261231p", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -14288,9 +14332,11 @@ const state = {
   adminJobs: [],
   adminJobSubmissions: [],
   adminJobSubFilter: "ALL",
+  returnToAdminJobs: false,
   adminTransactions: [],
   adminGmailSubmissions: [],
   adminUnsubscribers: [],
+  paymentProofs: [],
   webPublic: {},
   unsubscribers: [],
   telegramShown: false,
@@ -15026,6 +15072,7 @@ function resetUserScopedState() {
   state.creatorSubmissions = [];
   state.deposits = [];
   state.withdrawals = [];
+  state.paymentProofs = [];
   state.userPackages = [];
   state.referrals = [];
   state.taskSubmissions = [];
@@ -15162,7 +15209,8 @@ function subscribeAdminData() {
   }, () => {}));
   add(onSnapshot(query(collection(db, "withdrawals"), orderBy("createdAt", "desc"), limit(200)), (snap) => {
     state.adminWithdrawals = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "admin") scheduleRender();
+    syncCompletedWithdrawalsToPaymentProofs();
+    if (state.subView === "admin" || state.subView === "payment_proof") scheduleRender();
   }, () => {}));
   add(onSnapshot(query(collection(db, "micro_jobs"), orderBy("createdAt", "desc"), limit(200)), (snap) => {
     state.adminJobs = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
@@ -15281,6 +15329,18 @@ function subscribeUserData(uid) {
   add(onSnapshot(query(collection(db, "withdrawals"), where("userId", "==", uid), limit(80)), (snap) => {
     state.withdrawals = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     scheduleRender();
+  }, () => {}));
+
+  add(onSnapshot(query(collection(db, "payment_proofs"), orderBy("paidAt", "desc"), limit(500)), (snap) => {
+    state.paymentProofs = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const ta = a.paidAt?.toMillis ? a.paidAt.toMillis() : 0;
+        const tb = b.paidAt?.toMillis ? b.paidAt.toMillis() : 0;
+        return tb - ta;
+      });
+    if (state.isAdmin && (state.adminWithdrawals || []).length) syncCompletedWithdrawalsToPaymentProofs();
+    if (state.subView === "payment_proof") scheduleRender();
   }, () => {}));
 
   add(onSnapshot(query(collection(db, "packages"), limit(50)), (snap) => {
@@ -15713,7 +15773,7 @@ function renderApp() {
   if (state.subView === "admin" && state.isAdmin) {
     html = renderAdminView(state, { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt, safeDataImage, formatTimestamp });
     container.innerHTML = html;
-    bindAdminEvents(container, { db, state, showToast, renderApp, goTab, makeId, safeUrl, escapeHtml, openModal, closeModal, safeDataImage, formatTimestamp });
+    bindAdminEvents(container, { db, state, showToast, renderApp, goTab, openSubView, makeId, safeUrl, escapeHtml, openModal, closeModal, safeDataImage, formatTimestamp, maskPayoutName, formatProofMethod });
     return;
   }
   const wp = { ...state.appConfig, ...state.webPublic };
@@ -16917,6 +16977,9 @@ function renderJobsView() {
                 <div class="job-card-meta">
                   <span class="reward-pill">${rewardStr}</span>
                   <span class="spots-text">${APK_SVG.userCircle}<span>${spotsStr}</span></span>
+                  ${state.isAdmin && job.creatorRole === "USER"
+                    ? `<span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:0.66rem;font-weight:800;">${isBn ? "ইউজার জব" : "User Job"}</span>`
+                    : ""}
                 </div>
               </div>
               <div class="job-card-progress">
@@ -17222,7 +17285,9 @@ function renderJobDetailView() {
 
   return `
     <div class="jd-page">
-      <button type="button" class="jd-back-pill" data-nav-tab="jobs">← জব লিস্টে ফিরে যান</button>
+      ${state.returnToAdminJobs && state.isAdmin
+        ? `<button type="button" class="jd-back-pill" data-back-admin-jobs>← অ্যাডমিন জবসে ফিরে যান</button>`
+        : `<button type="button" class="jd-back-pill" data-nav-tab="jobs">← জব লিস্টে ফিরে যান</button>`}
 
       <div class="jd-card">
         <div class="jd-stats-grid">
@@ -17273,6 +17338,11 @@ function renderJobDetailView() {
       ` : `
         <div class="jd-card">
           <div class="jd-sec-head">${cloudUpSvg}<span>কাজের প্রুফ জমা দিন</span></div>
+          ${state.isAdmin && job.creatorRole === "USER" ? `
+            <div style="margin-bottom:12px;padding:9px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:0.82rem;font-weight:700;line-height:1.45;">
+              ইউজার জব • আপনি অ্যাডমিন অ্যাকাউন্ট থেকে কাজটি জমা দিলে প্রুফটি সরাসরি ক্রিয়েটর (<strong>${escapeHtml(job.creatorName || "ইউজার")}</strong>)-এর কাছে যাবে।
+            </div>
+          ` : ""}
           ${steps.map((step, i) => {
             const pType = proofTypes[i] || "image";
             if (pType === "text" || pType === "link") {
@@ -18259,11 +18329,13 @@ function formatProofDate(ts, isBn) {
   try {
     const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
     if (Number.isNaN(d.getTime())) return isBn ? "সম্প্রতি" : "Recently";
+    const timeStr = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
     if (isBn) {
       const bnMonths = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
-      return `${d.getDate()} ${bnMonths[d.getMonth()]} ${d.getFullYear()}`;
+      return `${d.getDate()} ${bnMonths[d.getMonth()]} ${d.getFullYear()} • ${timeStr}`;
     }
-    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    const dateStr = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    return `${dateStr} • ${timeStr}`;
   } catch {
     return isBn ? "সম্প্রতি" : "Recently";
   }
@@ -18277,42 +18349,63 @@ function formatProofMethod(method) {
   return m || "Bkash personal";
 }
 
+const _syncedPaymentProofIds = new Set();
+async function syncCompletedWithdrawalsToPaymentProofs() {
+  if (!state.isAdmin || !Array.isArray(state.adminWithdrawals) || !state.adminWithdrawals.length) return;
+  const existingIds = new Set((state.paymentProofs || []).map((p) => p.id));
+  const missing = state.adminWithdrawals.filter(
+    (w) => w && w.id && w.status === "COMPLETED" && !existingIds.has(w.id) && !_syncedPaymentProofIds.has(w.id)
+  );
+  if (!missing.length) return;
+  for (const w of missing.slice(0, 40)) {
+    const amt = Math.max(1, Math.round(Number(w.amount || 0)));
+    if (!amt) continue;
+    _syncedPaymentProofIds.add(w.id);
+    const rawName = String(w.userName || "User").trim() || "User";
+    try {
+      await setDoc(doc(db, "payment_proofs", w.id), {
+        initial: rawName.charAt(0).slice(0, 4) || "U",
+        maskedName: maskPayoutName(rawName).slice(0, 24),
+        method: formatProofMethod(w.method).slice(0, 40),
+        amount: Math.min(1000000, amt),
+        paidAt: w.updatedAt || w.createdAt || serverTimestamp()
+      });
+    } catch (err) {
+      _syncedPaymentProofIds.delete(w.id);
+      console.warn("[payment_proof_sync]", w.id, err?.code || err?.message);
+    }
+  }
+}
+
 function renderPaymentProofView() {
   const isBn = state.lang !== "en";
+  // Single live public source of truth so EVERY user and Admin ALWAYS sees the exact same totals & payout list.
   const seenIds = new Set();
   const liveRaw = [];
-  const sourceList = state.isAdmin
-    ? [...(state.adminWithdrawals || []), ...(state.withdrawals || [])]
-    : [...(state.withdrawals || [])];
-
-  for (const w of sourceList) {
-    if (!w || w.status !== "COMPLETED") continue;
-    if (w.id && seenIds.has(w.id)) continue;
-    if (w.id) seenIds.add(w.id);
-    liveRaw.push(w);
+  for (const p of (state.paymentProofs || [])) {
+    if (!p) continue;
+    if (p.id && seenIds.has(p.id)) continue;
+    if (p.id) seenIds.add(p.id);
+    liveRaw.push(p);
   }
 
   liveRaw.sort((a, b) => {
-    const ta = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0);
-    const tb = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0);
+    const ta = a.paidAt?.toMillis ? a.paidAt.toMillis() : 0;
+    const tb = b.paidAt?.toMillis ? b.paidAt.toMillis() : 0;
     return tb - ta;
   });
 
-  const liveSum = liveRaw.reduce((acc, w) => acc + Math.max(0, Math.round(Number(w.amount || 0))), 0);
+  const liveSum = liveRaw.reduce((acc, p) => acc + Math.max(0, Math.round(Number(p.amount || 0))), 0);
   const totalAmount = PAYMENT_PROOF_BASE_AMOUNT + liveSum;
   const totalCount = PAYMENT_PROOF_BASE_COUNT + liveRaw.length;
 
-  const liveEntries = liveRaw.slice(0, 25).map((w) => {
-    const rawName = String(w.userName || "User").trim();
-    const initial = rawName.charAt(0) || "U";
-    return {
-      initial,
-      name: maskPayoutName(rawName),
-      method: formatProofMethod(w.method),
-      dateLabel: formatProofDate(w.updatedAt || w.createdAt, isBn),
-      amount: Math.max(0, Math.round(Number(w.amount || 0)))
-    };
-  });
+  const liveEntries = liveRaw.slice(0, 60).map((p) => ({
+    initial: String(p.initial || "U").slice(0, 2),
+    name: String(p.maskedName || "Us***"),
+    method: String(p.method || "Bkash personal"),
+    dateLabel: formatProofDate(p.paidAt, isBn),
+    amount: Math.max(0, Math.round(Number(p.amount || 0)))
+  }));
 
   const showcaseEntries = PAYMENT_PROOF_SHOWCASE.map((item) => ({
     initial: item.initial,
@@ -20750,13 +20843,21 @@ function bindAppEvents(root) {
   });
   root.querySelectorAll("[data-open-job]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const job = state.microJobs.find((j) => j.id === btn.dataset.openJob);
+      const jobId = btn.dataset.openJob;
+      const job = state.microJobs.find((j) => j.id === jobId)
+        || (state.adminJobs || []).find((j) => j.id === jobId);
       if (job) {
         state.selectedJob = job;
+        state.returnToAdminJobs = false;
         state.proofFiles = [null, null, null, null, null];
         openSubView("job_detail");
       }
     });
+  });
+  root.querySelector("[data-back-admin-jobs]")?.addEventListener("click", () => {
+    state.returnToAdminJobs = false;
+    state.adminTab = "jobs";
+    openSubView("admin");
   });
 
   // Job proof uploads & submission
@@ -20777,6 +20878,15 @@ function bindAppEvents(root) {
   root.querySelector("#submit-job-work-btn")?.addEventListener("click", async (e) => {
     const job = state.selectedJob;
     if (!job) return;
+    if (job.status && job.status !== "ACTIVE") {
+      return showToast("এই কাজটি এখন চালু নেই। আগে কাজটি চালু করুন।", true);
+    }
+    if (Number(job.completedSpots || 0) >= Number(job.totalSpots || 0)) {
+      return showToast("এই কাজের সব স্পট ইতোমধ্যে সম্পূর্ণ হয়েছে।", true);
+    }
+    if (state.profile?.status === "SUSPENDED") {
+      return showToast("আপনার অ্যাকাউন্টটি স্থগিত আছে।", true);
+    }
     const steps = Array.isArray(job.proofSteps) && job.proofSteps.length ? job.proofSteps.slice(0, 5) : ["প্রুফ দিন"];
     const pTypes = Array.isArray(job.proofTypes) ? job.proofTypes : [];
     const imgs = [];
@@ -20793,7 +20903,10 @@ function bindAppEvents(root) {
       }
     }
     const extraNote = root.querySelector("#job-proof-note")?.value.trim() || "";
-    const note = [...textProofs, extraNote].filter(Boolean).join("\n") || "Screenshot proof submitted";
+    const rawNote = [...textProofs, extraNote].filter(Boolean).join("\n") || "Screenshot proof submitted";
+    const note = rawNote.length < 2 ? `${rawNote} proof` : rawNote;
+    const rewardInt = Math.max(1, Math.round(Number(job.rewardPerSpot || 1)));
+    const workerName = String(state.profile?.name || state.user?.displayName || (state.isAdmin ? "Admin" : "User")).trim().slice(0, 80) || "User";
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
@@ -20801,14 +20914,14 @@ function bindAppEvents(root) {
       const batch = writeBatch(db);
       const subData = {
         jobId: job.id,
-        jobTitle: String(job.title).slice(0, 120),
+        jobTitle: String(job.title || "Micro Job").slice(0, 120),
         jobCreatorUid: job.creatorUid,
         jobCreatorRole: job.creatorRole === "ADMIN" ? "ADMIN" : "USER",
         category: job.category || "OTHER",
         workerUid: state.user.uid,
-        workerName: String(state.profile.name || "User").slice(0, 80),
+        workerName,
         workProof: note.slice(0, 800),
-        rewardAmount: Number(job.rewardPerSpot || 1),
+        rewardAmount: rewardInt,
         status: "PENDING",
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
@@ -20821,9 +20934,9 @@ function bindAppEvents(root) {
       batch.set(doc(db, "transactions", `mjob_${subId}`), {
         userId: state.user.uid,
         type: "EARNING",
-        amount: Number(job.rewardPerSpot || 1),
+        amount: rewardInt,
         amountPoisha: 0,
-        title: `My Jobs: ${String(job.title).slice(0, 70)}`,
+        title: `My Jobs: ${String(job.title || "Micro Job").slice(0, 70)}`,
         description: "Submitted for review",
         method: "MICRO_JOB",
         referenceId: subId,
@@ -20832,11 +20945,19 @@ function bindAppEvents(root) {
         updatedAt: serverTimestamp()
       });
       await batch.commit();
-      showToast("কাজ জমা হয়েছে! অনুমোদনের পর টাকা মূল ব্যালেন্সে যোগ হবে।");
+      state.returnToAdminJobs = false;
+      const msg = job.creatorRole === "USER"
+        ? `কাজ জমা হয়েছে! প্রুফটি ${job.creatorName || "ইউজার"}-এর কাছে পাঠানো হয়েছে।`
+        : "কাজ জমা হয়েছে! অনুমোদনের পর টাকা মূল ব্যালেন্সে যোগ হবে।";
+      showToast(msg);
       state.jobHistoryTab = "submitted";
       openSubView("job_history");
     } catch (err) {
-      showToast(err?.message || "কাজ জমা দেওয়া যায়নি।", true);
+      console.error("[job_submit_error]", { uid: state.user?.uid, jobId: job.id, creatorRole: job.creatorRole, code: err?.code, message: err?.message });
+      const friendly = err?.code === "permission-denied"
+        ? "কাজ জমা দেওয়া যায়নি। আপনি হয়তো আগেই জমা দিয়েছেন অথবা কাজটি এখন বন্ধ আছে।"
+        : (err?.message || "কাজ জমা দেওয়া যায়নি।");
+      showToast(friendly, true);
       btn.disabled = false;
     }
   });

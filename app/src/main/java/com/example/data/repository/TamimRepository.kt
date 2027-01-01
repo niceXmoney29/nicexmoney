@@ -1593,6 +1593,30 @@ class TamimRepository(
                 if (adminNote.isNotBlank()) wdUpdate["adminNote"] = adminNote.trim().take(300)
                 tx.update(wdRef, wdUpdate)
 
+                if (complete) {
+                    val rawName = withdrawal.userName.trim().ifBlank { "User" }
+                    val initial = rawName.first().toString().take(4)
+                    val masked = if (rawName.length <= 2) "$rawName ***" else "${rawName.take(3)}***"
+                    val methodUpper = withdrawal.method.uppercase()
+                    val methodLabel = when {
+                        methodUpper == "NAGAD" -> "Nagad personal"
+                        methodUpper == "BKASH" -> "Bkash personal"
+                        methodUpper.startsWith("RECHARGE_") -> "Mobile Recharge (${methodUpper.removePrefix("RECHARGE_")})"
+                        else -> methodUpper.ifBlank { "Bkash personal" }
+                    }
+                    val proofRef = db.collection("payment_proofs").document(withdrawal.id)
+                    tx.set(
+                        proofRef,
+                        mapOf(
+                            "initial" to initial,
+                            "maskedName" to masked.take(24),
+                            "method" to methodLabel.take(40),
+                            "amount" to withdrawal.amount.coerceIn(1L, 1_000_000L),
+                            "paidAt" to FieldValue.serverTimestamp()
+                        )
+                    )
+                }
+
                 matchingTxs.documents.forEach { txDoc ->
                     tx.update(
                         txDoc.reference,
@@ -2706,17 +2730,28 @@ class TamimRepository(
                 .map { it.take(155_000) }
                 .take(3)
             require(cleanImages.isNotEmpty()) { "প্রুফ হিসেবে স্ক্রিনশট দিন" }
-            val cleanProof = workProof.trim().ifBlank {
+            val rawProof = workProof.trim().ifBlank {
                 "${cleanImages.size} screenshot proof(s) attached"
             }.take(800)
+            val cleanProof = if (rawProof.length < 2) "$rawProof proof" else rawProof
             require(job.status == "ACTIVE" && job.remainingSpots > 0L) { "এই জবটিতে আর খালি স্পট নেই" }
             if (job.creatorRole != "ADMIN" && job.creatorUid == uid) {
                 throw IllegalArgumentException("নিজের পোস্ট করা জবে কাজ জমা দেওয়া যাবে না")
             }
 
             val subRef = db.collection("micro_job_submissions").document(submissionId)
-            val existing = subRef.get().await()
-            if (existing.exists()) {
+            val alreadyExists = try {
+                subRef.get().await().exists()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+                if (e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                    false
+                } else {
+                    throw e
+                }
+            }
+            if (alreadyExists) {
                 throw IllegalStateException("আপনি ইতিমধ্যেই এই কাজটি জমা দিয়েছেন")
             }
 
@@ -2725,6 +2760,7 @@ class TamimRepository(
                 "jobId" to job.id,
                 "jobTitle" to job.title.trim().take(120),
                 "jobCreatorUid" to job.creatorUid,
+                "jobCreatorRole" to (if (job.creatorRole == "ADMIN") "ADMIN" else "USER"),
                 "category" to job.parsedCategory.name,
                 "workerUid" to uid,
                 "workerName" to user.name.ifBlank { "Member" }.take(80),

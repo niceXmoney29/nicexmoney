@@ -886,6 +886,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    function isValidPaymentProof(data) {
+      return data.initial is string && data.initial.size() >= 1 && data.initial.size() <= 4 &&
+             data.maskedName is string && data.maskedName.size() >= 1 && data.maskedName.size() <= 24 &&
+             data.method is string && data.method.size() >= 1 && data.method.size() <= 40 &&
+             data.amount is int && data.amount >= 1 && data.amount <= 1000000 &&
+             isValidTimestamp(data.paidAt);
+    }
+
+    match /payment_proofs/{proofId} {
+      allow get: if isValidId(proofId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update: if isAdmin() && isValidId(proofId) && isValidPaymentProof(incoming()) &&
+                               incoming().keys().hasAll(['initial', 'maskedName', 'method', 'amount', 'paidAt']) &&
+                               incoming().keys().hasOnly(['initial', 'maskedName', 'method', 'amount', 'paidAt']);
+      allow delete: if isAdmin() && isValidId(proofId);
+    }
+
     match /notices/{noticeId} {
       allow get: if isSignedIn() && isValidId(noticeId);
       allow list: if isSignedIn();
@@ -1412,11 +1429,16 @@ service cloud.firestore {
 
     match /micro_job_submissions/{submissionId} {
       allow get: if isValidId(submissionId) && isSignedIn() && (
-                      existing().workerUid == request.auth.uid ||
-                      existing().get('jobCreatorUid', '') == request.auth.uid ||
-                      (exists(/databases/$(database)/documents/micro_jobs/$(existing().jobId)) &&
-                       get(/databases/$(database)/documents/micro_jobs/$(existing().jobId)).data.creatorUid == request.auth.uid) ||
-                      (isAdmin() && isAdminCreatedJob(existing().jobId))
+                      (resource == null &&
+                       submissionId.size() > request.auth.uid.size() + 1 &&
+                       submissionId[0:request.auth.uid.size() + 1] == request.auth.uid + '_') ||
+                      (resource != null && (
+                        existing().workerUid == request.auth.uid ||
+                        existing().get('jobCreatorUid', '') == request.auth.uid ||
+                        (exists(/databases/$(database)/documents/micro_jobs/$(existing().jobId)) &&
+                         get(/databases/$(database)/documents/micro_jobs/$(existing().jobId)).data.creatorUid == request.auth.uid) ||
+                        (isAdmin() && isAdminCreatedJob(existing().jobId))
+                      ))
                     );
       allow list: if isSignedIn() && (
                        resource.data.workerUid == request.auth.uid ||
