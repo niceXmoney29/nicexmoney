@@ -891,15 +891,26 @@ service cloud.firestore {
              data.maskedName is string && data.maskedName.size() >= 1 && data.maskedName.size() <= 24 &&
              data.method is string && data.method.size() >= 1 && data.method.size() <= 40 &&
              data.amount is int && data.amount >= 1 && data.amount <= 1000000 &&
+             (!('status' in data) || data.status in ['PENDING', 'COMPLETED']) &&
              isValidTimestamp(data.paidAt);
     }
 
     match /payment_proofs/{proofId} {
       allow get: if isValidId(proofId) && isSignedIn();
       allow list: if isSignedIn();
-      allow create, update: if isAdmin() && isValidId(proofId) && isValidPaymentProof(incoming()) &&
-                               incoming().keys().hasAll(['initial', 'maskedName', 'method', 'amount', 'paidAt']) &&
-                               incoming().keys().hasOnly(['initial', 'maskedName', 'method', 'amount', 'paidAt']);
+      allow create: if isValidId(proofId) && isValidPaymentProof(incoming()) &&
+                       incoming().keys().hasAll(['initial', 'maskedName', 'method', 'amount', 'paidAt']) &&
+                       incoming().keys().hasOnly(['initial', 'maskedName', 'method', 'amount', 'paidAt', 'status']) && (
+                         isAdmin() ||
+                         (isSignedIn() && isActiveUserAccount(request.auth.uid) &&
+                          existsAfter(/databases/$(database)/documents/withdrawals/$(proofId)) &&
+                          getAfter(/databases/$(database)/documents/withdrawals/$(proofId)).data.userId == request.auth.uid &&
+                          incoming().amount == getAfter(/databases/$(database)/documents/withdrawals/$(proofId)).data.amount &&
+                          incoming().get('status', 'COMPLETED') == 'PENDING')
+                       );
+      allow update: if isAdmin() && isValidId(proofId) && isValidPaymentProof(incoming()) &&
+                       incoming().keys().hasAll(['initial', 'maskedName', 'method', 'amount', 'paidAt']) &&
+                       incoming().keys().hasOnly(['initial', 'maskedName', 'method', 'amount', 'paidAt', 'status']);
       allow delete: if isAdmin() && isValidId(proofId);
     }
 

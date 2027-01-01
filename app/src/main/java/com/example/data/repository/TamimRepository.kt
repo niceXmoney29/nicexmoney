@@ -630,6 +630,25 @@ class TamimRepository(
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
                 )
+
+                val rawName = user.name.trim().ifBlank { "Member" }
+                val masked = if (rawName.length <= 2) "$rawName ***" else "${rawName.take(3)}***"
+                val methodLabel = when (method.name.uppercase()) {
+                    "NAGAD" -> "Nagad personal"
+                    "BKASH" -> "Bkash personal"
+                    else -> method.name
+                }
+                tx.set(
+                    db.collection("payment_proofs").document(wdId),
+                    mapOf(
+                        "initial" to rawName.first().toString().take(4),
+                        "maskedName" to masked.take(24),
+                        "method" to methodLabel.take(40),
+                        "amount" to amount.coerceIn(1L, 1_000_000L),
+                        "status" to "PENDING",
+                        "paidAt" to FieldValue.serverTimestamp()
+                    )
+                )
             }.await()
             Result.success(Unit)
         } catch (e: CancellationException) {
@@ -712,6 +731,21 @@ class TamimRepository(
                         "status" to "PENDING",
                         "createdAt" to FieldValue.serverTimestamp(),
                         "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+
+                val rawName = user.name.trim().ifBlank { "Member" }
+                val masked = if (rawName.length <= 2) "$rawName ***" else "${rawName.take(3)}***"
+                val methodLabel = "Mobile Recharge (${operatorCode.removePrefix("RECHARGE_")})"
+                tx.set(
+                    db.collection("payment_proofs").document(wdId),
+                    mapOf(
+                        "initial" to rawName.first().toString().take(4),
+                        "maskedName" to masked.take(24),
+                        "method" to methodLabel.take(40),
+                        "amount" to amount.coerceIn(1L, 1_000_000L),
+                        "status" to "PENDING",
+                        "paidAt" to FieldValue.serverTimestamp()
                     )
                 )
             }.await()
@@ -1593,6 +1627,7 @@ class TamimRepository(
                 if (adminNote.isNotBlank()) wdUpdate["adminNote"] = adminNote.trim().take(300)
                 tx.update(wdRef, wdUpdate)
 
+                val proofRef = db.collection("payment_proofs").document(withdrawal.id)
                 if (complete) {
                     val rawName = withdrawal.userName.trim().ifBlank { "User" }
                     val initial = rawName.first().toString().take(4)
@@ -1604,7 +1639,6 @@ class TamimRepository(
                         methodUpper.startsWith("RECHARGE_") -> "Mobile Recharge (${methodUpper.removePrefix("RECHARGE_")})"
                         else -> methodUpper.ifBlank { "Bkash personal" }
                     }
-                    val proofRef = db.collection("payment_proofs").document(withdrawal.id)
                     tx.set(
                         proofRef,
                         mapOf(
@@ -1612,9 +1646,12 @@ class TamimRepository(
                             "maskedName" to masked.take(24),
                             "method" to methodLabel.take(40),
                             "amount" to withdrawal.amount.coerceIn(1L, 1_000_000L),
+                            "status" to "COMPLETED",
                             "paidAt" to FieldValue.serverTimestamp()
                         )
                     )
+                } else {
+                    tx.delete(proofRef)
                 }
 
                 matchingTxs.documents.forEach { txDoc ->

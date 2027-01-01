@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231p";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231q";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +56,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231p", { updateViaCache: "none" })
+    .register("sw.js?v=20261231q", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -4298,15 +4298,29 @@ function formatProofMethod(method) {
 const _syncedPaymentProofIds = new Set();
 async function syncCompletedWithdrawalsToPaymentProofs() {
   if (!state.isAdmin || !Array.isArray(state.adminWithdrawals) || !state.adminWithdrawals.length) return;
-  const existingIds = new Set((state.paymentProofs || []).map((p) => p.id));
-  const missing = state.adminWithdrawals.filter(
-    (w) => w && w.id && w.status === "COMPLETED" && !existingIds.has(w.id) && !_syncedPaymentProofIds.has(w.id)
-  );
-  if (!missing.length) return;
-  for (const w of missing.slice(0, 40)) {
+  const proofById = new Map((state.paymentProofs || []).map((p) => [p.id, p]));
+  for (const w of state.adminWithdrawals.slice(0, 80)) {
+    if (!w || !w.id) continue;
+    const wStatus = String(w.status || "PENDING").toUpperCase();
+    const existing = proofById.get(w.id);
+
+    if (wStatus === "REJECTED") {
+      if (existing && !_syncedPaymentProofIds.has(`del_${w.id}`)) {
+        _syncedPaymentProofIds.add(`del_${w.id}`);
+        try { await deleteDoc(doc(db, "payment_proofs", w.id)); } catch { _syncedPaymentProofIds.delete(`del_${w.id}`); }
+      }
+      continue;
+    }
+
+    const desiredStatus = wStatus === "COMPLETED" ? "COMPLETED" : "PENDING";
+    const existingStatus = existing ? String(existing.status || "COMPLETED").toUpperCase() : "";
+    if (existing && existingStatus === desiredStatus) continue;
+
+    const key = `${w.id}_${desiredStatus}`;
+    if (_syncedPaymentProofIds.has(key)) continue;
     const amt = Math.max(1, Math.round(Number(w.amount || 0)));
     if (!amt) continue;
-    _syncedPaymentProofIds.add(w.id);
+    _syncedPaymentProofIds.add(key);
     const rawName = String(w.userName || "User").trim() || "User";
     try {
       await setDoc(doc(db, "payment_proofs", w.id), {
@@ -4314,10 +4328,11 @@ async function syncCompletedWithdrawalsToPaymentProofs() {
         maskedName: maskPayoutName(rawName).slice(0, 24),
         method: formatProofMethod(w.method).slice(0, 40),
         amount: Math.min(1000000, amt),
+        status: desiredStatus,
         paidAt: w.updatedAt || w.createdAt || serverTimestamp()
       });
     } catch (err) {
-      _syncedPaymentProofIds.delete(w.id);
+      _syncedPaymentProofIds.delete(key);
       console.warn("[payment_proof_sync]", w.id, err?.code || err?.message);
     }
   }
@@ -4345,20 +4360,25 @@ function renderPaymentProofView() {
   const totalAmount = PAYMENT_PROOF_BASE_AMOUNT + liveSum;
   const totalCount = PAYMENT_PROOF_BASE_COUNT + liveRaw.length;
 
-  const liveEntries = liveRaw.slice(0, 60).map((p) => ({
-    initial: String(p.initial || "U").slice(0, 2),
-    name: String(p.maskedName || "Us***"),
-    method: String(p.method || "Bkash personal"),
-    dateLabel: formatProofDate(p.paidAt, isBn),
-    amount: Math.max(0, Math.round(Number(p.amount || 0)))
-  }));
+  const liveEntries = liveRaw.slice(0, 80).map((p) => {
+    const st = String(p.status || "COMPLETED").toUpperCase();
+    return {
+      initial: String(p.initial || "U").slice(0, 2),
+      name: String(p.maskedName || "Us***"),
+      method: String(p.method || "Bkash personal"),
+      dateLabel: formatProofDate(p.paidAt, isBn),
+      amount: Math.max(0, Math.round(Number(p.amount || 0))),
+      status: st
+    };
+  });
 
   const showcaseEntries = PAYMENT_PROOF_SHOWCASE.map((item) => ({
     initial: item.initial,
     name: item.name,
     method: item.method,
     dateLabel: isBn ? item.dateBn : item.dateEn,
-    amount: item.amount
+    amount: item.amount,
+    status: "COMPLETED"
   }));
 
   const entries = [...liveEntries, ...showcaseEntries];
@@ -4386,16 +4406,21 @@ function renderPaymentProofView() {
       </section>
 
       <div class="nx-pp-list">
-        ${entries.map((entry) => `
+        ${entries.map((entry) => {
+          const isPending = entry.status === "PENDING";
+          const statusTag = isPending
+            ? `<span style="display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:0.68rem;font-weight:800;">${isBn ? "পেন্ডিং" : "Pending"}</span>`
+            : `<span style="display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;background:#dcfce7;color:#166534;font-size:0.68rem;font-weight:800;">${isBn ? "সম্পন্ন" : "Paid"}</span>`;
+          return `
           <article class="nx-pp-card">
             <div class="nx-pp-avatar" aria-hidden="true">${escapeHtml(entry.initial)}</div>
             <div class="nx-pp-meta">
-              <div class="nx-pp-name">${escapeHtml(entry.name)}</div>
+              <div class="nx-pp-name">${escapeHtml(entry.name)}${statusTag}</div>
               <div class="nx-pp-sub">${escapeHtml(entry.method)}, ${escapeHtml(entry.dateLabel)}</div>
             </div>
             <div class="nx-pp-amt-pill nx-num">৳${entry.amount.toLocaleString("en-US")}</div>
-          </article>
-        `).join("")}
+          </article>`;
+        }).join("")}
       </div>
     </div>
   `;
@@ -7733,6 +7758,15 @@ async function submitWithdrawal(btn, method, account, amount) {
       status: "PENDING",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
+    });
+    const rawProofName = String(state.profile.name || "User").trim() || "User";
+    batch.set(doc(db, "payment_proofs", wdId), {
+      initial: rawProofName.charAt(0).slice(0, 4) || "U",
+      maskedName: maskPayoutName(rawProofName).slice(0, 24),
+      method: formatProofMethod(method).slice(0, 40),
+      amount: Math.min(1000000, Math.max(1, Math.round(Number(amount || 0)))),
+      status: "PENDING",
+      paidAt: serverTimestamp()
     });
     await batch.commit();
     return true;

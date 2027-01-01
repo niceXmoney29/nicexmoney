@@ -910,6 +910,7 @@ export function bindAdminEvents(root, ctx) {
             maskedName: String(masked).slice(0, 24),
             method: String(mLabel).slice(0, 40),
             amount: wdAmt,
+            status: "COMPLETED",
             paidAt: serverTimestamp()
           });
         } else if (act === "REJECTED") {
@@ -923,6 +924,7 @@ export function bindAdminEvents(root, ctx) {
               updatedAt: serverTimestamp()
             });
           }
+          batch.delete(doc(db, "payment_proofs", wdId));
         }
         const txMatch = (state.adminTransactions || []).find((t) => t.referenceId === wdId);
         if (txMatch) {
