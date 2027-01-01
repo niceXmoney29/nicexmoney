@@ -1765,31 +1765,39 @@ img {
 
 /* ---------- Live Update Ticker & Maintenance Overlay ---------- */
 .live-ticker-bar {
-  background: linear-gradient(90deg, #0f172a, #1e293b);
-  color: #ffffff;
-  font-size: 0.85rem;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.9rem;
   font-weight: 700;
-  padding: 8px 14px;
+  padding: 9px 14px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  text-align: center;
-  border-bottom: 2px solid var(--brand-crimson);
+  justify-content: flex-start;
+  gap: 11px;
+  text-align: left;
+  border-bottom: 1px solid #f1f5f9;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
-.live-ticker-badge {
-  background: var(--brand-crimson);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
+.live-ticker-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff0f5;
+  color: #ec0f65;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
 .live-ticker-text {
-  line-height: 1.35;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+  color: #1e293b;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
 }
 
 .maintenance-overlay {
@@ -4382,8 +4390,8 @@ body.app-mode {
   overflow: hidden;
   white-space: nowrap;
   position: relative;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%);
 }
 .apk-marquee-track {
   display: inline-flex;
@@ -4395,10 +4403,11 @@ body.app-mode {
 .apk-marquee-track span {
   display: inline-block;
   padding-right: 42px;
-  font-size: 0.98rem;
-  font-weight: 800;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
   color: #1e293b;
-  letter-spacing: 0.1px;
+  letter-spacing: 0.05px;
 }
 @keyframes apkMarqueeScroll {
   0% { transform: translateX(0); }
@@ -5327,7 +5336,7 @@ body.app-mode::before {
 .nx-helpline-fab {
   position: fixed;
   right: max(12px, calc((100vw - 720px) / 2 + 12px));
-  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(102px + env(safe-area-inset-bottom, 0px));
   z-index: 48;
   width: 60px;
   height: 60px;
@@ -6262,11 +6271,12 @@ body.app-mode::before {
 
 .nx-entry-close {
   position: absolute;
-  top: -18px;
-  right: -4px;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   background: rgba(255, 255, 255, 0.96);
   color: #4b0724;
@@ -6279,7 +6289,7 @@ body.app-mode::before {
   box-shadow: 0 6px 16px rgba(75, 7, 36, 0.14);
 }
 
-.nx-entry-close:active { transform: scale(0.95); }
+.nx-entry-close:active { transform: translateY(-50%) scale(0.95); }
 
 .nx-entry-banner-wrap {
   position: relative;
@@ -6301,14 +6311,14 @@ body.app-mode::before {
 
 .nx-entry-banner-brand {
   position: absolute;
-  top: 4px;
-  left: 6px;
+  top: 6px;
+  left: 10px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 0.62rem;
-  font-weight: 900;
+  font-size: 0.72rem;
+  font-weight: 800;
   letter-spacing: -0.02em;
   color: #4b0724;
   line-height: 1.1;
@@ -6322,32 +6332,39 @@ body.app-mode::before {
 }
 
 .nx-entry-title {
-  font-size: 1.78rem;
-  font-weight: 900;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.56rem;
+  font-weight: 800;
   color: #4b0724;
-  letter-spacing: -0.02em;
-  margin: 0 0 10px;
-  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0 0 8px;
+  line-height: 1.25;
 }
 
 .nx-entry-msg {
-  font-size: 1rem;
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.95rem;
   font-weight: 600;
-  color: #5b2b3e;
-  line-height: 1.62;
-  margin: 0 4px 22px;
+  color: #4b1d30;
+  line-height: 1.65;
+  margin: 0 4px 20px;
+  text-align: center;
+  text-wrap: pretty;
 }
 
 .nx-entry-tg-btn {
   width: 100%;
   height: 54px;
+  padding: 0 18px;
   border-radius: 16px;
   border: none;
   background: linear-gradient(180deg, #ff1772 0%, #e1005a 58%, #c8004e 100%);
   color: #ffffff;
-  font-size: 1.08rem;
-  font-weight: 800;
-  display: inline-flex;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -6361,15 +6378,29 @@ body.app-mode::before {
 .nx-entry-tg-btn:active { transform: scale(0.98); }
 
 .nx-entry-tg-ico {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: #ffffff;
   color: #e1005a;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  line-height: 0;
   flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(120, 0, 46, 0.16);
+}
+
+.nx-entry-tg-ico svg {
+  display: block;
+  transform: translate(-1px, 0.5px);
+}
+
+.nx-entry-tg-text {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .nx-entry-socials {
@@ -10958,91 +10989,113 @@ button:not(:disabled):active {
 }
 
 .mj-job-list .job-card {
-  background: linear-gradient(180deg, #f8fbff 0%, #dce9fc 100%) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
-  border-left: 1.5px solid rgba(255, 255, 255, 0.95) !important;
-  border-radius: 20px !important;
-  padding: 15px 14px !important;
-  box-shadow: 0 3px 0 #c9dcf9, 0 10px 22px rgba(30, 64, 175, 0.08) !important;
-  gap: 12px;
+  background: linear-gradient(180deg, #f8fbff 0%, #e4efff 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96) !important;
+  border-left: 5px solid #e6005c !important;
+  border-radius: 22px !important;
+  padding: 15px 16px 15px 14px !important;
+  box-shadow: 0 3px 0 #c6dcfa, 0 8px 20px rgba(30, 64, 175, 0.09) !important;
+  gap: 13px;
 }
 
 .mj-job-list .job-card-icon {
-  width: 52px !important;
-  height: 52px !important;
+  width: 56px !important;
+  height: 56px !important;
   border-radius: 50% !important;
-  background: #fde7f0 !important;
-  border: 1.5px dashed #f4a3c2 !important;
-  color: #ec0f65 !important;
-  box-shadow: none !important;
+  background: linear-gradient(145deg, #f0126b 0%, #e6005c 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 14px rgba(230, 0, 92, 0.24) !important;
 }
 
 .mj-job-list .job-card-icon.is-done {
-  background: #fde7f0 !important;
-  border: 1.5px dashed #f4a3c2 !important;
-  color: #ec0f65 !important;
+  background: linear-gradient(145deg, #f0126b 0%, #e6005c 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
 }
 
 .mj-job-list .job-card-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
 }
 
 .mj-job-list .job-card-title {
-  color: #1e293b !important;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  color: #c8004e !important;
   font-size: 1.02rem;
   font-weight: 800;
 }
 
 .mj-job-list .reward-pill {
-  background: #fde7f0 !important;
-  color: #ec0f65 !important;
-  font-size: 0.9rem;
-  font-weight: 900 !important;
-  padding: 5px 12px;
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  background: #fff0f4 !important;
+  color: #c8004e !important;
+  font-size: 0.92rem;
+  font-weight: 800 !important;
+  padding: 5px 13px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .mj-job-list .spots-text {
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mj-job-list .spots-text svg {
   color: #64748b;
-  font-size: 0.84rem;
-  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .mj-job-list .job-card-progress {
-  width: 92px;
-  gap: 9px;
+  width: 96px;
+  gap: 10px;
 }
 
 .mj-job-list .job-card-progress strong {
-  color: #1e293b;
-  font-size: 0.94rem;
+  font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif;
+  color: #0f172a;
+  font-size: 0.96rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .mj-job-list .progress-track {
-  background: #edf2f7 !important;
-  height: 7px !important;
+  background: #ffffff !important;
+  height: 9px !important;
+  border-radius: 999px !important;
+  overflow: hidden;
 }
 
 .mj-job-list .progress-fill {
-  background: var(--brand-primary, #ec0f65) !important;
+  background: #e6005c !important;
+  border-radius: 999px !important;
 }
 
 @media (max-width: 390px) {
   .mj-job-list .job-card {
-    padding: 13px 11px !important;
+    padding: 13px 12px 13px 11px !important;
     gap: 10px;
   }
   .mj-job-list .job-card-icon {
-    width: 46px !important;
-    height: 46px !important;
+    width: 50px !important;
+    height: 50px !important;
+  }
+  .mj-job-list .job-card-icon svg {
+    width: 23px;
+    height: 23px;
   }
   .mj-job-list .job-card-progress {
-    width: 74px;
+    width: 78px;
   }
   .mj-job-list .reward-pill {
-    font-size: 0.82rem;
-    padding: 4px 9px;
+    font-size: 0.84rem;
+    padding: 4px 10px;
   }
 }
 

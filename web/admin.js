@@ -67,7 +67,7 @@ export function renderAdminView(state, helpers) {
         <div class="field-hint" style="margin-top:2px;">হোম পেজের একেবারে উপরের চলমান নোটিশ বারে দেখাবে (সর্বোচ্চ ৪০০ অক্ষর)।</div>
 
         <label class="form-label">২) রেফার পেজের স্ক্রলিং নোটিশ বার</label>
-        <textarea id="adm-refer-notice" class="plain-textarea" maxlength="400" placeholder="যেমন: বন্ধুদের রেফার করুন এবং প্রতিটি ডিপোজিটে ৫% কমিশন বোনাস নিন!">${escapeHtml(wp.referNoticeMessage ?? ac.referNoticeMessage ?? "")}</textarea>
+        <textarea id="adm-refer-notice" class="plain-textarea" maxlength="400" placeholder="যেমন: বন্ধুদের রেফার করুন এবং প্রতিটি ডিপোজিটে 10% কমিশন বোনাস নিন!">${escapeHtml(wp.referNoticeMessage ?? ac.referNoticeMessage ?? "")}</textarea>
         <div class="field-hint" style="margin-top:2px;">রেফার ও আয় পেজের উপরের চলমান নোটিশ বারে দেখাবে।</div>
 
         <label class="form-label">৩) জিমেইল সেল পেজের স্ক্রলিং নোটিশ বার</label>
@@ -225,7 +225,7 @@ export function renderAdminView(state, helpers) {
           </div>
           <div>
             <label class="form-label">রেফার কমিশন (%)</label>
-            <input type="number" id="adm-ref-pct" class="plain-input" min="0" max="50" value="${Number(ac.referralCommissionPercent ?? 5)}" />
+            <input type="number" id="adm-ref-pct" class="plain-input" min="0" max="50" value="${Number(ac.referralCommissionPercent ?? 10)}" />
           </div>
           <div>
             <label class="form-label">ম্যাক্স ডিপোজিট</label>
@@ -765,8 +765,8 @@ export function bindAdminEvents(root, ctx) {
 
             // Automatic Referral Commission Bonus on Deposit Approval (atomic increment, O(1) referral doc lookup)
             const refUid = String(u.referredByUid || "").trim();
-            const pctRaw = Number(state.appConfig?.referralCommissionPercent ?? state.webPublic?.referralCommissionPercent ?? 5);
-            const pct = Math.max(0, Math.min(50, Number.isFinite(pctRaw) ? pctRaw : 5));
+            const pctRaw = Number(state.appConfig?.referralCommissionPercent ?? state.webPublic?.referralCommissionPercent ?? 10);
+            const pct = Math.max(0, Math.min(50, Number.isFinite(pctRaw) ? pctRaw : 10));
             const commAmt = Math.floor((depAmt * pct) / 100);
             if (refUid && refUid !== dep.userId && commAmt >= 1) {
               const refSnap = await getDoc(doc(db, "users", refUid));

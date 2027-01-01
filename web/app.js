@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231h";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231k";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +56,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231h", { updateViaCache: "none" })
+    .register("sw.js?v=20261231k", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -187,7 +187,7 @@ const state = {
     minDeposit: 500,
     maxDeposit: 100000,
     minWithdraw: 100,
-    referralCommissionPercent: 5,
+    referralCommissionPercent: 10,
     referralBaseUrl: cfg.inviteUrl || "https://nicexmoney.nicex.workers.dev",
     websiteUrl: cfg.publicUrl || "https://nicexmoney.netlify.app/",
     referNoticeMessage: "",
@@ -1347,10 +1347,10 @@ function openApkNoticeModal(forceShow = false) {
     ? safeUrl(wp.whatsappUrl)
     : `https://wa.me/${rawPhone.startsWith("88") ? rawPhone : `88${rawPhone || "01954421577"}`}`;
   const ytUrl = safeUrl(wp.youtubeUrl || "https://www.youtube.com/");
-  const pTitle = wp.popupTitle || (isBn ? "জরুরী নোটিশ!" : "Important Notice!");
+  const pTitle = wp.popupTitle || (isBn ? "জরুরি নোটিশ!" : "Important Notice!");
   const pMsg = wp.popupMessage || (isBn
-    ? "আমাদের ওয়েবসাইটে কাজ করতে চাইলে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের গ্রুপ ও চ্যানেলে যুক্ত হন।"
-    : "To work on our website and get all payment updates first, please join our official group and channel.");
+    ? "আমাদের ওয়েবসাইটে কাজ করতে এবং সকল পেমেন্ট আপডেট সবার আগে পেতে অবশ্যই আমাদের অফিসিয়াল টেলিগ্রাম গ্রুপ ও চ্যানেলে যুক্ত হন।"
+    : "To work on our website and get all payment updates first, please join our official Telegram group and channel.");
   const pBtnRaw = wp.popupButtonText || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
   const pBtn = String(pBtnRaw).replace(/[\u{2708}\u{FE0F}\u{1F680}\u{1F4E8}\u{1F4E4}\u{1F514}]/gu, "").trim() || (isBn ? "টেলিগ্রামে যুক্ত হন" : "Join Telegram");
 
@@ -1377,9 +1377,9 @@ function openApkNoticeModal(forceShow = false) {
 
         <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="nx-entry-tg-btn" data-close-modal>
           <span class="nx-entry-tg-ico" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6c.3-.9-.5-1.7-1.4-1.3L2.8 10.6c-1 .4-.9 1.8.1 2.1l4.5 1.4 1.8 5.4c.3.9 1.4 1.1 2 .4l2.6-2.8 4.6 3.4c.8.6 2 .2 2.2-.8L21.9 4.6zM9.2 13.7l8.3-5.2-6.4 6.8-.3 2.7-1.6-4.3z"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
           </span>
-          <span>${escapeHtml(pBtn)}</span>
+          <span class="nx-entry-tg-text">${escapeHtml(pBtn)}</span>
         </a>
 
         <div class="nx-entry-socials">
@@ -2030,8 +2030,8 @@ function renderScrollingNoticeBar(scope = "home") {
   if (scope === "refer") {
     const customRefer = String(wp.referNoticeMessage || "").trim();
     noticeMsg = customRefer || (isBn
-      ? "বন্ধুদের রেফার করুন! আপনার বন্ধু ডিপোজিট করলেই পাবেন সরাসরি ৫% কমিশন বোনাস। আনলিমিটেড রেফার করে প্রতিদিন আয় বাড়ান!"
-      : "Refer friends and earn 5% commission bonus on every deposit! Invite unlimited friends and boost your daily income.");
+      ? "বন্ধুদের রেফার করুন! আপনার বন্ধু ডিপোজিট করলেই পাবেন সরাসরি 10% কমিশন বোনাস। আনলিমিটেড রেফার করে প্রতিদিন আয় বাড়ান!"
+      : "Refer friends and earn 10% commission bonus on every deposit! Invite unlimited friends and boost your daily income.");
   } else if (scope === "gmail") {
     const customGmail = String(wp.gmailNoticeMessage || "").trim();
     noticeMsg = customGmail || (isBn
@@ -2106,11 +2106,6 @@ function renderHomeView() {
       svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A3 3 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"/></svg>`
     },
     {
-      action: "deposit",
-      label: isBn ? "ডিপোজিট" : "Deposit",
-      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M17 12h4v4h-4a2 2 0 0 1 0-4z"/></svg>`
-    },
-    {
       action: "jobs",
       label: isBn ? "মাইক্রো জব" : "Micro Job",
       svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>`
@@ -2174,21 +2169,6 @@ function renderHomeView() {
       action: "instagram",
       label: isBn ? "ইনস্টাগ্রাম সেল" : "Instagram Sell",
       svg: `<svg width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="nx-ig-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#FD5949"/><stop offset="50%" stop-color="#D6249F"/><stop offset="100%" stop-color="#285AEB"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="url(#nx-ig-g)"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="#fff"/></svg>`
-    },
-    {
-      action: "withdraw",
-      label: isBn ? "উইথড্র" : "Withdraw",
-      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>`
-    },
-    {
-      action: "daily_quiz",
-      label: isBn ? "কুইজ" : "Quiz",
-      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
-    },
-    {
-      action: "transactions",
-      label: isBn ? "হিস্ট্রি" : "History",
-      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`
     }
   ];
 
@@ -2524,7 +2504,7 @@ function renderBonusView() {
   const isBn = state.lang !== "en";
   const p = state.profile || {};
   const wp = { ...state.appConfig, ...state.webPublic };
-  const refPct = Number(wp.referralCommissionPercent ?? 5);
+  const refPct = Number(wp.referralCommissionPercent ?? 10);
   const today = todayDateStr();
   const playedToday = p.quizLastDate === today;
   const bonusPoisha = getTotalBonusEarnedPoisha();
@@ -2865,7 +2845,7 @@ function renderJobsView() {
           const isSubmitted = submittedJobIds.has(job.id);
           return `
             <button type="button" class="job-card ${isSubmitted ? "is-done" : ""}" data-open-job="${escapeHtml(job.id)}">
-              <span class="job-card-icon ${isSubmitted ? "is-done" : ""}" aria-hidden="true">${isSubmitted ? APK_SVG.checkCircle : APK_SVG.rocket}</span>
+              <span class="job-card-icon ${isSubmitted ? "is-done" : ""}" aria-hidden="true">${isSubmitted ? APK_SVG.checkCircle : APK_SVG.bolt}</span>
               <div class="job-card-body">
                 <div class="job-card-title">${escapeHtml(job.title)}</div>
                 <div class="job-card-meta">
@@ -2917,7 +2897,7 @@ function renderTeamView() {
   const activeTeamId = getSavedActiveTeamId();
   const activeTeam = TEAM_TIERS.find((t) => t.id === activeTeamId && totalRefs >= t.target) || null;
   const wp = { ...state.appConfig, ...state.webPublic };
-  const depCommPct = Number(wp.referralCommissionPercent ?? 5);
+  const depCommPct = Number(wp.referralCommissionPercent ?? 10);
 
   const networkSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 7v4m0 0-5 3m5-3 5 3m-5-3v0M5 17a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm14 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm-7 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg>`;
   const usersSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`;
@@ -3675,7 +3655,6 @@ function renderDepositView() {
             <li>${isBn ? "সঠিক <strong>TrxID</strong> ও প্রেরক নম্বর দিন; ভুয়া তথ্য দিলে অ্যাকাউন্ট বাতিল হবে।" : "Submit a valid <strong>TrxID</strong> and sender number; fake requests are rejected."}</li>
             <li>${isBn ? `ডিপোজিট সীমা: <strong class="nx-num">৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • অ্যাডমিন যাচাইয়ের পর ব্যালেন্স যোগ হবে।` : `Limits: <strong class="nx-num">৳${minDep.toLocaleString("en-US")} – ৳${maxDep.toLocaleString("en-US")}</strong> • Credited after admin verification.`}</li>
           </ul>
-          <div class="nx-dep-ref-chip">${CHECK_SVG}<span>${isBn ? "রেফার বোনাস: বন্ধু ডিপোজিটে <span class=\"nx-num\">5%</span> কমিশন (<span class=\"nx-num\">৳1,000</span>-এ <span class=\"nx-num\">৳50</span> বোনাস)!" : "Refer Bonus: 5% commission on friend deposits (৳50 per ৳1,000)!"}</span></div>
         </div>
       </div>
 
@@ -5112,7 +5091,7 @@ function renderSocialOfflineView() {
         <div class="nx-offline-help-label">${isBn ? "প্রয়োজনে যোগাযোগ করুন" : "Need help? Contact us"}</div>
         <div class="nx-offline-socials">
           <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener" class="nx-offline-soc-btn" aria-label="Telegram">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6c.3-.9-.5-1.7-1.4-1.3L2.8 10.6c-1 .4-.9 1.8.1 2.1l4.5 1.4 1.8 5.4c.3.9 1.4 1.1 2 .4l2.6-2.8 4.6 3.4c.8.6 2 .2 2.2-.8L21.9 4.6zM9.2 13.7l8.3-5.2-6.4 6.8-.3 2.7-1.6-4.3z"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
           </a>
           <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener" class="nx-offline-soc-btn" aria-label="YouTube">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.44A2.75 2.75 0 0 0 2.42 7.19C2 8.9 2 12 2 12s0 3.1.42 4.81a2.75 2.75 0 0 0 1.94 1.95c1.71.44 7.64.44 7.64.44s5.93 0 7.64-.44a2.75 2.75 0 0 0 1.94-1.95C22 15.1 22 12 22 12s0-3.1-.42-4.81zM10 15.1V8.9l5.2 3.1-5.2 3.1z"/></svg>
@@ -5133,7 +5112,8 @@ function renderReferView() {
   const isBn = state.lang !== "en";
   const code = state.profile.referralCode || "";
   const link = getReferralLink(code);
-  const commPct = Number(state.appConfig.referralCommissionPercent || 5);
+  const commPct = Number(state.appConfig.referralCommissionPercent ?? 10);
+  const sampleBonus = Math.round((1000 * commPct) / 100);
   const totalRefIncome = state.referrals.reduce((s, r) => s + Number(r.commissionAmount || 0), 0);
   const shareMsg = isBn
     ? `nice X money-তে যোগ দিন এবং আয় করুন! রেফার কোড: ${code} • ${link}`
@@ -5149,8 +5129,8 @@ function renderReferView() {
       <h2 style="font-size:1.3rem;font-weight:900;color:#0f172a;margin:0 0 6px;">${isBn ? "রেফার করুন এবং আয় করুন" : "Refer Friends & Earn"}</h2>
       <p style="font-size:0.88rem;font-weight:600;color:#475569;line-height:1.5;margin:0;">
         ${isBn
-          ? `আপনার বন্ধু ডিপোজিট করলেই পাবেন <strong class="nx-num">${commPct}%</strong> কমিশন (যেমন <strong class="nx-num">৳1,000</strong> ডিপোজিটে সরাসরি <strong class="nx-num">৳50</strong> বোনাস)!`
-          : `Earn <strong class="nx-num">${commPct}%</strong> commission on every friend's deposit (<strong class="nx-num">৳50</strong> bonus per <strong class="nx-num">৳1,000</strong> deposit)!`}
+          ? `আপনার বন্ধু ডিপোজিট করলেই পাবেন <strong class="nx-num">${commPct}%</strong> কমিশন (যেমন <strong class="nx-num">৳1,000</strong> ডিপোজিটে সরাসরি <strong class="nx-num">৳${sampleBonus}</strong> বোনাস)!`
+          : `Earn <strong class="nx-num">${commPct}%</strong> commission on every friend's deposit (<strong class="nx-num">৳${sampleBonus}</strong> bonus per <strong class="nx-num">৳1,000</strong> deposit)!`}
       </p>
     </div>
 
@@ -5231,8 +5211,8 @@ function renderReferView() {
         <div>
           <h4>${isBn ? "বোনাস বুঝে নিন!" : "Claim Your Bonus!"}</h4>
           <p>${isBn
-            ? `আপনার বন্ধু ডিপোজিট করার সাথে সাথেই আপনি পাবেন <strong class="nx-num">${commPct}%</strong> কমিশন — যেমন <strong class="nx-num">৳1,000</strong> ডিপোজিট করলে সরাসরি <strong class="nx-num">৳50</strong> আপনার ব্যালেন্সে যোগ হবে!`
-            : `As soon as your friend deposits, you receive <strong class="nx-num">${commPct}%</strong> commission — for example, <strong class="nx-num">৳50</strong> bonus for every <strong class="nx-num">৳1,000</strong> deposit!`}</p>
+            ? `আপনার বন্ধু ডিপোজিট করার সাথে সাথেই আপনি পাবেন <strong class="nx-num">${commPct}%</strong> কমিশন — যেমন <strong class="nx-num">৳1,000</strong> ডিপোজিট করলে সরাসরি <strong class="nx-num">৳${sampleBonus}</strong> আপনার ব্যালেন্সে যোগ হবে!`
+            : `As soon as your friend deposits, you receive <strong class="nx-num">${commPct}%</strong> commission — for example, <strong class="nx-num">৳${sampleBonus}</strong> bonus for every <strong class="nx-num">৳1,000</strong> deposit!`}</p>
         </div>
       </div>
     </div>
@@ -5365,7 +5345,6 @@ function renderProfileView() {
         </div>
       </label>
       <input type="file" id="prof-avatar-input" accept="image/*" style="display:none;" />
-      <div class="nx-prof-avatar-hint">${isBn ? "ছবি লাগাতে/বদলাতে ট্যাপ করুন" : "Tap photo to upload"}</div>
       <div class="nx-prof-name-row">
         <span class="nx-prof-name-text">${escapeHtml(p.name)}</span>
         <span class="nx-prof-verified-ico" title="${isBn ? "ভেরিফাইড" : "Verified"}">
