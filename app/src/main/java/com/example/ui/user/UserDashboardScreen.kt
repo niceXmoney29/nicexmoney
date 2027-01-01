@@ -95,6 +95,8 @@ import com.example.ui.components.AppBrandLogoBadge
 import com.example.ui.components.GlassCard
 import com.example.ui.components.HistoryCheckmarkBadge
 import com.example.ui.components.HistorySuccessMessageBanner
+import com.example.ui.components.HollowMegaphoneIcon
+import com.example.ui.components.LiveNoticeBar
 import com.example.ui.components.LocalTopFeedback
 import com.example.ui.components.MetricStatCard
 import com.example.ui.components.StatusBadge
@@ -208,36 +210,13 @@ fun UserDashboardScreen(
 
             if (homeNoticeMessage.isNotBlank()) {
                 item {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFFFFF0F5),
-                        border = BorderStroke(1.dp, Color(0xFFEC0F65).copy(alpha = 0.35f)),
+                    LiveNoticeBar(
+                        message = homeNoticeMessage,
                         modifier = Modifier
                             .fillMaxWidth()
                             .widthIn(max = 1040.dp)
                             .testTag("dash_live_notice_ticker")
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Campaign,
-                                contentDescription = null,
-                                tint = Color(0xFFEC0F65),
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = homeNoticeMessage.trim(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFC8004E),
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE)
-                            )
-                        }
-                    }
+                    )
                 }
             }
 
@@ -1176,11 +1155,14 @@ fun UserDashboardScreen(
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MenuBlue)
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFFFF0F5))
                             ) {
-                                Icon(Icons.Default.Campaign, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                HollowMegaphoneIcon(
+                                    tint = Color(0xFFEC0F65),
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(

@@ -1764,24 +1764,32 @@ img {
 }
 
 /* ---------- Live Update Ticker & Maintenance Overlay ---------- */
+body.app-mode .live-ticker-bar {
+  display: none !important;
+}
+
 .live-ticker-bar {
   background: #ffffff;
-  color: #1e293b;
-  font-size: 0.9rem;
-  font-weight: 700;
-  padding: 9px 14px;
+  color: #162032;
+  font-size: 1.04rem;
+  font-weight: 800;
+  min-height: 66px;
+  margin: 10px 14px 6px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 11px;
+  gap: 14px;
   text-align: left;
-  border-bottom: 1px solid #f1f5f9;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  border: 1px solid #ece3e7;
+  border-radius: 20px;
+  box-shadow: 0 5px 10px -2px rgba(228, 86, 134, 0.26), 0 2px 4px -1px rgba(228, 86, 134, 0.14);
+  overflow: hidden;
 }
 
 .live-ticker-ico {
-  width: 38px;
-  height: 38px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: #fff0f5;
   color: #ec0f65;
@@ -1789,15 +1797,24 @@ img {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: none;
+}
+
+.live-ticker-ico svg {
+  width: 25px;
+  height: 25px;
+  transform: translateX(-0.5px);
 }
 
 .live-ticker-text {
   flex: 1;
   min-width: 0;
-  line-height: 1.4;
-  color: #1e293b;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.3;
+  color: #162032;
   font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .maintenance-overlay {
@@ -4355,18 +4372,19 @@ body.app-mode {
 .apk-marquee-notice {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  min-height: 66px;
   background: #ffffff;
-  border: 1px solid #f1f5f9;
-  border-radius: 16px;
+  border: 1px solid #ece3e7;
+  border-radius: 20px;
   padding: 10px 14px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 5px 10px -2px rgba(228, 86, 134, 0.26), 0 2px 4px -1px rgba(228, 86, 134, 0.14);
   overflow: hidden;
   width: 100%;
 }
 .apk-marquee-ico {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: #fff0f5;
   color: #ec0f65;
@@ -4374,15 +4392,18 @@ body.app-mode {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: none;
 }
 .apk-marquee-ico svg {
-  width: 22px;
-  height: 22px;
+  width: 25px;
+  height: 25px;
+  transform: translateX(-0.5px);
 }
 .nx-notice-ico-soft {
   background: #fff0f5 !important;
   color: #ec0f65 !important;
   border-radius: 50% !important;
+  box-shadow: none !important;
 }
 .apk-marquee-viewport {
   flex: 1;
@@ -4390,8 +4411,8 @@ body.app-mode {
   overflow: hidden;
   white-space: nowrap;
   position: relative;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .apk-marquee-track {
   display: inline-flex;
@@ -4404,10 +4425,11 @@ body.app-mode {
   display: inline-block;
   padding-right: 42px;
   font-family: "Noto Sans Bengali", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
-  font-size: 0.96rem;
-  font-weight: 700;
-  color: #1e293b;
-  letter-spacing: 0.05px;
+  font-size: 1.04rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #162032;
+  letter-spacing: -0.01em;
 }
 @keyframes apkMarqueeScroll {
   0% { transform: translateX(0); }
@@ -4897,22 +4919,26 @@ body.app-mode::before {
 /* Top Scrolling Notice Bar (Exact Screenshot Match) */
 .nx-main .apk-marquee-notice {
   background: #ffffff;
-  border: 1px solid #f1f5f9;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-  border-radius: 16px;
+  border: 1px solid #ece3e7;
+  box-shadow: 0 5px 10px -2px rgba(228, 86, 134, 0.26), 0 2px 4px -1px rgba(228, 86, 134, 0.14);
+  border-radius: 20px;
+  min-height: 66px;
   padding: 10px 14px;
+  gap: 14px;
 }
 .nx-main .apk-marquee-ico {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: #fff0f5;
   color: #ec0f65;
+  box-shadow: none;
 }
 .nx-main .apk-marquee-track span {
-  color: #1e293b;
-  font-size: 0.98rem;
+  color: #162032;
+  font-size: 1.04rem;
   font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 /* Greeting Row */

@@ -79,6 +79,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.example.ui.components.LiveNoticeBar
 import com.example.ui.components.LocalTopFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -162,36 +163,13 @@ fun ReferralScreen(
     ) {
         if (referNoticeMessage.isNotBlank()) {
             item {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFFFFF0F5),
-                    border = BorderStroke(1.dp, Color(0xFFEC0F65).copy(alpha = 0.35f)),
+                LiveNoticeBar(
+                    message = referNoticeMessage,
                     modifier = Modifier
                         .fillMaxWidth()
                         .widthIn(max = 720.dp)
                         .testTag("refer_notice_ticker")
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Campaign,
-                            contentDescription = null,
-                            tint = Color(0xFFEC0F65),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = referNoticeMessage.trim(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFC8004E),
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE)
-                        )
-                    }
-                }
+                )
             }
         }
         // 1. Clean Hero Header Card matching screenshot layout in app Blue/Sky theme

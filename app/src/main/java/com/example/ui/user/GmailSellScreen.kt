@@ -70,6 +70,7 @@ import com.example.data.model.GmailSubmission
 import com.example.data.model.UserProfile
 import com.example.i18n.AppLanguage
 import com.example.i18n.LocalStrings
+import com.example.ui.components.LiveNoticeBar
 import com.example.ui.components.LocalTopFeedback
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.copyToClipboard
@@ -397,36 +398,13 @@ fun GmailSellScreen(
             // Live Running Notice Ticker (Admin controllable)
             if (tickerText.isNotEmpty()) {
                 item {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = softBlushBg,
-                        border = BorderStroke(1.dp, primaryPink.copy(alpha = 0.35f)),
+                    LiveNoticeBar(
+                        message = tickerText,
                         modifier = Modifier
                             .fillMaxWidth()
                             .widthIn(max = 600.dp)
                             .testTag("gmail_notice_ticker")
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Campaign,
-                                contentDescription = null,
-                                tint = primaryPink,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = tickerText,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = deepPink,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE)
-                            )
-                        }
-                    }
+                    )
                 }
             }
 

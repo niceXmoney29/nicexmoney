@@ -25,6 +25,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -99,7 +101,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import com.example.ui.theme.LocalBrandPalette
 import com.example.ui.theme.SkyCanvasBottom
 import com.example.ui.theme.SkyCanvasMid
@@ -2066,4 +2073,141 @@ fun <T> FloatingBottomNavBar(
         }
     }
 }
+
+/**
+ * Exact hollow-cone magenta megaphone icon matching the notice bar screenshot.
+ */
+@Composable
+fun HollowMegaphoneIcon(
+    modifier: Modifier = Modifier,
+    tint: Color = Color(0xFFEC0F65)
+) {
+    Canvas(modifier = modifier) {
+        val sx = size.width / 24f
+        val sy = size.height / 24f
+        val stroke = (2.1f * ((sx + sy) / 2f)).coerceAtLeast(1.5f)
+
+        // Left solid vertical rounded back cap
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(2.1f * sx, 9.0f * sy),
+            size = Size(3.1f * sx, 6.0f * sy),
+            cornerRadius = CornerRadius(1.4f * sx, 1.4f * sy)
+        )
+
+        // Hollow trapezoid cone body
+        val conePath = Path().apply {
+            moveTo(5.5f * sx, 9.1f * sy)
+            lineTo(17.2f * sx, 5.2f * sy)
+            lineTo(17.2f * sx, 18.8f * sy)
+            lineTo(5.5f * sx, 14.9f * sy)
+            close()
+        }
+        drawPath(
+            path = conePath,
+            color = tint,
+            style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+
+        // Right solid tall vertical rounded mouth rim
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(17.1f * sx, 3.7f * sy),
+            size = Size(3.0f * sx, 16.6f * sy),
+            cornerRadius = CornerRadius(1.5f * sx, 1.5f * sy)
+        )
+
+        // Short tilted solid handle under left side of cone
+        val handlePath = Path().apply {
+            moveTo(7.3f * sx, 15.1f * sy)
+            lineTo(8.9f * sx, 19.6f * sy)
+            quadraticTo(9.1f * sx, 20.4f * sy, 10.1f * sx, 20.4f * sy)
+            lineTo(11.1f * sx, 20.4f * sy)
+            quadraticTo(12.2f * sx, 20.4f * sy, 12.0f * sx, 19.0f * sy)
+            lineTo(10.7f * sx, 15.9f * sy)
+            close()
+        }
+        drawPath(path = handlePath, color = tint)
+    }
+}
+
+/**
+ * Pure white rounded notice marquee pill bar matching Screenshot_20270101_112831_2_2117ebbb.jpg.
+ */
+@Composable
+fun LiveNoticeBar(
+    message: String,
+    modifier: Modifier = Modifier
+) {
+    val cleanMessage = message.replace(Regex("\\s+"), " ").trim()
+    if (cleanMessage.isEmpty()) return
+
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = modifier
+            .padding(bottom = 6.dp)
+            .drawBehind {
+                val r = 20.dp.toPx()
+                drawRoundRect(
+                    color = Color(0xFFE45686).copy(alpha = 0.14f),
+                    topLeft = Offset(1.dp.toPx(), 4.dp.toPx()),
+                    size = Size(size.width - 2.dp.toPx(), size.height),
+                    cornerRadius = CornerRadius(r, r)
+                )
+                drawRoundRect(
+                    color = Color(0xFFE45686).copy(alpha = 0.18f),
+                    topLeft = Offset(2.dp.toPx(), 2.5.dp.toPx()),
+                    size = Size(size.width - 4.dp.toPx(), size.height - 0.5.dp.toPx()),
+                    cornerRadius = CornerRadius(r, r)
+                )
+            }
+    ) {
+        Surface(
+            shape = shape,
+            color = Color.White,
+            border = BorderStroke(1.dp, Color(0xFFECE3E7)),
+            shadowElevation = 0.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 66.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFFFF0F5))
+                ) {
+                    HollowMegaphoneIcon(
+                        tint = Color(0xFFEC0F65),
+                        modifier = Modifier
+                            .size(25.dp)
+                            .offset(x = (-0.5).dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(14.dp))
+                Text(
+                    text = cleanMessage,
+                    fontSize = 16.5.sp,
+                    lineHeight = 22.sp,
+                    color = Color(0xFF162032),
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.2).sp,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(0.dp))
+                        .basicMarquee(iterations = Int.MAX_VALUE)
+                )
+            }
+        }
+    }
+}
+
 

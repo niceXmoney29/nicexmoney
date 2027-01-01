@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231q";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231s";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +56,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231q", { updateViaCache: "none" })
+    .register("sw.js?v=20261231s", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -99,7 +99,7 @@ const APK_SVG = {
   share: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`,
   workHist: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2zm2 9h-5v-5h2v3h3v2z"/></svg>`,
   gift: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
-  megaphone: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 3.6c-.45-.25-.99-.2-1.39.1L11.6 8.3H5.5C4.12 8.3 3 9.42 3 10.8v2.4c0 1.38 1.12 2.5 2.5 2.5h1.05l1.1 3.7c.18.6.73 1 1.35 1h1.1c.9 0 1.56-.84 1.34-1.71l-.78-2.99h.94l6.51 4.6c.4.3.94.35 1.39.1.45-.24.75-.72.75-1.24V4.84c0-.52-.3-1-.75-1.24zM18.2 17.6l-5.7-4.02v-3.16l5.7-4.02v11.2z"/></svg>`,
+  megaphone: `<svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.1" y="9.0" width="3.1" height="6.0" rx="1.4" fill="currentColor"/><path d="M5.5 9.1L17.2 5.2V18.8L5.5 14.9V9.1Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><rect x="17.1" y="3.7" width="3.0" height="16.6" rx="1.5" fill="currentColor"/><path d="M7.3 15.1L8.9 19.6C9.1 20.1 9.6 20.4 10.1 20.4H11.1C11.8 20.4 12.2 19.7 12 19.0L10.7 15.9" fill="currentColor"/></svg>`,
   info: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
   download: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   telegram: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`,
@@ -1092,9 +1092,12 @@ function applyWebPublicUi() {
   if (verBadge && wp.webVersion) verBadge.textContent = wp.webVersion;
 
   const ticker = String(wp.webTickerMessage || wp.tickerText || "").trim();
+  const tickerTextDup = document.getElementById("live-ticker-text-dup");
   if (tickerBar && tickerText) {
     if (ticker) {
-      tickerText.textContent = ticker;
+      const cleanTicker = ticker.replace(/\s+/g, " ");
+      tickerText.textContent = cleanTicker;
+      if (tickerTextDup) tickerTextDup.textContent = cleanTicker;
       tickerBar.classList.remove("hidden");
     } else {
       tickerBar.classList.add("hidden");
