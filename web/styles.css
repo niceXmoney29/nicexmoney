@@ -5178,7 +5178,7 @@ body.app-mode::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(148, 163, 184, 0.18);
+  box-shadow: 0 3.5px 0 #fbe2ed, 0 6px 12px rgba(236, 15, 101, 0.1);
   flex-shrink: 0;
 }
 

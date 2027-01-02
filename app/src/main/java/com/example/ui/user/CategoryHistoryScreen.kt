@@ -60,6 +60,7 @@ import com.example.i18n.LocalStrings
 import com.example.ui.components.GlassCard
 import com.example.ui.components.HistoryCheckmarkBadge
 import com.example.ui.components.HistorySuccessMessageBanner
+import com.example.ui.components.JobBriefcaseIcon
 import com.example.ui.components.PaymentMethodLogoBadge
 import com.example.ui.components.WithdrawTimelineDetailCard
 import com.example.ui.components.formatBdt
@@ -159,7 +160,7 @@ fun CategoryHistoryScreen(
         )
         HistoryCategory.WORK -> HistoryCategoryMeta(
             title = strings.menuWorkHistory,
-            icon = Icons.Default.WorkHistory,
+            icon = JobBriefcaseIcon,
             gradient = listOf(Color(0xFFEC0F65), Color(0xFFEC0F65)),
             accent = Color(0xFFEC0F65),
             count = taskSubmissions.size + workTransactions.size,
@@ -291,7 +292,7 @@ fun CategoryHistoryScreen(
                 Triple(HistoryCategory.WITHDRAW_TIMELINE, strings.menuWithdrawTimelineHistory, Icons.Default.Schedule),
                 Triple(HistoryCategory.DEPOSIT, strings.menuDepositHistory, Icons.Default.ArrowDownward),
                 Triple(HistoryCategory.MOBILE_RECHARGE, strings.menuMobileRechargeHistory, Icons.Default.PhoneAndroid),
-                Triple(HistoryCategory.WORK, strings.menuWorkHistory, Icons.Default.WorkHistory)
+                Triple(HistoryCategory.WORK, strings.menuWorkHistory, JobBriefcaseIcon)
             )
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -561,7 +562,7 @@ fun CategoryHistoryScreen(
                 if (taskSubmissions.isEmpty() && workTransactions.isEmpty()) {
                     item {
                         EmptyHistoryStateCard(
-                            icon = Icons.Default.WorkHistory,
+                            icon = JobBriefcaseIcon,
                             message = strings.noWorkHistoryYet,
                             accent = MenuBlue,
                             modifier = Modifier.fillMaxWidth().widthIn(max = 860.dp)

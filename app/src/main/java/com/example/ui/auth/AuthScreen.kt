@@ -73,7 +73,9 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.LocalStrings
 import com.example.ui.components.AppBrandLogoBadge
 import com.example.ui.components.HelplineDialog
+import com.example.ui.components.JobBriefcaseIcon
 import com.example.ui.components.LanguageToggleChip
+import com.example.ui.components.SupportHeadsetIcon
 import com.example.ui.components.websiteWarmGridBackground
 import com.example.ui.theme.CrimsonContainer
 import com.example.ui.theme.CrimsonError
@@ -361,10 +363,10 @@ fun AuthScreen(
                                 .testTag("auth_helpline_button")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.SupportAgent,
+                                imageVector = SupportHeadsetIcon,
                                 contentDescription = strings.menuHelpline,
                                 tint = brand.primary,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(19.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
@@ -466,7 +468,7 @@ fun AuthScreen(
                         modifier = Modifier.weight(1f)
                     )
                     AuthFeatureMiniItem(
-                        icon = Icons.Default.WorkOutline,
+                        icon = JobBriefcaseIcon,
                         label = if (isBn) "মাইক্রো\nজব" else "Micro\nJobs",
                         tint = brand.primary,
                         modifier = Modifier.weight(1f)

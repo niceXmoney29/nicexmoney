@@ -75,6 +75,7 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.LocalStrings
 import com.example.ui.components.GlassCard
 import com.example.ui.components.MetricStatCard
+import com.example.ui.components.JobBriefcaseIcon
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.copyToClipboard
 import com.example.ui.components.formatBdt
@@ -271,7 +272,7 @@ fun AdminOverviewScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Default.WorkOutline, contentDescription = null, tint = CrimsonError, modifier = Modifier.size(28.dp))
+                            Icon(JobBriefcaseIcon, contentDescription = null, tint = CrimsonError, modifier = Modifier.size(28.dp))
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(strings.myJobs.myJobsTitle, style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)

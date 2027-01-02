@@ -30,7 +30,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231s";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231u";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +56,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231s", { updateViaCache: "none" })
+    .register("sw.js?v=20261231u", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -97,13 +97,13 @@ const APK_SVG = {
   bag: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm0 8c-1.66 0-3-1.34-3-3h2c0 .55.45 1 1 1s1-.45 1-1h2c0 1.66-1.34 3-3 3z"/></svg>`,
   box: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z"/></svg>`,
   share: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`,
-  workHist: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2zm2 9h-5v-5h2v3h3v2z"/></svg>`,
+  workHist: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.2 7.2V5.1C8.2 3.85 9.2 2.85 10.45 2.85H13.55C14.8 2.85 15.8 3.85 15.8 5.1V7.2H14.1V5.25C14.1 4.85 13.78 4.55 13.4 4.55H10.6C10.22 4.55 9.9 4.85 9.9 5.25V7.2H8.2Z"/><path d="M4.6 6.8H19.4C20.84 6.8 22 7.96 22 9.4V10.6L12 14.3L2 10.6V9.4C2 7.96 3.16 6.8 4.6 6.8Z"/><path d="M2 12.1L12 15.8L22 12.1V17.2C22 18.64 20.84 19.8 19.4 19.8H4.6C3.16 19.8 2 18.64 2 17.2V12.1Z"/></svg>`,
   gift: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
-  megaphone: `<svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.1" y="9.0" width="3.1" height="6.0" rx="1.4" fill="currentColor"/><path d="M5.5 9.1L17.2 5.2V18.8L5.5 14.9V9.1Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><rect x="17.1" y="3.7" width="3.0" height="16.6" rx="1.5" fill="currentColor"/><path d="M7.3 15.1L8.9 19.6C9.1 20.1 9.6 20.4 10.1 20.4H11.1C11.8 20.4 12.2 19.7 12 19.0L10.7 15.9" fill="currentColor"/></svg>`,
+  megaphone: `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.2 9.0H5.6V15.0H4.2C2.9 15.0 2.0 14.1 2.0 12.8V11.2C2.0 9.9 2.9 9.0 4.2 9.0Z"/><path d="M6.8 9.0C10.2 8.7 13.4 7.5 16.0 5.6V18.4C13.4 16.5 10.2 15.3 6.8 15.0V9.0Z"/><rect x="17.2" y="3.6" width="3.6" height="16.8" rx="1.8"/><path d="M5.8 16.2H9.6L9.8 19.2C9.82 20.0 9.18 20.65 8.38 20.65H8.05C7.35 20.65 6.75 20.15 6.58 19.48L5.8 16.2Z"/></svg>`,
   info: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
   download: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   telegram: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`,
-  headset: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9z"/></svg>`,
+  headset: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 12.2V10.6C5.5 6.95 8.41 4 12 4C15.59 4 18.5 6.95 18.5 10.6V12.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="4.1" y="10.8" width="3.1" height="5.8" rx="1.45" fill="currentColor"/><rect x="16.8" y="10.8" width="3.1" height="5.8" rx="1.45" fill="currentColor"/><path d="M18.35 16.2C18.35 18.35 16.65 19.55 13.75 19.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="10.2" y="18.25" width="4.1" height="2.65" rx="1.32" fill="currentColor"/></svg>`,
   logout: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>`,
   receipt: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5zM19 19.09H5V4.91h14v14.18zM6 15h12v2H6zm0-4h12v2H6zm0-4h12v2H6z"/></svg>`,
   lock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM9 8V6a3 3 0 0 1 6 0v2H9z"/></svg>`,
@@ -587,7 +587,7 @@ const NX_SVG = {
   hourglass: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>`,
   checkTiny: `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.3-4.1-4.1 1.4-1.4 2.7 2.7 5.7-5.7 1.4 1.4z"/></svg>`,
   closeTiny: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-  briefcase: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 0h-4V4h4v2z"/></svg>`
+  briefcase: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.2 7.2V5.1C8.2 3.85 9.2 2.85 10.45 2.85H13.55C14.8 2.85 15.8 3.85 15.8 5.1V7.2H14.1V5.25C14.1 4.85 13.78 4.55 13.4 4.55H10.6C10.22 4.55 9.9 4.85 9.9 5.25V7.2H8.2Z"/><path d="M4.6 6.8H19.4C20.84 6.8 22 7.96 22 9.4V10.6L12 14.3L2 10.6V9.4C2 7.96 3.16 6.8 4.6 6.8Z"/><path d="M2 12.1L12 15.8L22 12.1V17.2C22 18.64 20.84 19.8 19.4 19.8H4.6C3.16 19.8 2 18.64 2 17.2V12.1Z"/></svg>`
 };
 
 function maskPhoneNumber(raw) {
@@ -2119,7 +2119,7 @@ function renderHomeView() {
     {
       action: "reselling",
       label: isBn ? "রিসেলিং" : "Reselling",
-      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/></svg>`
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" d="M2.6 4.4H5.3L7.8 14.9H18.4"/><path fill-rule="evenodd" d="M6.3 6.6H21.1L19.4 13.9H7.9ZM10.1 10.3L11.3 9.1L13.1 10.9L16.7 7.3L17.9 8.5L13.1 13.3Z"/><circle cx="9.6" cy="19.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.8" cy="19.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`
     },
     {
       action: "gmail",
@@ -2134,17 +2134,17 @@ function renderHomeView() {
     {
       action: "jobs",
       label: isBn ? "মাইক্রো জব" : "Micro Job",
-      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>`
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.2 7.2V5.1C8.2 3.85 9.2 2.85 10.45 2.85H13.55C14.8 2.85 15.8 3.85 15.8 5.1V7.2H14.1V5.25C14.1 4.85 13.78 4.55 13.4 4.55H10.6C10.22 4.55 9.9 4.85 9.9 5.25V7.2H8.2Z"/><path d="M4.6 6.8H19.4C20.84 6.8 22 7.96 22 9.4V10.6L12 14.3L2 10.6V9.4C2 7.96 3.16 6.8 4.6 6.8Z"/><path d="M2 12.1L12 15.8L22 12.1V17.2C22 18.64 20.84 19.8 19.4 19.8H4.6C3.16 19.8 2 18.64 2 17.2V12.1Z"/></svg>`
     },
     {
       action: "post_job",
       label: isBn ? "জব পোস্ট" : "Job Post",
-      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 5.5C6.4 4.1 7.5 3.0 8.9 3.0H16.6C18.0 3.0 19.1 4.1 19.1 5.5V18.5C19.1 19.9 18.0 21.0 16.6 21.0H8.9C7.5 21.0 6.4 19.9 6.4 18.5V5.5Z"/><line x1="4.1" y1="8.0" x2="8.2" y2="8.0"/><line x1="4.1" y1="12.0" x2="8.2" y2="12.0"/><line x1="4.1" y1="16.0" x2="8.2" y2="16.0"/><line x1="12.9" y1="9.2" x2="12.9" y2="14.8"/><line x1="10.1" y1="12.0" x2="15.7" y2="12.0"/></svg>`
     },
     {
       action: "support",
       label: isBn ? "সাপোর্ট" : "Support",
-      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 12.2V10.6C5.5 6.95 8.41 4 12 4C15.59 4 18.5 6.95 18.5 10.6V12.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="4.1" y="10.8" width="3.1" height="5.8" rx="1.45" fill="currentColor"/><rect x="16.8" y="10.8" width="3.1" height="5.8" rx="1.45" fill="currentColor"/><path d="M18.35 16.2C18.35 18.35 16.65 19.55 13.75 19.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="10.2" y="18.25" width="4.1" height="2.65" rx="1.32" fill="currentColor"/></svg>`
     },
     {
       action: "recharge",
@@ -2373,7 +2373,7 @@ function renderHomeView() {
         return `
           <button type="button" class="nx-activity-card" data-open-sub="transactions">
             <span class="nx-act-icon" aria-hidden="true">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.2 7.2V5.1C8.2 3.85 9.2 2.85 10.45 2.85H13.55C14.8 2.85 15.8 3.85 15.8 5.1V7.2H14.1V5.25C14.1 4.85 13.78 4.55 13.4 4.55H10.6C10.22 4.55 9.9 4.85 9.9 5.25V7.2H8.2Z"/><path d="M4.6 6.8H19.4C20.84 6.8 22 7.96 22 9.4V10.6L12 14.3L2 10.6V9.4C2 7.96 3.16 6.8 4.6 6.8Z"/><path d="M2 12.1L12 15.8L22 12.1V17.2C22 18.64 20.84 19.8 19.4 19.8H4.6C3.16 19.8 2 18.64 2 17.2V12.1Z"/></svg>
             </span>
             <div class="nx-act-body">
               <div class="nx-act-title">${escapeHtml(title)}</div>
@@ -2448,14 +2448,14 @@ function renderMyProductsView() {
       sub: isBn ? "মাইক্রোজব থেকে ইনকাম" : "Income from microjobs",
       tone: "job",
       highlight: true,
-      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>`
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.2 7.2V5.1C8.2 3.85 9.2 2.85 10.45 2.85H13.55C14.8 2.85 15.8 3.85 15.8 5.1V7.2H14.1V5.25C14.1 4.85 13.78 4.55 13.4 4.55H10.6C10.22 4.55 9.9 4.85 9.9 5.25V7.2H8.2Z"/><path d="M4.6 6.8H19.4C20.84 6.8 22 7.96 22 9.4V10.6L12 14.3L2 10.6V9.4C2 7.96 3.16 6.8 4.6 6.8Z"/><path d="M2 12.1L12 15.8L22 12.1V17.2C22 18.64 20.84 19.8 19.4 19.8H4.6C3.16 19.8 2 18.64 2 17.2V12.1Z"/></svg>`
     },
     {
       attr: `data-open-sub="packages"`,
       title: isBn ? "রিসেলিং হিস্ট্রি" : "Reselling History",
       sub: isBn ? "প্রোডাক্ট রিসেলিং অর্ডার" : "Product reselling orders",
       tone: "resell",
-      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.16 5l.94 2H20a1 1 0 0 1 .96 1.27l-1.9 6.65A2 2 0 0 1 17.14 16H8.1a2 2 0 0 1-1.9-1.37L3.1 4H1.5a1 1 0 1 1 0-2H4a1 1 0 0 1 .95.68L5.16 5z"/><path d="M10.4 11.4l1.7 1.7 3.6-3.6" fill="none" stroke="#fef3c7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" d="M2.6 4.4H5.3L7.8 14.9H18.4"/><path fill-rule="evenodd" d="M6.3 6.6H21.1L19.4 13.9H7.9ZM10.1 10.3L11.3 9.1L13.1 10.9L16.7 7.3L17.9 8.5L13.1 13.3Z"/><circle cx="9.6" cy="19.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.8" cy="19.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`
     },
     {
       attr: `data-nav-tab="refer"`,
@@ -3352,7 +3352,7 @@ function renderNxJobHistCardHtml(item, idx, isBn) {
     <article class="nx-jh-card ${isFeatured ? "is-featured" : ""}">
       <div class="nx-jh-card-top">
         <div class="nx-jh-icon ${isFeatured ? "is-solid" : "is-soft"}" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.2 7.2V5.1C8.2 3.85 9.2 2.85 10.45 2.85H13.55C14.8 2.85 15.8 3.85 15.8 5.1V7.2H14.1V5.25C14.1 4.85 13.78 4.55 13.4 4.55H10.6C10.22 4.55 9.9 4.85 9.9 5.25V7.2H8.2Z"/><path d="M4.6 6.8H19.4C20.84 6.8 22 7.96 22 9.4V10.6L12 14.3L2 10.6V9.4C2 7.96 3.16 6.8 4.6 6.8Z"/><path d="M2 12.1L12 15.8L22 12.1V17.2C22 18.64 20.84 19.8 19.4 19.8H4.6C3.16 19.8 2 18.64 2 17.2V12.1Z"/></svg>
         </div>
         <div class="nx-jh-info">
           <div class="nx-jh-title">${escapeHtml(title)}</div>
@@ -5761,7 +5761,7 @@ function renderJobPostPage() {
   const mode = state.jobPostMode || "list";
   const myJobs = state.myCreatedJobs || [];
 
-  const briefcaseSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 0h-4V4h4v2z"/></svg>`;
+  const briefcaseSvg = `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.2 7.2V5.1C8.2 3.85 9.2 2.85 10.45 2.85H13.55C14.8 2.85 15.8 3.85 15.8 5.1V7.2H14.1V5.25C14.1 4.85 13.78 4.55 13.4 4.55H10.6C10.22 4.55 9.9 4.85 9.9 5.25V7.2H8.2Z"/><path d="M4.6 6.8H19.4C20.84 6.8 22 7.96 22 9.4V10.6L12 14.3L2 10.6V9.4C2 7.96 3.16 6.8 4.6 6.8Z"/><path d="M2 12.1L12 15.8L22 12.1V17.2C22 18.64 20.84 19.8 19.4 19.8H4.6C3.16 19.8 2 18.64 2 17.2V12.1Z"/></svg>`;
   const folderXSvg = `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="m9.5 10.5 5 5"/><path d="m14.5 10.5-5 5"/></svg>`;
   const mailSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>`;
   const sendSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>`;

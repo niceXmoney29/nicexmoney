@@ -83,6 +83,7 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.LocalStrings
 import com.example.ui.components.GlassCard
 import com.example.ui.components.LocalTopFeedback
+import com.example.ui.components.JobBriefcaseIcon
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.formatBdt
 import com.example.ui.components.formatTimestamp
@@ -551,7 +552,7 @@ fun AdminMyJobsManagerTab(
                         item {
                             GlassCard(modifier = Modifier.fillMaxWidth().widthIn(max = 860.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.WorkOutline, null, tint = RoyalPurple)
+                                    Icon(JobBriefcaseIcon, null, tint = RoyalPurple)
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = if (strings.language == AppLanguage.BN) {

@@ -85,7 +85,9 @@ import com.example.ui.components.FloatingNavItem
 import com.example.ui.components.HelplineDialog
 import com.example.ui.components.HistoryCheckmarkBadge
 import com.example.ui.components.LanguageToggleChip
+import com.example.ui.components.JobBriefcaseIcon
 import com.example.ui.components.LocalTopFeedback
+import com.example.ui.components.SupportHeadsetIcon
 import com.example.ui.components.OfficialTelegramWelcomeDialog
 import com.example.ui.components.OnlineStatusPill
 import com.example.ui.components.SkyGradientBrush
@@ -437,7 +439,7 @@ fun UserAppShell(
         val userNavItems = remember(strings, isBn) {
             listOf(
                 FloatingNavItem(UserTab.DASHBOARD, if (isBn) "হোম" else "Home", Icons.Default.GridView, "nav_dashboard"),
-                FloatingNavItem(UserTab.MY_JOBS, if (isBn) "মাইক্রো জব" else "Micro Job", Icons.Default.WorkOutline, "nav_my_jobs"),
+                FloatingNavItem(UserTab.MY_JOBS, if (isBn) "মাইক্রো জব" else "Micro Job", JobBriefcaseIcon, "nav_my_jobs"),
                 FloatingNavItem(UserTab.SCRATCH_CARD, if (isBn) "বোনাস" else "Bonus", Icons.Default.AutoAwesome, "nav_scratch_bonus"),
                 FloatingNavItem(UserTab.TEAM, if (isBn) "রেফার" else "Refer", Icons.Default.CardGiftcard, "nav_referrals"),
                 FloatingNavItem(UserTab.PROFILE, if (isBn) "প্রোফাইল" else "Profile", Icons.Default.AccountBox, "nav_profile")
@@ -540,10 +542,10 @@ fun UserAppShell(
                                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.SupportAgent,
+                                            imageVector = SupportHeadsetIcon,
                                             contentDescription = strings.menuHelpline,
                                             tint = MenuTeal,
-                                            modifier = Modifier.size(16.dp)
+                                            modifier = Modifier.size(17.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(

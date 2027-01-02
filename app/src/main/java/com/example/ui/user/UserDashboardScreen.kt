@@ -96,8 +96,10 @@ import com.example.ui.components.GlassCard
 import com.example.ui.components.HistoryCheckmarkBadge
 import com.example.ui.components.HistorySuccessMessageBanner
 import com.example.ui.components.HollowMegaphoneIcon
+import com.example.ui.components.JobBriefcaseIcon
 import com.example.ui.components.LiveNoticeBar
 import com.example.ui.components.LocalTopFeedback
+import com.example.ui.components.SupportHeadsetIcon
 import com.example.ui.components.MetricStatCard
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.VerifiedBadgeIcon
@@ -486,10 +488,10 @@ fun UserDashboardScreen(
                                     .background(MenuTeal)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.SupportAgent,
+                                    imageVector = SupportHeadsetIcon,
                                     contentDescription = strings.menuHelpline,
                                     tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(21.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
@@ -538,8 +540,8 @@ fun UserDashboardScreen(
                     CompactDashboardFeatureTile(
                         title = strings.myJobs.menuMyJobs,
                         subtitle = myJobsSubtitle,
-                        icon = Icons.Default.WorkOutline,
-                        iconBrush = DashCaptchaBrush,
+                        icon = JobBriefcaseIcon,
+                        iconBrush = Brush.linearGradient(listOf(Color.White, Color.White)),
                         accentColor = myJobsCrimson,
                         onClick = onGoMyJobs,
                         modifier = Modifier
@@ -980,7 +982,7 @@ fun UserDashboardScreen(
                             )
                             HistoryOptionTile(
                                 label = strings.menuWorkHistory,
-                                icon = Icons.Default.WorkHistory,
+                                icon = JobBriefcaseIcon,
                                 accentColor = MenuBlue,
                                 bgColor = Color(0xFFFDE4EE),
                                 onClick = { onOpenHistoryCategory(HistoryCategory.WORK) },
@@ -1265,18 +1267,35 @@ private fun CompactDashboardFeatureTile(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
         ) {
+            val isWhiteJobBadge = icon == JobBriefcaseIcon
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(iconBrush)
+                    .size(40.dp)
+                    .then(
+                        if (isWhiteJobBadge) {
+                            Modifier
+                                .shadow(
+                                    elevation = 4.dp,
+                                    shape = CircleShape,
+                                    ambientColor = Color(0xFFEC0F65).copy(alpha = 0.22f),
+                                    spotColor = Color(0xFFEC0F65).copy(alpha = 0.22f)
+                                )
+                                .clip(CircleShape)
+                                .background(Color.White)
+                                .border(1.dp, Color(0xFFFBE2ED), CircleShape)
+                        } else {
+                            Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(iconBrush)
+                        }
+                    )
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = Color.White,
-                    modifier = Modifier.size(19.dp)
+                    tint = if (isWhiteJobBadge) accentColor else Color.White,
+                    modifier = Modifier.size(if (isWhiteJobBadge) 21.dp else 19.dp)
                 )
             }
             Spacer(modifier = Modifier.width(10.dp))

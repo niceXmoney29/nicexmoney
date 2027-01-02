@@ -112,6 +112,8 @@ import com.example.data.model.UserProfile
 import com.example.i18n.AppLanguage
 import com.example.i18n.LocalStrings
 import com.example.i18n.MyJobsStrings
+import com.example.ui.components.JobBriefcaseIcon
+import com.example.ui.components.JobPostNotebookIcon
 import com.example.ui.components.LocalTopFeedback
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.formatBdt
@@ -310,7 +312,7 @@ fun MyJobsScreen(
                             .height(48.dp)
                             .testTag("my_jobs_post_job_btn")
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(JobPostNotebookIcon, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = jobStr.postJobBtn.removePrefix("+ "),
@@ -514,7 +516,7 @@ fun MyJobsScreen(
                                 modifier = Modifier.padding(28.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.WorkOutline,
+                                    imageVector = JobBriefcaseIcon,
                                     contentDescription = null,
                                     tint = JobsCrimson,
                                     modifier = Modifier.size(38.dp)

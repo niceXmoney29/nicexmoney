@@ -104,9 +104,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.path
 import com.example.ui.theme.LocalBrandPalette
 import com.example.ui.theme.SkyCanvasBottom
 import com.example.ui.theme.SkyCanvasMid
@@ -1574,10 +1577,10 @@ fun FloatingHelplineFab(
                 .border(2.dp, Color.White, CircleShape)
         ) {
             Icon(
-                imageVector = Icons.Default.SupportAgent,
+                imageVector = SupportHeadsetIcon,
                 contentDescription = label,
                 tint = Color.White,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(25.dp)
             )
         }
         Surface(
@@ -1732,10 +1735,10 @@ fun HelplineDialog(
                                     .background(EmeraldSuccess)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.SupportAgent,
+                                    imageVector = SupportHeadsetIcon,
                                     contentDescription = strings.helplinePhoneLabel,
                                     tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(21.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
@@ -2075,7 +2078,245 @@ fun <T> FloatingBottomNavBar(
 }
 
 /**
- * Exact hollow-cone magenta megaphone icon matching the notice bar screenshot.
+ * Exact V-flap briefcase icon matching Screenshot_20270101_105218_2_af714a29.jpg.
+ */
+val JobBriefcaseIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "JobBriefcaseIcon",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).apply {
+        // Hollow rounded arch handle (pure fill with even-odd cutout)
+        path(
+            fill = SolidColor(Color.Black),
+            pathFillType = PathFillType.EvenOdd
+        ) {
+            moveTo(8.2f, 7.2f)
+            lineTo(8.2f, 5.1f)
+            curveTo(8.2f, 3.85f, 9.2f, 2.85f, 10.45f, 2.85f)
+            lineTo(13.55f, 2.85f)
+            curveTo(14.8f, 2.85f, 15.8f, 3.85f, 15.8f, 5.1f)
+            lineTo(15.8f, 7.2f)
+            lineTo(14.1f, 7.2f)
+            lineTo(14.1f, 5.25f)
+            curveTo(14.1f, 4.85f, 13.78f, 4.55f, 13.4f, 4.55f)
+            lineTo(10.6f, 4.55f)
+            curveTo(10.22f, 4.55f, 9.9f, 4.85f, 9.9f, 5.25f)
+            lineTo(9.9f, 7.2f)
+            close()
+        }
+        // Upper lid with crisp downward-pointing V bottom edge
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(4.6f, 6.8f)
+            lineTo(19.4f, 6.8f)
+            curveTo(20.84f, 6.8f, 22f, 7.96f, 22f, 9.4f)
+            lineTo(22f, 10.6f)
+            lineTo(12f, 14.3f)
+            lineTo(2f, 10.6f)
+            lineTo(2f, 9.4f)
+            curveTo(2f, 7.96f, 3.16f, 6.8f, 4.6f, 6.8f)
+            close()
+        }
+        // Lower body separated by a crisp V-shaped slit
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(2f, 12.1f)
+            lineTo(12f, 15.8f)
+            lineTo(22f, 12.1f)
+            lineTo(22f, 17.2f)
+            curveTo(22f, 18.64f, 20.84f, 19.8f, 19.4f, 19.8f)
+            lineTo(4.6f, 19.8f)
+            curveTo(3.16f, 19.8f, 2f, 18.64f, 2f, 17.2f)
+            close()
+        }
+    }.build()
+}
+
+/**
+ * Exact spiral notebook with plus icon matching Screenshot_20270101_105218_4_0cbff0ef.jpg.
+ */
+val JobPostNotebookIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "JobPostNotebookIcon",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).apply {
+        path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.0f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        ) {
+            // Notebook cover
+            moveTo(6.4f, 5.5f)
+            curveTo(6.4f, 4.1f, 7.5f, 3.0f, 8.9f, 3.0f)
+            lineTo(16.6f, 3.0f)
+            curveTo(18.0f, 3.0f, 19.1f, 4.1f, 19.1f, 5.5f)
+            lineTo(19.1f, 18.5f)
+            curveTo(19.1f, 19.9f, 18.0f, 21.0f, 16.6f, 21.0f)
+            lineTo(8.9f, 21.0f)
+            curveTo(7.5f, 21.0f, 6.4f, 19.9f, 6.4f, 18.5f)
+            close()
+            // 3 left spiral binding rings
+            moveTo(4.1f, 8.0f); lineTo(8.2f, 8.0f)
+            moveTo(4.1f, 12.0f); lineTo(8.2f, 12.0f)
+            moveTo(4.1f, 16.0f); lineTo(8.2f, 16.0f)
+            // Centered plus sign
+            moveTo(12.9f, 9.2f); lineTo(12.9f, 14.8f)
+            moveTo(10.1f, 12.0f); lineTo(15.7f, 12.0f)
+        }
+    }.build()
+}
+
+/**
+ * Exact solid shopping cart with checkmark cutout and hollow ring wheels matching Screenshot_20270101_105218_3_52eda741.jpg.
+ */
+val ResellCartCheckIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "ResellCartCheckIcon",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).apply {
+        // Handlebar + lower wire frame
+        path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.0f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        ) {
+            moveTo(2.6f, 4.4f)
+            lineTo(5.3f, 4.4f)
+            lineTo(7.8f, 14.9f)
+            lineTo(18.4f, 14.9f)
+        }
+        // Solid basket with crisp transparent checkmark hole
+        path(
+            fill = SolidColor(Color.Black),
+            pathFillType = PathFillType.EvenOdd
+        ) {
+            moveTo(6.3f, 6.6f)
+            lineTo(21.1f, 6.6f)
+            lineTo(19.4f, 13.9f)
+            lineTo(7.9f, 13.9f)
+            close()
+            moveTo(10.1f, 10.3f)
+            lineTo(11.3f, 9.1f)
+            lineTo(13.1f, 10.9f)
+            lineTo(16.7f, 7.3f)
+            lineTo(17.9f, 8.5f)
+            lineTo(13.1f, 13.3f)
+            close()
+        }
+        // Left hollow wheel
+        path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.9f
+        ) {
+            moveTo(11.7f, 19.1f)
+            arcTo(2.1f, 2.1f, 0f, isMoreThanHalf = true, isPositiveArc = true, 7.5f, 19.1f)
+            arcTo(2.1f, 2.1f, 0f, isMoreThanHalf = true, isPositiveArc = true, 11.7f, 19.1f)
+            close()
+        }
+        // Right hollow wheel
+        path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.9f
+        ) {
+            moveTo(19.9f, 19.1f)
+            arcTo(2.1f, 2.1f, 0f, isMoreThanHalf = true, isPositiveArc = true, 15.7f, 19.1f)
+            arcTo(2.1f, 2.1f, 0f, isMoreThanHalf = true, isPositiveArc = true, 19.9f, 19.1f)
+            close()
+        }
+    }.build()
+}
+
+/**
+ * Exact support headset with solid earcups and curved boom mic pill matching Screenshot_20270101_105218_5_6a5c6582.jpg.
+ */
+val SupportHeadsetIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "SupportHeadsetIcon",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).apply {
+        // Headband arch
+        path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.9f,
+            strokeLineCap = StrokeCap.Round
+        ) {
+            moveTo(5.5f, 12.2f)
+            lineTo(5.5f, 10.6f)
+            curveTo(5.5f, 6.95f, 8.41f, 4.0f, 12.0f, 4.0f)
+            curveTo(15.59f, 4.0f, 18.5f, 6.95f, 18.5f, 10.6f)
+            lineTo(18.5f, 12.2f)
+        }
+        // Left solid rounded earcup (4.1..7.2, 10.8..16.6, r=1.45)
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(5.55f, 10.8f)
+            lineTo(5.75f, 10.8f)
+            curveTo(6.55f, 10.8f, 7.2f, 11.45f, 7.2f, 12.25f)
+            lineTo(7.2f, 15.15f)
+            curveTo(7.2f, 15.95f, 6.55f, 16.6f, 5.75f, 16.6f)
+            lineTo(5.55f, 16.6f)
+            curveTo(4.75f, 16.6f, 4.1f, 15.95f, 4.1f, 15.15f)
+            lineTo(4.1f, 12.25f)
+            curveTo(4.1f, 11.45f, 4.75f, 10.8f, 5.55f, 10.8f)
+            close()
+        }
+        // Right solid rounded earcup (16.8..19.9, 10.8..16.6, r=1.45)
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(18.25f, 10.8f)
+            lineTo(18.45f, 10.8f)
+            curveTo(19.25f, 10.8f, 19.9f, 11.45f, 19.9f, 12.25f)
+            lineTo(19.9f, 15.15f)
+            curveTo(19.9f, 15.95f, 19.25f, 16.6f, 18.45f, 16.6f)
+            lineTo(18.25f, 16.6f)
+            curveTo(17.45f, 16.6f, 16.8f, 15.95f, 16.8f, 15.15f)
+            lineTo(16.8f, 12.25f)
+            curveTo(16.8f, 11.45f, 17.45f, 10.8f, 18.25f, 10.8f)
+            close()
+        }
+        // Boom arm curve
+        path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.7f,
+            strokeLineCap = StrokeCap.Round
+        ) {
+            moveTo(18.35f, 16.2f)
+            curveTo(18.35f, 18.35f, 16.65f, 19.55f, 13.75f, 19.6f)
+        }
+        // Bottom horizontal pill mic (10.2..14.3, 18.25..20.9, r=1.32)
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(11.52f, 18.25f)
+            lineTo(12.98f, 18.25f)
+            curveTo(13.71f, 18.25f, 14.3f, 18.84f, 14.3f, 19.57f)
+            lineTo(14.3f, 19.58f)
+            curveTo(14.3f, 20.31f, 13.71f, 20.9f, 12.98f, 20.9f)
+            lineTo(11.52f, 20.9f)
+            curveTo(10.79f, 20.9f, 10.2f, 20.31f, 10.2f, 19.58f)
+            lineTo(10.2f, 19.57f)
+            curveTo(10.2f, 18.84f, 10.79f, 18.25f, 11.52f, 18.25f)
+            close()
+        }
+    }.build()
+}
+
+/**
+ * Exact solid 4-part magenta megaphone icon matching Screenshot_20270101_112831_3_47c72cee.jpg.
  */
 @Composable
 fun HollowMegaphoneIcon(
@@ -2085,46 +2326,46 @@ fun HollowMegaphoneIcon(
     Canvas(modifier = modifier) {
         val sx = size.width / 24f
         val sy = size.height / 24f
-        val stroke = (2.1f * ((sx + sy) / 2f)).coerceAtLeast(1.5f)
 
-        // Left solid vertical rounded back cap
-        drawRoundRect(
-            color = tint,
-            topLeft = Offset(2.1f * sx, 9.0f * sy),
-            size = Size(3.1f * sx, 6.0f * sy),
-            cornerRadius = CornerRadius(1.4f * sx, 1.4f * sy)
-        )
-
-        // Hollow trapezoid cone body
-        val conePath = Path().apply {
-            moveTo(5.5f * sx, 9.1f * sy)
-            lineTo(17.2f * sx, 5.2f * sy)
-            lineTo(17.2f * sx, 18.8f * sy)
-            lineTo(5.5f * sx, 14.9f * sy)
+        // 1. Left solid rounded-left D-cap
+        val capPath = Path().apply {
+            moveTo(4.2f * sx, 9.0f * sy)
+            lineTo(5.6f * sx, 9.0f * sy)
+            lineTo(5.6f * sx, 15.0f * sy)
+            lineTo(4.2f * sx, 15.0f * sy)
+            cubicTo(2.9f * sx, 15.0f * sy, 2.0f * sx, 14.1f * sy, 2.0f * sx, 12.8f * sy)
+            lineTo(2.0f * sx, 11.2f * sy)
+            cubicTo(2.0f * sx, 9.9f * sy, 2.9f * sx, 9.0f * sy, 4.2f * sx, 9.0f * sy)
             close()
         }
-        drawPath(
-            path = conePath,
-            color = tint,
-            style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
+        drawPath(path = capPath, color = tint)
 
-        // Right solid tall vertical rounded mouth rim
+        // 2. Middle solid flaring horn cone
+        val conePath = Path().apply {
+            moveTo(6.8f * sx, 9.0f * sy)
+            cubicTo(10.2f * sx, 8.7f * sy, 13.4f * sx, 7.5f * sy, 16.0f * sx, 5.6f * sy)
+            lineTo(16.0f * sx, 18.4f * sy)
+            cubicTo(13.4f * sx, 16.5f * sy, 10.2f * sx, 15.3f * sy, 6.8f * sx, 15.0f * sy)
+            close()
+        }
+        drawPath(path = conePath, color = tint)
+
+        // 3. Right solid tall vertical rounded mouth rim
         drawRoundRect(
             color = tint,
-            topLeft = Offset(17.1f * sx, 3.7f * sy),
-            size = Size(3.0f * sx, 16.6f * sy),
-            cornerRadius = CornerRadius(1.5f * sx, 1.5f * sy)
+            topLeft = Offset(17.2f * sx, 3.6f * sy),
+            size = Size(3.6f * sx, 16.8f * sy),
+            cornerRadius = CornerRadius(1.8f * sx, 1.8f * sy)
         )
 
-        // Short tilted solid handle under left side of cone
+        // 4. Short tilted solid handle peg separated from cone
         val handlePath = Path().apply {
-            moveTo(7.3f * sx, 15.1f * sy)
-            lineTo(8.9f * sx, 19.6f * sy)
-            quadraticTo(9.1f * sx, 20.4f * sy, 10.1f * sx, 20.4f * sy)
-            lineTo(11.1f * sx, 20.4f * sy)
-            quadraticTo(12.2f * sx, 20.4f * sy, 12.0f * sx, 19.0f * sy)
-            lineTo(10.7f * sx, 15.9f * sy)
+            moveTo(5.8f * sx, 16.2f * sy)
+            lineTo(9.6f * sx, 16.2f * sy)
+            lineTo(9.8f * sx, 19.2f * sy)
+            cubicTo(9.82f * sx, 20.0f * sy, 9.18f * sx, 20.65f * sy, 8.38f * sx, 20.65f * sy)
+            lineTo(8.05f * sx, 20.65f * sy)
+            cubicTo(7.35f * sx, 20.65f * sy, 6.75f * sx, 20.15f * sy, 6.58f * sx, 19.48f * sy)
             close()
         }
         drawPath(path = handlePath, color = tint)

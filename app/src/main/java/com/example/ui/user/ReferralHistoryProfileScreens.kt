@@ -79,8 +79,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.example.ui.components.JobBriefcaseIcon
 import com.example.ui.components.LiveNoticeBar
 import com.example.ui.components.LocalTopFeedback
+import com.example.ui.components.SupportHeadsetIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -939,7 +941,7 @@ fun ProfileSecurityScreen(
         item {
             ProfileMenuActionCard(
                 title = strings.menuWorkHistory,
-                icon = Icons.Default.WorkHistory,
+                icon = JobBriefcaseIcon,
                 badgeColor = Color(0xFFEC0F65),
                 cardBg = Color(0xFFFDE4EE),
                 onClick = onGoWorkHistory,
@@ -969,7 +971,7 @@ fun ProfileSecurityScreen(
         item {
             ProfileMenuActionCard(
                 title = strings.menuHelpline,
-                icon = Icons.Default.SupportAgent,
+                icon = SupportHeadsetIcon,
                 badgeColor = Color(0xFFEC0F65),
                 cardBg = Color.White,
                 onClick = onOpenHelpline,

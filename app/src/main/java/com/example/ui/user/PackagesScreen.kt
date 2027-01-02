@@ -88,6 +88,7 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.LocalStrings
 import com.example.ui.components.ActionSuccessDialog
 import com.example.ui.components.GlassCard
+import com.example.ui.components.ResellCartCheckIcon
 import com.example.ui.components.LocalTopFeedback
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.formatBdt
@@ -909,9 +910,9 @@ private fun PackageShowcaseCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
-                    imageVector = Icons.Default.ShoppingCart,
+                    imageVector = ResellCartCheckIcon,
                     contentDescription = strings.buyPackageBtnLabel,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(21.dp)
                 )
             }
         }
