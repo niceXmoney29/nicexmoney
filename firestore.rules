@@ -1453,8 +1453,8 @@ service cloud.firestore {
                     );
       allow list: if isSignedIn() && (
                        resource.data.workerUid == request.auth.uid ||
-                       resource.data.get('jobCreatorUid', '') == request.auth.uid ||
-                       (isAdmin() && resource.data.get('jobCreatorRole', '') == 'ADMIN')
+                       resource.data.jobCreatorUid == request.auth.uid ||
+                       (isAdmin() && resource.data.jobCreatorRole == 'ADMIN')
                      );
 
       allow create: if isSignedIn() && isValidId(submissionId) && isValidMicroJobSubmission(incoming(), submissionId) &&

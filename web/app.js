@@ -28,7 +28,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231x";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231y";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -54,7 +54,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231x", { updateViaCache: "none" })
+    .register("sw.js?v=20261231y", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -275,6 +275,9 @@ const state = {
   adminWithdrawals: [],
   adminJobs: [],
   adminJobSubmissions: [],
+  adminJobSubmissionsByRole: [],
+  adminJobSubmissionsByCreator: [],
+  adminJobSubsError: "",
   adminJobSubFilter: "ALL",
   returnToAdminJobs: false,
   adminTransactions: [],
@@ -1004,6 +1007,9 @@ function clearAdminSubscriptions() {
   state.adminWithdrawals = [];
   state.adminJobs = [];
   state.adminJobSubmissions = [];
+  state.adminJobSubmissionsByRole = [];
+  state.adminJobSubmissionsByCreator = [];
+  state.adminJobSubsError = "";
   state.adminTransactions = [];
   state.adminGmailSubmissions = [];
 }
@@ -1171,10 +1177,36 @@ function subscribeAdminData() {
     state.adminGmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     if (state.subView === "admin") scheduleRender();
   }, () => {}));
-  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorRole", "==", "ADMIN"), limit(200)), (snap) => {
-    state.adminJobSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+  const mergeAdminJobSubs = () => {
+    const map = new Map();
+    for (const arr of [state.adminJobSubmissionsByRole, state.adminJobSubmissionsByCreator, state.creatorSubmissions]) {
+      if (!Array.isArray(arr)) continue;
+      for (const s of arr) {
+        if (s && s.id) map.set(s.id, s);
+      }
+    }
+    const tsMs = (x) => x?.toMillis ? x.toMillis() : 0;
+    state.adminJobSubmissions = Array.from(map.values()).sort((a, b) =>
+      (tsMs(b.createdAt) || tsMs(b.updatedAt)) - (tsMs(a.createdAt) || tsMs(a.updatedAt))
+    );
     if (state.subView === "admin") scheduleRender();
-  }, () => {}));
+  };
+  const onJobSubErr = (label) => (err) => {
+    console.error("[admin_job_subs_error]", label, err?.code || "", err?.message || err);
+    state.adminJobSubsError = err?.message || err?.code || "প্রুফ লোড করা যায়নি।";
+    if (state.subView === "admin") scheduleRender();
+  };
+  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorRole", "==", "ADMIN"), limit(500)), (snap) => {
+    state.adminJobSubmissionsByRole = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    state.adminJobSubsError = "";
+    mergeAdminJobSubs();
+  }, onJobSubErr("role_ADMIN")));
+  if (state.user?.uid) {
+    add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorUid", "==", state.user.uid), limit(500)), (snap) => {
+      state.adminJobSubmissionsByCreator = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      mergeAdminJobSubs();
+    }, onJobSubErr("creator_uid")));
+  }
 }
 
 async function detectAndBindAdmin(user) {
@@ -1251,10 +1283,20 @@ function subscribeUserData(uid) {
     scheduleRender();
   }, () => {}));
 
-  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorUid", "==", uid), limit(200)), (snap) => {
+  add(onSnapshot(query(collection(db, "micro_job_submissions"), where("jobCreatorUid", "==", uid), limit(300)), (snap) => {
     state.creatorSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    if (state.isAdmin && state.adminUnsubscribers.length) {
+      const map = new Map();
+      for (const arr of [state.adminJobSubmissionsByRole, state.adminJobSubmissionsByCreator, state.creatorSubmissions]) {
+        if (!Array.isArray(arr)) continue;
+        for (const s of arr) { if (s && s.id) map.set(s.id, s); }
+      }
+      state.adminJobSubmissions = sortDesc(Array.from(map.values()));
+    }
     scheduleRender();
-  }, () => {}));
+  }, (err) => {
+    console.warn("Creator job submissions listener error:", err?.code || err?.message);
+  }));
 
   add(onSnapshot(query(collection(db, "sponsored_ads"), orderBy("sortOrder", "asc"), limit(80)), (snap) => {
     state.sponsoredAds = snap.docs
@@ -6913,12 +6955,18 @@ function bindAppEvents(root) {
     try {
       const subId = `${state.user.uid}_${job.id}`;
       const batch = writeBatch(db);
+      const validCats = ["FACEBOOK", "TIKTOK", "YOUTUBE", "SIGNUP", "TELEGRAM", "WHATSAPP", "OTHER"];
+      const safeCat = validCats.includes(String(job.category || "").toUpperCase())
+        ? String(job.category).toUpperCase()
+        : "OTHER";
+      const safeJobTitle = String(job.title || "Micro Job").trim().slice(0, 120);
+      const normalizedTitle = safeJobTitle.length >= 2 ? safeJobTitle : "Micro Job";
+      const normalizedRole = String(job.creatorRole || "").toUpperCase() === "ADMIN" ? "ADMIN" : "USER";
       const subData = {
         jobId: job.id,
-        jobTitle: String(job.title || "Micro Job").slice(0, 120),
-        jobCreatorUid: job.creatorUid,
-        jobCreatorRole: job.creatorRole === "ADMIN" ? "ADMIN" : "USER",
-        category: job.category || "OTHER",
+        jobTitle: normalizedTitle,
+        jobCreatorRole: normalizedRole,
+        category: safeCat,
         workerUid: state.user.uid,
         workerName,
         workProof: note.slice(0, 800),
@@ -6927,6 +6975,9 @@ function bindAppEvents(root) {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
+      if (job.creatorUid && typeof job.creatorUid === "string") {
+        subData.jobCreatorUid = job.creatorUid;
+      }
       if (imgs.length) {
         subData.proofImageBase64 = imgs[0];
         subData.proofImagesBase64 = imgs.slice(0, 3);

@@ -245,14 +245,35 @@ class TamimRepository(
             }
             .flowOn(Dispatchers.Default)
 
-    fun observeAllMicroJobSubmissions(): Flow<List<MicroJobSubmission>> =
-        db.collection("micro_job_submissions")
+    fun observeAllMicroJobSubmissions(): Flow<List<MicroJobSubmission>> {
+        val roleFlow = db.collection("micro_job_submissions")
+            .whereEqualTo("jobCreatorRole", "ADMIN")
             .snapshots()
             .map { snap ->
                 snap.toObjects(MicroJobSubmission::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-                    .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
             }
-            .flowOn(Dispatchers.Default)
+        val adminUid = auth.currentUser?.uid.orEmpty()
+        if (adminUid.isBlank()) {
+            return roleFlow
+                .map { list -> list.sortedByDescending { it.createdAt ?: Timestamp(0, 0) } }
+                .flowOn(Dispatchers.Default)
+        }
+        val creatorFlow = db.collection("micro_job_submissions")
+            .whereEqualTo("jobCreatorUid", adminUid)
+            .snapshots()
+            .map { snap ->
+                snap.toObjects(MicroJobSubmission::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                emit(emptyList())
+            }
+        return combine(roleFlow, creatorFlow) { byRole, byCreator ->
+            (byRole + byCreator)
+                .distinctBy { it.id }
+                .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
+        }.flowOn(Dispatchers.Default)
+    }
 
     fun observeUserPackages(uid: String): Flow<List<UserPackage>> =
         db.collection("user_packages")

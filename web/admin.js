@@ -24,6 +24,18 @@ const AD_REWARDS = [
   { label: "৳2.00", coins: 2000 }
 ];
 
+function isAdminOwnedJobSub(sub, state) {
+  if (!sub) return false;
+  const role = String(sub.jobCreatorRole || "").toUpperCase();
+  if (role === "ADMIN") return true;
+  const parentJob = (state.adminJobs || []).find((j) => j.id === sub.jobId);
+  const parentRole = String(parentJob?.creatorRole || "").toUpperCase();
+  if (parentRole === "ADMIN") return true;
+  if (role === "USER" || parentRole === "USER") return false;
+  if (sub.jobCreatorUid && state.user?.uid && sub.jobCreatorUid === state.user.uid) return true;
+  return !role;
+}
+
 export function renderAdminView(state, helpers) {
   const { escapeHtml, statusPillHtml, formatPoishaAsBdt, formatWalletBdt, safeDataImage, formatTimestamp } = helpers;
   const tab = state.adminTab || "updates";
@@ -33,7 +45,7 @@ export function renderAdminView(state, helpers) {
   const pendingDeposits = (state.adminDeposits || []).filter((d) => d.status === "PENDING");
   const pendingWithdraws = (state.adminWithdrawals || []).filter((w) => w.status === "PENDING");
   const pendingJobs = (state.adminJobs || []).filter((j) => j.status === "PENDING");
-  const adminJobSubs = (state.adminJobSubmissions || []).filter((s) => s.jobCreatorRole === "ADMIN");
+  const adminJobSubs = (state.adminJobSubmissions || []).filter((s) => isAdminOwnedJobSub(s, state));
   const pendingAdminSubs = adminJobSubs.filter((s) => s.status === "PENDING");
   const pendingGmail = (state.adminGmailSubmissions || []).filter((g) => g.status === "PENDING");
   const activeAds = (state.sponsoredAds || []).filter((a) => a.active !== false);
@@ -430,13 +442,14 @@ export function renderAdminView(state, helpers) {
         ✅ অ্যাডমিন প্যানেল থেকে দেওয়া কাজের প্রুফ এখানে আসবে — আপনি দেখে <strong>অনুমোদন (টাকা প্রদান)</strong>, <strong>বাতিল</strong> বা <strong>ডিলিট</strong> করতে পারবেন।<br/>
         🔒 ইউজারদের নিজের আইডি থেকে দেওয়া কাজের প্রুফ শুধুমাত্র সেই ইউজারের নিজের আইডিতেই যাবে।
       </div>
+      ${state.adminJobSubsError ? `<div class="notice-strip" style="margin-bottom:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:12px;padding:10px 12px;font-size:0.84rem;font-weight:700;">⚠️ প্রুফ লোড করতে সমস্যা হয়েছে: ${escapeHtml(state.adminJobSubsError)}</div>` : ""}
       <div class="chip-tabs" style="margin-bottom:10px;">
         <button type="button" class="chip-tab ${subFilter === "ALL" ? "active" : ""}" data-adm-msub-filter="ALL">সব (${adminJobSubs.length})</button>
         <button type="button" class="chip-tab ${subFilter === "PENDING" ? "active" : ""}" data-adm-msub-filter="PENDING">পেন্ডিং (${pendingAdminSubs.length})</button>
         <button type="button" class="chip-tab ${subFilter === "APPROVED" ? "active" : ""}" data-adm-msub-filter="APPROVED">অ্যাপ্রুভড (${adminJobSubs.filter((s) => s.status === "APPROVED").length})</button>
         <button type="button" class="chip-tab ${subFilter === "REJECTED" ? "active" : ""}" data-adm-msub-filter="REJECTED">বাতিল (${adminJobSubs.filter((s) => s.status === "REJECTED").length})</button>
       </div>
-      ${filteredAdminSubs.length ? filteredAdminSubs.slice(0, 100).map((sub) => {
+      ${filteredAdminSubs.length ? filteredAdminSubs.slice(0, 200).map((sub) => {
         const imgs = [];
         if (Array.isArray(sub.proofImagesBase64)) sub.proofImagesBase64.forEach((b) => { const s = safeImgFn(b); if (s) imgs.push(s); });
         if (!imgs.length && sub.proofImageBase64) { const s = safeImgFn(sub.proofImageBase64); if (s) imgs.push(s); }
@@ -1153,7 +1166,7 @@ export function bindAdminEvents(root, ctx) {
       const act = btn.dataset.admMsubAct;
       const sub = (state.adminJobSubmissions || []).find((s) => s.id === subId);
       if (!sub || sub.status !== "PENDING") return;
-      if (sub.jobCreatorRole !== "ADMIN") {
+      if (!isAdminOwnedJobSub(sub, state)) {
         return showToast("ইউজার-জবের প্রুফ শুধুমাত্র সেই কাজের ক্রিয়েটর অনুমোদন করতে পারবে।", true);
       }
       const card = btn.closest(".pkg-card");
@@ -1243,6 +1256,8 @@ export function bindAdminEvents(root, ctx) {
         async () => {
           await deleteDoc(doc(db, "micro_job_submissions", subId));
           state.adminJobSubmissions = (state.adminJobSubmissions || []).filter((s) => s.id !== subId);
+          state.adminJobSubmissionsByRole = (state.adminJobSubmissionsByRole || []).filter((s) => s.id !== subId);
+          state.adminJobSubmissionsByCreator = (state.adminJobSubmissionsByCreator || []).filter((s) => s.id !== subId);
           showToast("প্রুফটি ডিলিট করা হয়েছে।");
           renderApp();
         }

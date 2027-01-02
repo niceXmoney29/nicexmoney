@@ -1776,4 +1776,93 @@ test("Daily check-in awards 10 poisha on days 1-6, 100 poisha on day 7, blocks r
   await assertSucceeds(b7.commit());
 });
 
+test("20. Admin can list admin-job and own-created submissions (including legacy docs missing jobCreatorRole) while user-posted jobs stay private", async () => {
+  const now = tsNow();
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.collection("admins").doc(ADMIN_UID).set({
+      uid: ADMIN_UID,
+      email: "samimco520@gmail.com",
+      createdAt: now,
+    });
+    await db.collection("users").doc(BOB_UID).set(makeUserPayload(BOB_UID, "BOB1234"));
+    await db.collection("micro_jobs").doc("ajob_test").set({
+      creatorUid: ADMIN_UID,
+      creatorName: "Admin",
+      creatorRole: "ADMIN",
+      category: "FACEBOOK",
+      title: "Official Admin Task",
+      description: "Complete and submit proof",
+      rewardPerSpot: 5,
+      totalSpots: 10,
+      completedSpots: 0,
+      totalBudget: 50,
+      status: "ACTIVE",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.collection("micro_job_submissions").doc(`${BOB_UID}_ajob_test`).set({
+      jobId: "ajob_test",
+      jobTitle: "Official Admin Task",
+      jobCreatorUid: ADMIN_UID,
+      jobCreatorRole: "ADMIN",
+      category: "FACEBOOK",
+      workerUid: BOB_UID,
+      workerName: "Bob User",
+      workProof: "done",
+      rewardAmount: 5,
+      status: "PENDING",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.collection("micro_job_submissions").doc(`legacy_user_ajob_test`).set({
+      jobId: "ajob_test",
+      jobTitle: "Official Admin Task",
+      jobCreatorUid: ADMIN_UID,
+      category: "FACEBOOK",
+      workerUid: "legacy_user",
+      workerName: "Legacy Worker",
+      workProof: "legacy proof",
+      rewardAmount: 5,
+      status: "PENDING",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.collection("micro_job_submissions").doc(`${BOB_UID}_ujob_priv`).set({
+      jobId: "ujob_priv",
+      jobTitle: "Private User Job",
+      jobCreatorUid: ALICE_UID,
+      jobCreatorRole: "USER",
+      category: "FACEBOOK",
+      workerUid: BOB_UID,
+      workerName: "Bob User",
+      workProof: "private proof",
+      rewardAmount: 5,
+      status: "PENDING",
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  const adminDb = testEnv.authenticatedContext(ADMIN_UID, { email: "samimco520@gmail.com", email_verified: true }).firestore();
+  await assertFails(adminDb.collection("micro_job_submissions").get());
+
+  const byRole = await assertSucceeds(
+    adminDb.collection("micro_job_submissions").where("jobCreatorRole", "==", "ADMIN").get()
+  );
+  const roleIds = byRole.docs.map((d) => d.id);
+  if (!roleIds.includes(`${BOB_UID}_ajob_test`) || roleIds.includes(`${BOB_UID}_ujob_priv`)) {
+    throw new Error(`Unexpected roleIds: ${JSON.stringify(roleIds)}`);
+  }
+
+  const byCreator = await assertSucceeds(
+    adminDb.collection("micro_job_submissions").where("jobCreatorUid", "==", ADMIN_UID).get()
+  );
+  const creatorIds = byCreator.docs.map((d) => d.id);
+  if (!creatorIds.includes(`${BOB_UID}_ajob_test`) || !creatorIds.includes("legacy_user_ajob_test") || creatorIds.includes(`${BOB_UID}_ujob_priv`)) {
+    throw new Error(`Unexpected creatorIds: ${JSON.stringify(creatorIds)}`);
+  }
+});
+
+
 
