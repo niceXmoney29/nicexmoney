@@ -8,8 +8,6 @@ import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signInWithPopup,
-  GoogleAuthProvider,
   updateProfile,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -30,7 +28,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231u";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231v";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -56,7 +54,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231u", { updateViaCache: "none" })
+    .register("sw.js?v=20261231v", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -759,7 +757,7 @@ function renderNxPostedJobCardHtml(job, isBn) {
 function mapAuthError(err) {
   const code = err?.code || "";
   if (code === "auth/operation-not-allowed") {
-    return "ইমেইল/পাসওয়ার্ড সাইন-ইন Firebase Console-এ চালু করা নেই। অনুগ্রহ করে Firebase Authentication থেকে Email/Password চালু করুন অথবা 'গুগল দিয়ে চালিয়ে যান' বাটনে ক্লিক করুন।";
+    return "ইমেইল/পাসওয়ার্ড সাইন-ইন Firebase Console-এ চালু করা নেই। অনুগ্রহ করে Firebase Authentication থেকে Email/Password চালু করুন।";
   }
   if (code === "auth/email-already-in-use") return "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। লগইন ট্যাব থেকে লগইন করুন।";
   if (code === "auth/invalid-email") return "সঠিক ইমেইল ঠিকানা লিখুন।";
@@ -5669,36 +5667,39 @@ function renderProfileView() {
 
   return `
     <section class="nx-prof-hero">
-      <label for="prof-avatar-input" class="nx-prof-avatar-btn" aria-label="${isBn ? "প্রোফাইল ছবি পরিবর্তন করুন" : "Change profile photo"}">
-        <div class="nx-prof-avatar-lg">
-          ${avatarInnerHtml(p.photoBase64, 48)}
+      <div class="nx-prof-cover" aria-hidden="true"></div>
+      <div class="nx-prof-hero-body">
+        <label for="prof-avatar-input" class="nx-prof-avatar-btn" aria-label="${isBn ? "প্রোফাইল ছবি পরিবর্তন করুন" : "Change profile photo"}">
+          <div class="nx-prof-avatar-lg">
+            ${avatarInnerHtml(p.photoBase64, 48)}
+          </div>
+        </label>
+        <input type="file" id="prof-avatar-input" accept="image/*" style="display:none;" />
+        <div class="nx-prof-name-row">
+          <span class="nx-prof-name-text">${escapeHtml(p.name)}</span>
+          <span class="nx-prof-verified-ico" title="${isBn ? "ভেরিফাইড" : "Verified"}">
+            <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="display:block;flex-shrink:0;">
+              <path fill="#C8004E" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12z"/>
+              <path fill="#FFFFFF" d="M10.09 16.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/>
+            </svg>
+          </span>
         </div>
-      </label>
-      <input type="file" id="prof-avatar-input" accept="image/*" style="display:none;" />
-      <div class="nx-prof-name-row">
-        <span class="nx-prof-name-text">${escapeHtml(p.name)}</span>
-        <span class="nx-prof-verified-ico" title="${isBn ? "ভেরিফাইড" : "Verified"}">
-          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="display:block;flex-shrink:0;">
-            <path fill="#EC0F65" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12z"/>
-            <path fill="#FFFFFF" d="M10.09 16.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/>
-          </svg>
-        </span>
-      </div>
-      <div class="nx-prof-sub">${escapeHtml(subInfo || "")}</div>
+        <div class="nx-prof-sub">${escapeHtml(subInfo || "")}</div>
 
-      <button type="button" id="prof-edit-btn" class="nx-prof-edit-btn">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>
-        <span>${isBn ? "প্রোফাইল এডিট করুন" : "Edit Profile"}</span>
-      </button>
+        <button type="button" id="prof-edit-btn" class="nx-prof-edit-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>
+          <span>${isBn ? "প্রোফাইল এডিট করুন" : "Edit Profile"}</span>
+        </button>
 
-      <div class="nx-prof-bal-bar">
-        <div class="nx-prof-bal-col">
-          <div class="nx-prof-bal-lbl">${isBn ? "মেইন ব্যালেন্স" : "Main Balance"}</div>
-          <div class="nx-prof-bal-val">${bal}</div>
-        </div>
-        <div class="nx-prof-bal-col">
-          <div class="nx-prof-bal-lbl">${isBn ? "মোট ইনকাম" : "Total Income"}</div>
-          <div class="nx-prof-bal-val">${inc}</div>
+        <div class="nx-prof-bal-bar">
+          <div class="nx-prof-bal-col">
+            <div class="nx-prof-bal-lbl">${isBn ? "মেইন ব্যালেন্স" : "Main Balance"}</div>
+            <div class="nx-prof-bal-val">${bal}</div>
+          </div>
+          <div class="nx-prof-bal-col">
+            <div class="nx-prof-bal-lbl">${isBn ? "মোট ইনকাম" : "Total Income"}</div>
+            <div class="nx-prof-bal-val">${inc}</div>
+          </div>
         </div>
       </div>
     </section>
@@ -7827,8 +7828,6 @@ function initLandingUi() {
   const promoCard = document.getElementById("features");
   const loginFeatures = document.getElementById("auth-login-features");
   const regTrust = document.getElementById("auth-reg-trust");
-  const googleDivider = document.getElementById("auth-google-divider");
-  const googleBtn = document.getElementById("google-signin-btn");
 
   let authMode = "login";
   const setMode = (mode) => {
@@ -7843,8 +7842,6 @@ function initLandingUi() {
       promoCard?.classList.add("hidden");
       loginFeatures?.classList.add("hidden");
       regTrust?.classList.remove("hidden");
-      googleDivider?.classList.add("hidden");
-      googleBtn?.classList.add("hidden");
       if (eyebrow) eyebrow.textContent = "আজই যোগ দিন";
       if (heroTitle) heroTitle.textContent = "একটি অ্যাকাউন্ট খুলে শুরু করুন আপনার ইনকামের যাত্রা!";
       if (heroSub) heroSub.textContent = "রিসেল, মাইক্রো জব, জিমেইল সেল, রেফার এবং আরও অনেক সুযোগ — সবকিছু এক জায়গায়।";
@@ -7860,8 +7857,6 @@ function initLandingUi() {
       promoCard?.classList.remove("hidden");
       loginFeatures?.classList.remove("hidden");
       regTrust?.classList.add("hidden");
-      googleDivider?.classList.remove("hidden");
-      googleBtn?.classList.remove("hidden");
       if (eyebrow) eyebrow.textContent = "আবার স্বাগতম";
       if (heroTitle) heroTitle.textContent = "আপনার অ্যাকাউন্টে লগইন করুন";
       if (heroSub) heroSub.textContent = "আপনার অ্যাকাউন্টে লগইন করে আবার শুরু করুন আপনার ইনকামের যাত্রা।";
@@ -7978,20 +7973,6 @@ function initLandingUi() {
     } finally {
       btn.disabled = false;
       btn.innerHTML = `<span>লগইন করুন</span><span aria-hidden="true" class="nx-btn-arrow">→</span>`;
-    }
-  });
-
-  // Google Sign-In
-  document.getElementById("google-signin-btn")?.addEventListener("click", async () => {
-    showErr("");
-    const refCode = document.getElementById("reg-ref")?.value.trim() || "";
-    const provider = new GoogleAuthProvider();
-    try {
-      await authReadyPromise;
-      const cred = await signInWithPopup(auth, provider);
-      await ensureUserProfile(cred.user, { referralCode: refCode });
-    } catch (err) {
-      showErr(mapAuthError(err));
     }
   });
 
