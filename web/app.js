@@ -28,7 +28,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231v";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231w";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -54,7 +54,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231v", { updateViaCache: "none" })
+    .register("sw.js?v=20261231w", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -1337,7 +1337,7 @@ function subscribeUserData(uid) {
 
   add(onSnapshot(query(collection(db, "gmail_submissions"), where("userId", "==", uid), limit(120)), (snap) => {
     state.gmailSubmissions = sortDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    if (state.subView === "gmail_sell") scheduleRender();
+    if (state.subView === "gmail_sell" || state.subView === "gmail_history") scheduleRender();
   }, () => {}));
 }
 
@@ -1728,6 +1728,7 @@ function renderApp() {
   else if (state.subView === "spin") html = wp.enableSpin === false && !state.isAdmin ? renderSocialOfflineView() : renderSpinView();
   else if (state.subView === "scratch_card") html = wp.enableDailyGift === false && !state.isAdmin ? renderSocialOfflineView() : renderScratchCardView();
   else if (state.subView === "gmail_sell") html = wp.enableGmailSell === false && !state.isAdmin ? renderSocialOfflineView() : renderGmailSellView();
+  else if (state.subView === "gmail_history") html = renderGmailHistoryView();
   else if (state.subView === "social_offline") html = renderSocialOfflineView();
   else if (state.subView === "deposit") html = wp.enableDeposit === false && !state.isAdmin ? renderSocialOfflineView() : renderDepositView();
   else if (state.subView === "withdraw") html = wp.enableWithdraw === false && !state.isAdmin ? renderSocialOfflineView() : renderWithdrawView();
@@ -2117,7 +2118,7 @@ function renderHomeView() {
     {
       action: "reselling",
       label: isBn ? "রিসেলিং" : "Reselling",
-      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" d="M2.6 4.4H5.3L7.8 14.9H18.4"/><path fill-rule="evenodd" d="M6.3 6.6H21.1L19.4 13.9H7.9ZM10.1 10.3L11.3 9.1L13.1 10.9L16.7 7.3L17.9 8.5L13.1 13.3Z"/><circle cx="9.6" cy="19.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.8" cy="19.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" d="M2.3 4.2H5.2L7.2 14.1H18.9"/><path fill-rule="evenodd" d="M5.7 6.5H20.7L18.9 14.1H7.2ZM10.1 10.35L11.05 9.4L12.55 10.9L15.75 7.7L16.7 8.65L12.55 12.8Z"/><circle cx="9.3" cy="17.8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="16.8" cy="17.8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`
     },
     {
       action: "gmail",
@@ -2434,7 +2435,7 @@ function renderMyProductsView() {
 
   const items = [
     {
-      attr: `data-open-sub="gmail_sell"`,
+      attr: `data-open-sub="gmail_history"`,
       title: isBn ? "জিমেইল হিস্ট্রি" : "Gmail History",
       sub: isBn ? "জিমেইল সেলের ইনকাম" : "Income from Gmail sell",
       tone: "gmail",
@@ -2453,7 +2454,7 @@ function renderMyProductsView() {
       title: isBn ? "রিসেলিং হিস্ট্রি" : "Reselling History",
       sub: isBn ? "প্রোডাক্ট রিসেলিং অর্ডার" : "Product reselling orders",
       tone: "resell",
-      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" d="M2.6 4.4H5.3L7.8 14.9H18.4"/><path fill-rule="evenodd" d="M6.3 6.6H21.1L19.4 13.9H7.9ZM10.1 10.3L11.3 9.1L13.1 10.9L16.7 7.3L17.9 8.5L13.1 13.3Z"/><circle cx="9.6" cy="19.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.8" cy="19.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`
+      ico: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" d="M2.3 4.2H5.2L7.2 14.1H18.9"/><path fill-rule="evenodd" d="M5.7 6.5H20.7L18.9 14.1H7.2ZM10.1 10.35L11.05 9.4L12.55 10.9L15.75 7.7L16.7 8.65L12.55 12.8Z"/><circle cx="9.3" cy="17.8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="16.8" cy="17.8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`
     },
     {
       attr: `data-nav-tab="refer"`,
@@ -4407,21 +4408,15 @@ function renderPaymentProofView() {
       </section>
 
       <div class="nx-pp-list">
-        ${entries.map((entry) => {
-          const isPending = entry.status === "PENDING";
-          const statusTag = isPending
-            ? `<span style="display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:0.68rem;font-weight:800;">${isBn ? "পেন্ডিং" : "Pending"}</span>`
-            : `<span style="display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;background:#dcfce7;color:#166534;font-size:0.68rem;font-weight:800;">${isBn ? "সম্পন্ন" : "Paid"}</span>`;
-          return `
+        ${entries.map((entry) => `
           <article class="nx-pp-card">
             <div class="nx-pp-avatar" aria-hidden="true">${escapeHtml(entry.initial)}</div>
             <div class="nx-pp-meta">
-              <div class="nx-pp-name">${escapeHtml(entry.name)}${statusTag}</div>
+              <div class="nx-pp-name">${escapeHtml(entry.name)}</div>
               <div class="nx-pp-sub">${escapeHtml(entry.method)}, ${escapeHtml(entry.dateLabel)}</div>
             </div>
             <div class="nx-pp-amt-pill nx-num">৳${entry.amount.toLocaleString("en-US")}</div>
-          </article>`;
-        }).join("")}
+          </article>`).join("")}
       </div>
     </div>
   `;
@@ -5196,47 +5191,89 @@ function generateUnlimitedGmailPair() {
 }
 
 function openGmailHistoryModal() {
+  openSubView("gmail_history");
+}
+
+function renderGmailHistoryView() {
   const isBn = state.lang !== "en";
   const list = state.gmailSubmissions || [];
   const totalCount = list.length;
   const approvedCount = list.filter((x) => x.status === "APPROVED").length;
   const pendingCount = list.filter((x) => x.status === "PENDING").length;
 
-  openModal(`
-    <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <strong style="font-size:1.05rem;color:#0f172a;">${isBn ? "জিমেইল হিস্ট্রি" : "Gmail History"}</strong>
-      <button type="button" class="modal-close-btn" data-close-modal aria-label="${isBn ? "বন্ধ করুন" : "Close"}">✕</button>
+  const googleGMark = (size, fill) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${fill}" d="M21.8 10.2h-9.6v3.9h5.5c-.3 1.8-1.9 4.2-5.5 4.2-3.3 0-6-2.8-6-6.3s2.7-6.3 6-6.3c1.9 0 3.2.8 3.9 1.5l2.7-2.6C17.1 3 14.9 2 12.2 2 6.7 2 2.2 6.5 2.2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.3-.2-2z"/></svg>`;
+
+  const emptyEnvelopeSvg = `<svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <path d="M8 14.5C8 12.6 9.6 11 11.5 11H34.5C36.4 11 38 12.6 38 14.5V27.5" stroke="#c8004e" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8 14.5V31.5C8 33.4 9.6 35 11.5 35H25.5" stroke="#c8004e" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9.5 13L23 23.5L36.5 13" stroke="#c8004e" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="34.5" cy="32.5" r="8.2" fill="#d10052"/>
+    <path d="M31.6 29.6L37.4 35.4M37.4 29.6L31.6 35.4" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`;
+
+  const bodyHtml = list.length ? `
+    <div class="nx-gmh-stats">
+      <div class="nx-gmh-stat">
+        <span>${isBn ? "মোট জমা" : "Total"}</span>
+        <strong>${isBn ? toBnDigits(totalCount) : totalCount}</strong>
+      </div>
+      <div class="nx-gmh-stat warn">
+        <span>${isBn ? "পেন্ডিং" : "Pending"}</span>
+        <strong>${isBn ? toBnDigits(pendingCount) : pendingCount}</strong>
+      </div>
+      <div class="nx-gmh-stat ok">
+        <span>${isBn ? "অনুমোদিত" : "Approved"}</span>
+        <strong>${isBn ? toBnDigits(approvedCount) : approvedCount}</strong>
+      </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px;text-align:center;">
-        <div style="font-size:0.74rem;color:#64748b;font-weight:700;">${isBn ? "মোট জমা" : "Total"}</div>
-        <div style="font-size:1.1rem;font-weight:900;color:#0f172a;">${isBn ? toBnDigits(totalCount) : totalCount}</div>
-      </div>
-      <div style="background:#fef9c3;border:1px solid #fde047;border-radius:12px;padding:8px;text-align:center;">
-        <div style="font-size:0.74rem;color:#854d0e;font-weight:700;">${isBn ? "পেন্ডিং" : "Pending"}</div>
-        <div style="font-size:1.1rem;font-weight:900;color:#854d0e;">${isBn ? toBnDigits(pendingCount) : pendingCount}</div>
-      </div>
-      <div style="background:#fde4ee;border:1px solid #f9a8d4;border-radius:12px;padding:8px;text-align:center;">
-        <div style="font-size:0.74rem;color:#c8004e;font-weight:700;">${isBn ? "অনুমোদিত" : "Approved"}</div>
-        <div style="font-size:1.1rem;font-weight:900;color:#c8004e;">${isBn ? toBnDigits(approvedCount) : approvedCount}</div>
-      </div>
-    </div>
-    <div style="max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
-      ${list.length ? list.map((item) => `
-        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:11px 12px;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:800;font-size:0.86rem;color:#0f172a;word-break:break-all;">${escapeHtml(item.email)}</div>
-              <div style="font-size:0.76rem;color:#64748b;margin-top:2px;">পাস: ${escapeHtml(item.password)} • ৳${Number(item.rewardAmount || 0)}</div>
-              <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">${escapeHtml(formatTimestamp(item.createdAt))}</div>
-              ${item.adminNote ? `<div style="font-size:0.74rem;color:#c8004e;margin-top:4px;font-weight:700;">নোট: ${escapeHtml(item.adminNote)}</div>` : ""}
-            </div>
-            ${statusPillHtml(item.status || "PENDING")}
+    <div class="nx-gmh-list">
+      ${list.map((item) => `
+        <article class="nx-gmh-item">
+          <div class="nx-gmh-item-main">
+            <div class="nx-gmh-email">${escapeHtml(item.email)}</div>
+            <div class="nx-gmh-meta">${isBn ? "পাস:" : "Pass:"} ${escapeHtml(item.password)} • ৳${Number(item.rewardAmount || 0)}</div>
+            <div class="nx-gmh-time">${escapeHtml(formatTimestamp(item.createdAt))}</div>
+            ${item.adminNote ? `<div class="nx-gmh-note">${isBn ? "নোট:" : "Note:"} ${escapeHtml(item.adminNote)}</div>` : ""}
           </div>
-        </div>
-      `).join("") : `<div class="empty-state">${isBn ? "এখনো কোনো জিমেইল জমা দেননি।" : "No Gmail submissions yet."}</div>`}
+          ${statusPillHtml(item.status || "PENDING")}
+        </article>`).join("")}
     </div>
-  `);
+    <div class="nx-gmh-bottom-cta">
+      <button type="button" class="nx-gmh-cta-btn" data-open-sub="gmail_sell">
+        ${googleGMark(24, "#ffffff")}
+        <span>${isBn ? "জিমেইল সেল করুন" : "Sell Gmail"}</span>
+      </button>
+    </div>
+  ` : `
+    <section class="nx-gmh-empty-card">
+      <div class="nx-gmh-empty-ico" aria-hidden="true">
+        ${emptyEnvelopeSvg}
+      </div>
+      <h2 class="nx-gmh-empty-title">${isBn ? "কোনো রেকর্ড নেই!" : "No Records Found!"}</h2>
+      <p class="nx-gmh-empty-sub">${isBn ? "আপনি এখনো কোনো জিমেইল অ্যাকাউন্ট সেল করেননি।" : "You haven't sold any Gmail accounts yet."}</p>
+      <button type="button" class="nx-gmh-cta-btn" data-open-sub="gmail_sell">
+        ${googleGMark(24, "#ffffff")}
+        <span>${isBn ? "জিমেইল সেল করুন" : "Sell Gmail"}</span>
+      </button>
+    </section>
+  `;
+
+  return `
+    <div class="nx-gmh-page">
+      <button type="button" class="nx-gmh-back-pill" data-open-sub="gmail_sell">
+        <span aria-hidden="true">←</span>
+        <span>${isBn ? "জিমেইল সেলে ফিরে যান" : "Back to Gmail Sell"}</span>
+      </button>
+
+      <header class="nx-gmh-head">
+        <div class="nx-gmh-g-logo">${googleGMark(52, "#e04335")}</div>
+        <h1 class="nx-gmh-title">${isBn ? "জিমেইল সেল হিস্ট্রি" : "Gmail Sell History"}</h1>
+        <p class="nx-gmh-sub">${isBn ? "আপনার সেল করা সকল জিমেইল অ্যাকাউন্টের বিবরণ" : "Details of all your sold Gmail accounts"}</p>
+      </header>
+
+      ${bodyHtml}
+    </div>
+  `;
 }
 
 function renderGmailSellView() {
