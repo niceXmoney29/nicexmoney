@@ -5425,20 +5425,20 @@ body.app-mode::before {
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
-  background: #ffffff !important;
-  border-top: 1px solid rgba(226, 232, 240, 0.9) !important;
+  background: linear-gradient(180deg, #f4f8ff 0%, #e7effc 100%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.92) !important;
   border-left: none !important;
   border-right: none !important;
   border-bottom: none !important;
-  border-radius: 22px 22px 0 0 !important;
-  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 -6px 24px rgba(30, 58, 138, 0.09) !important;
   display: grid !important;
   grid-template-columns: repeat(5, 1fr) !important;
   align-items: end !important;
-  padding: 8px max(6px, calc((100vw - 720px) / 2)) calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 10px max(6px, calc((100vw - 720px) / 2)) calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   pointer-events: auto;
   height: auto !important;
-  min-height: 68px !important;
+  min-height: 70px !important;
   overflow: visible !important;
 }
 
@@ -5448,19 +5448,19 @@ body.app-mode::before {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: flex-end !important;
-  gap: 3px !important;
+  gap: 5px !important;
   padding: 2px 2px 0 !important;
-  min-height: 50px !important;
+  min-height: 52px !important;
   border: none !important;
   background: transparent !important;
-  color: #475569 !important;
+  color: #4c5b73 !important;
   cursor: pointer;
   overflow: visible !important;
   -webkit-tap-highlight-color: transparent;
 }
 
 .nx-nav-item.active {
-  color: #e6005c !important;
+  color: #be004b !important;
   background: transparent !important;
 }
 
@@ -5474,20 +5474,43 @@ body.app-mode::before {
 }
 
 .nx-nav-sparkle {
-  width: 60px !important;
-  height: 60px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  width: 68px !important;
+  height: 68px !important;
   border-radius: 50% !important;
-  background: linear-gradient(145deg, #ea1a6e 0%, #c4004d 54%, #8e0036 100%) !important;
+  background: radial-gradient(circle at 36% 22%, #ff7eb5 0%, #ee196f 38%, #c6004d 74%, #9c003c 100%) !important;
   color: #ffffff !important;
-  border: 4px solid #ffffff !important;
-  margin-top: -32px !important;
+  border: 5.5px solid #ffffff !important;
+  margin-top: -38px !important;
   margin-bottom: 1px !important;
-  box-shadow: 0 10px 24px rgba(173, 0, 64, 0.48), inset 0 2px 3px rgba(255, 255, 255, 0.34), 0 0 0 2px rgba(200, 0, 78, 0.14) !important;
+  box-shadow:
+    0 10px 22px rgba(178, 0, 68, 0.36),
+    0 2px 8px rgba(15, 23, 42, 0.14),
+    inset 0 -4px 9px rgba(112, 0, 44, 0.36) !important;
+}
+
+.nx-nav-sparkle::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 16%;
+  width: 68%;
+  height: 36%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 74%);
+  pointer-events: none;
+}
+
+.nx-nav-sparkle svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 2px rgba(130, 0, 48, 0.25));
 }
 
 .nx-nav-label {
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 800;
   line-height: 1.15;
   color: inherit;
   white-space: nowrap;
@@ -5496,8 +5519,13 @@ body.app-mode::before {
   text-overflow: ellipsis;
 }
 
+.nx-nav-center .nx-nav-label {
+  color: #be004b !important;
+  font-weight: 900;
+}
+
 .nx-nav-item.active .nx-nav-label {
-  font-weight: 800;
+  font-weight: 900;
   color: #be004b !important;
 }
 
@@ -8812,8 +8840,11 @@ body.app-mode::before {
   color: var(--brand-primary) !important;
 }
 .nx-nav-sparkle {
-  background: linear-gradient(140deg, #ea1a6e 0%, var(--brand-primary) 48%, var(--brand-primary-dark) 100%) !important;
-  box-shadow: 0 10px 26px var(--brand-primary-glow), inset 0 2px 3px rgba(255, 255, 255, 0.34) !important;
+  background: radial-gradient(circle at 36% 22%, #ff7eb5 0%, #ee196f 38%, #c6004d 74%, #9c003c 100%) !important;
+  box-shadow:
+    0 10px 22px rgba(178, 0, 68, 0.36),
+    0 2px 8px rgba(15, 23, 42, 0.14),
+    inset 0 -4px 9px rgba(112, 0, 44, 0.36) !important;
 }
 .nx-nav-item.active {
   color: var(--brand-primary) !important;

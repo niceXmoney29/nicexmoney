@@ -28,7 +28,7 @@ import {
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231w";
+import { renderAdminView, bindAdminEvents } from "./admin.js?v=20261231x";
 
 const cfg = window.NICE_X_MONEY_CONFIG || {};
 const _acctParam = new URLSearchParams(window.location.search).get("acct");
@@ -54,7 +54,7 @@ const db = getFirestore(app, cfg.databaseId);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("sw.js?v=20261231w", { updateViaCache: "none" })
+    .register("sw.js?v=20261231x", { updateViaCache: "none" })
     .then((reg) => { try { reg.update(); } catch {} })
     .catch(() => {});
 }
@@ -2178,7 +2178,7 @@ function renderHomeView() {
     {
       action: "gift",
       label: isBn ? "গিফট" : "Gift",
-      svg: `<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-5.5-1.65l-.5.67-.5-.68A3 3 0 0 0 6 6c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2zm-5-2a1 1 0 1 1 0 2h-1.5l.65-1.26A1 1 0 0 1 15 5zM9 5a1 1 0 0 1 .85.74L10.5 7H9a1 1 0 0 1 0-2zm2 14H6v-7h5v7zm7 0h-5v-7h5v7z"/></svg>`
+      svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.8 3.2C7.15 3.2 5.9 4.35 5.9 5.8C5.9 6.35 6.08 6.85 6.38 7.2H4.2C3.32 7.2 2.6 7.92 2.6 8.8V10.6C2.6 11.2 3.08 11.65 3.65 11.65H11.05V7.2H9.6C10.55 6.3 11.2 5.3 11.2 4.45C11.2 3.72 10.12 3.2 8.8 3.2ZM8.8 4.8C9.28 4.8 9.52 5.0 9.52 5.25C9.52 5.65 8.95 6.35 8.05 7.05C7.68 6.72 7.52 6.28 7.52 5.85C7.52 5.2 8.08 4.8 8.8 4.8ZM15.2 3.2C13.88 3.2 12.8 3.72 12.8 4.45C12.8 5.3 13.45 6.3 14.4 7.2H12.95V11.65H20.35C20.92 11.65 21.4 11.2 21.4 10.6V8.8C21.4 7.92 20.68 7.2 19.8 7.2H17.62C17.92 6.85 18.1 6.35 18.1 5.8C18.1 4.35 16.85 3.2 15.2 3.2ZM15.2 4.8C15.92 4.8 16.48 5.2 16.48 5.85C16.48 6.28 16.32 6.72 15.95 7.05C15.05 6.35 14.48 5.65 14.48 5.25C14.48 5.0 14.72 4.8 15.2 4.8Z"/><path d="M4.1 13.05H11.05V20.6H5.9C4.9 20.6 4.1 19.8 4.1 18.8V13.05Z"/><path d="M12.95 13.05H19.9V18.8C19.9 19.8 19.1 20.6 18.1 20.6H12.95V13.05Z"/></svg>`
     },
     {
       action: "daily_monthly",
@@ -3960,11 +3960,6 @@ function renderWithdrawView() {
             <strong id="wd-sum-net">৳${calc.net.toLocaleString("en-US")}</strong>
           </div>
         </div>
-        <div class="apk-sky-field" style="margin-top:12px;">
-          <span class="apk-sky-icon-box">${APK_SVG.lock}</span>
-          <input type="${state.showWdPin ? "text" : "password"}" id="wd-pin" class="apk-sky-input" inputmode="numeric" maxlength="6" value="${escapeHtml(state.wdPinDraft)}" placeholder="${isBn ? "উইথড্র পাসওয়ার্ড লিখুন" : "Enter withdraw password"}" />
-          <button type="button" class="apk-eye-btn" id="wd-pin-eye-btn" aria-label="Toggle PIN visibility" style="font-size:0.74rem;font-weight:700;padding:0 8px;">${state.showWdPin ? (isBn ? "লুকান" : "Hide") : (isBn ? "দেখুন" : "Show")}</button>
-        </div>
       </div>
 
       <button type="button" id="wd-submit-btn" class="apk-crimson-cta" ${state.profile.status !== "ACTIVE" ? "disabled" : ""}>
@@ -4054,12 +4049,6 @@ function renderRechargeView() {
           <span class="apk-rc-float-label">${isBn ? "রিচার্জের পরিমাণ (৳20 – ৳500)" : "Recharge Amount (৳20 – ৳500)"}</span>
           <span style="display:inline-flex;color:#E11D48;flex-shrink:0;">${APK_SVG.cash}</span>
           <input type="number" id="rc-amount" class="apk-sky-input" inputmode="numeric" value="${escapeHtml(state.rechargeAmount)}" placeholder="20" />
-        </div>
-
-        <div class="apk-rc-float-field">
-          <span style="display:inline-flex;color:#E11D48;flex-shrink:0;">${APK_SVG.lock}</span>
-          <input type="${state.showRcPin ? "text" : "password"}" id="rc-pin" class="apk-sky-input" inputmode="numeric" maxlength="6" value="${escapeHtml(state.rcPinDraft)}" placeholder="${isBn ? "ওয়ালেট পিন দিন" : "Enter Wallet PIN"}" />
-          <button type="button" class="apk-eye-btn" id="rc-pin-eye-btn" aria-label="Toggle PIN visibility" style="font-size:0.74rem;font-weight:700;padding:0 8px;">${state.showRcPin ? (isBn ? "লুকান" : "Hide") : (isBn ? "দেখুন" : "Show")}</button>
         </div>
 
         <button type="button" id="rc-submit-btn" class="apk-rc-cta" ${state.profile.status !== "ACTIVE" ? "disabled" : ""}>
@@ -4481,7 +4470,7 @@ function renderSpinView() {
 
     <div class="nx-spin-rules">
       <div class="nx-spin-rules-ico" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-5.5-1.65l-.5.67-.5-.68A3 3 0 0 0 6 6c0 .35.07.69.18 1H4a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2zm-5-2a1 1 0 1 1 0 2h-1.5l.65-1.26A1 1 0 0 1 15 5zM9 5a1 1 0 0 1 .85.74L10.5 7H9a1 1 0 0 1 0-2zm2 14H6v-7h5v7zm7 0h-5v-7h5v7z"/></svg>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.8 3.2C7.15 3.2 5.9 4.35 5.9 5.8C5.9 6.35 6.08 6.85 6.38 7.2H4.2C3.32 7.2 2.6 7.92 2.6 8.8V10.6C2.6 11.2 3.08 11.65 3.65 11.65H11.05V7.2H9.6C10.55 6.3 11.2 5.3 11.2 4.45C11.2 3.72 10.12 3.2 8.8 3.2ZM8.8 4.8C9.28 4.8 9.52 5.0 9.52 5.25C9.52 5.65 8.95 6.35 8.05 7.05C7.68 6.72 7.52 6.28 7.52 5.85C7.52 5.2 8.08 4.8 8.8 4.8ZM15.2 3.2C13.88 3.2 12.8 3.72 12.8 4.45C12.8 5.3 13.45 6.3 14.4 7.2H12.95V11.65H20.35C20.92 11.65 21.4 11.2 21.4 10.6V8.8C21.4 7.92 20.68 7.2 19.8 7.2H17.62C17.92 6.85 18.1 6.35 18.1 5.8C18.1 4.35 16.85 3.2 15.2 3.2ZM15.2 4.8C15.92 4.8 16.48 5.2 16.48 5.85C16.48 6.28 16.32 6.72 15.95 7.05C15.05 6.35 14.48 5.65 14.48 5.25C14.48 5.0 14.72 4.8 15.2 4.8Z"/><path d="M4.1 13.05H11.05V20.6H5.9C4.9 20.6 4.1 19.8 4.1 18.8V13.05Z"/><path d="M12.95 13.05H19.9V18.8C19.9 19.8 19.1 20.6 18.1 20.6H12.95V13.05Z"/></svg>
       </div>
       <div>
         <h3>${isBn ? "স্পিন নিয়মাবলী" : "Spin Rules"}</h3>
@@ -7537,8 +7526,6 @@ function bindAppEvents(root) {
       syncWithdrawSummary(state.wdAmountDraft);
     });
   });
-  root.querySelector("#wd-pin")?.addEventListener("input", (e) => { state.wdPinDraft = e.target.value.replace(/\D/g, "").slice(0, 6); });
-  root.querySelector("#wd-pin-eye-btn")?.addEventListener("click", () => { state.showWdPin = !state.showWdPin; renderApp(); });
   root.querySelector("#wd-add-ewallet-btn")?.addEventListener("click", () => showAddEwalletModal(state.withdrawMethod));
   root.querySelectorAll("[data-wd-method]").forEach((btn) => {
     btn.addEventListener("click", () => { state.withdrawMethod = btn.dataset.wdMethod; renderApp(); });
@@ -7552,15 +7539,9 @@ function bindAppEvents(root) {
       return;
     }
     const amount = parseInt(root.querySelector("#wd-amount")?.value || "", 10);
-    const pin = (root.querySelector("#wd-pin")?.value || "").trim();
     const minWd = Math.max(50, Number(state.appConfig.minWithdraw || 100));
     if (!Number.isInteger(amount) || amount < minWd) return showToast(isBn ? `ন্যূনতম ৳${minWd} উত্তোলন করুন।` : `Minimum withdraw is ৳${minWd}.`, true);
     if (amount > Number(state.profile.balance || 0)) return showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই।" : "Insufficient balance.", true);
-    if (pin.length < 4) return showToast(isBn ? "সঠিক ওয়ালেট পিন লিখুন।" : "Enter valid wallet PIN.", true);
-    if (state.profile.pinHash) {
-      const hashed = await hashPinHex(pin);
-      if (hashed !== state.profile.pinHash) return showToast(isBn ? "ভুল ওয়ালেট পিন!" : "Incorrect Wallet PIN!", true);
-    }
     const ok = await submitWithdrawal(e.currentTarget, state.withdrawMethod, linked, amount);
     if (ok) {
       state.wdAmountDraft = "";
@@ -7582,8 +7563,6 @@ function bindAppEvents(root) {
   root.querySelector("#rc-open-history-btn")?.addEventListener("click", showRechargeHistoryModal);
   root.querySelector("#rc-number")?.addEventListener("input", (e) => { state.rechargePhone = e.target.value; });
   root.querySelector("#rc-amount")?.addEventListener("input", (e) => { state.rechargeAmount = e.target.value; });
-  root.querySelector("#rc-pin")?.addEventListener("input", (e) => { state.rcPinDraft = e.target.value.replace(/\D/g, "").slice(0, 6); });
-  root.querySelector("#rc-pin-eye-btn")?.addEventListener("click", () => { state.showRcPin = !state.showRcPin; renderApp(); });
   root.querySelectorAll("[data-rc-preset]").forEach((btn) => {
     btn.addEventListener("click", () => { state.rechargeAmount = btn.dataset.rcPreset; renderApp(); });
   });
@@ -7594,15 +7573,9 @@ function bindAppEvents(root) {
     const isBn = state.lang !== "en";
     const num = (root.querySelector("#rc-number")?.value || "").replace(/\D/g, "");
     const amount = parseInt(root.querySelector("#rc-amount")?.value || "", 10);
-    const pin = (root.querySelector("#rc-pin")?.value || "").trim();
     if (num.length < 10) return showToast(isBn ? "সঠিক মোবাইল নম্বর দিন।" : "Enter valid mobile number.", true);
     if (!Number.isInteger(amount) || amount < 20 || amount > 500) return showToast(isBn ? "৳20 থেকে ৳500 এর মধ্যে রিচার্জ করুন।" : "Recharge between ৳20 and ৳500.", true);
     if (amount > Number(state.profile.balance || 0)) return showToast(isBn ? "পর্যাপ্ত ব্যালেন্স নেই।" : "Insufficient balance.", true);
-    if (pin.length < 4) return showToast(isBn ? "ওয়ালেট পিন দিন।" : "Enter Wallet PIN.", true);
-    if (state.profile.pinHash) {
-      const hashed = await hashPinHex(pin);
-      if (hashed !== state.profile.pinHash) return showToast(isBn ? "ভুল ওয়ালেট পিন!" : "Incorrect Wallet PIN!", true);
-    }
     const ok = await submitWithdrawal(e.currentTarget, state.rechargeOp, num, amount);
     if (ok) {
       state.rcPinDraft = "";
